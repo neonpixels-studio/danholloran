@@ -37,6 +37,10 @@ Personal blog and portfolio for Dan Holloran — full-stack developer and photog
    npm run dev
    ```
 
+### Tooling config
+
+Lint, format, type, test, and dead-code config is built on the shared `@neon-pixels` packages: `prettier-config`, `tsconfig`, `eslint-config`, `vitest-preset`, and `fallow-config`. Each local config file (`prettier.config.js`, `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`, `.fallowrc.json`) extends its preset and keeps only what is specific to this site: path aliases, test globs, `allowJs`, the per-file ESLint overrides (each with a reason), and fallow entry points and ignores. Change shared rules in the packages repository, not here. A local `ignoreDependencies` array in `.fallowrc.json` replaces the preset's, so it repeats the preset's entries.
+
 ### Environment variables (dotenvx)
 
 Production build secrets (the Sentry source map upload token first) live in `.env.production`, committed encrypted with [dotenvx](https://dotenvx.com). Netlify holds one value, `DOTENV_PRIVATE_KEY_PRODUCTION` (delete any separate `SENTRY_*` variables there: dotenvx never overrides a variable that is already set, so a leftover would silently shadow the encrypted value), and the Production deploy context builds with `npm run build:production`, which decrypts the file with `dotenvx run --strict`. `--strict` fails the build when the key is missing instead of building without the values. Deploy Previews, branch deploys, CI, the dependency audit, and Lighthouse use the plain `npm run build` and never need the key.

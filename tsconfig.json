@@ -1,19 +1,7 @@
 {
+  "extends": "@neon-pixels/tsconfig/vitepress",
   "compilerOptions": {
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "module": "ESNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "moduleResolution": "bundler",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
     "ignoreDeprecations": "6.0",
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
     // Lets the tests infer types from the plain-JS deploy scripts in scripts/
     // (no parallel .d.ts to drift). They are read for inference, not checked.
     "allowJs": true,

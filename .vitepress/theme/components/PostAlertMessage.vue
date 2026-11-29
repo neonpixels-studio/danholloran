@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-const { message } = defineProps<{
+const { message = undefined } = defineProps<{
   message?: string;
 }>();
 

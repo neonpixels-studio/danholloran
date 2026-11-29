@@ -9,7 +9,7 @@ updates:
       interval: "weekly"
     assignees:
       - "grimicorn"
-    # @todo Remove once @typescript-eslint/parser's typescript peer range allows 7.x.
+    # @todo Remove once typescript-eslint's typescript peer range allows 7.x.
     ignore:
       - dependency-name: "typescript"
         update-types:

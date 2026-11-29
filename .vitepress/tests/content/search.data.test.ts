@@ -13,7 +13,9 @@ import { POSTS_GLOB } from "../../content/posts/transformPosts.ts";
 // effect of the static `transformSearchData` import above (search.data.ts
 // calls createContentLoader at module scope), which executes before a
 // hoisted-but-not-yet-initialized `let` binding would be reachable.
+// eslint-disable-next-line no-var
 var capturedPattern: string;
+// eslint-disable-next-line no-var
 var capturedConfig: { transform: (_data: ContentData[]) => PostSearchItem[] };
 
 vi.mock("vitepress", () => ({
