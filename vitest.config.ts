@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from "node:url";
-import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
+import { defineConfig, mergeConfig } from "vitest/config";
 import preset from "@neon-pixels/vitest-preset/vitepress";
 
 export default mergeConfig(
@@ -34,7 +34,7 @@ export default mergeConfig(
     test: {
       include: [".vitepress/tests/**/*.test.{js,ts}"],
       // Needs a built site; run by `npm run test:dist` after the build.
-      exclude: [...configDefaults.exclude, ".vitepress/tests/dist/**"],
+      exclude: [".vitepress/tests/dist/**"],
     },
   }),
 );
