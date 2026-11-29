@@ -33,6 +33,20 @@ describe("cspReportEndpoint", () => {
   });
 });
 
+describe("REPORT_ONLY_DIRECTIVES connect-src", () => {
+  const connectSources = REPORT_ONLY_DIRECTIVES["connect-src"];
+
+  it("allows the GA4 regional collect host", () => {
+    expect(connectSources).toContain("https://region1.google-analytics.com");
+  });
+
+  it("introduces no wildcard or bare scheme source", () => {
+    connectSources.forEach((source) => {
+      expect(source).not.toMatch(/\*|^[a-z]+:$/);
+    });
+  });
+});
+
 describe("writeReportOnlyPolicy", () => {
   beforeEach(() => {
     writeHeadersFileMock.mockReset();
