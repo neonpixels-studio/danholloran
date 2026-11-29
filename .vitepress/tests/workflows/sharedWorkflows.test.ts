@@ -19,6 +19,7 @@ type SharedCall = {
   job: string;
   uses: string;
   scriptsVersion: unknown;
+  withInputs: Record<string, unknown> | undefined;
   lines: string[];
 };
 
@@ -34,6 +35,7 @@ function readSharedCallsFromFile(file: string): SharedCall[] {
         job,
         uses,
         scriptsVersion: definition.with?.["scripts-version"],
+        withInputs: definition.with,
         lines: source.split("\n").filter((line) => line.includes(uses)),
       };
     });
@@ -91,6 +93,18 @@ describe("shared @neon-pixels/packages workflows", () => {
       expect(String(call.scriptsVersion), `${call.file} ${call.job}`).toBe(
         installed,
       );
+    });
+  });
+
+  it("audits dev dependencies in the dependency audit", () => {
+    const audit = calls.find(
+      (call) =>
+        call.file === "dependency-audit.yml" && call.job === "dependency-audit",
+    );
+    expect(audit?.uses).toContain("/dependency-audit.yml@");
+    expect(audit?.withInputs).toMatchObject({
+      "package-manager": "npm",
+      "include-dev": true,
     });
   });
 });
