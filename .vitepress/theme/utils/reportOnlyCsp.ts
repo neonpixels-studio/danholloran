@@ -15,6 +15,8 @@ export const CSP_REPORT_ENDPOINT = `${SENTRY_DSN_URL.origin}/api/${SENTRY_DSN_UR
 // writer's built-in policy already covers default-src, object-src, base-uri,
 // form-action, and frame-ancestors.
 const GOOGLE_ANALYTICS_ORIGIN = "https://www.google-analytics.com";
+// GA4 sends collect beacons to a regional host for EU visitors.
+const GOOGLE_ANALYTICS_REGION_ORIGIN = "https://region1.google-analytics.com";
 const GOOGLE_TAG_MANAGER_ORIGIN = "https://www.googletagmanager.com";
 const NEWSLETTER_ORIGIN = "https://app.kit.com";
 const SENTRY_ORIGIN = SENTRY_DSN_URL.origin;
@@ -26,6 +28,7 @@ export const REPORT_ONLY_DIRECTIVES = {
     "'self'",
     NEWSLETTER_ORIGIN,
     GOOGLE_ANALYTICS_ORIGIN,
+    GOOGLE_ANALYTICS_REGION_ORIGIN,
     GOOGLE_TAG_MANAGER_ORIGIN,
     SENTRY_ORIGIN,
   ],

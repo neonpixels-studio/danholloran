@@ -32,6 +32,7 @@ const SELF_CONNECT_SRC = "'self'";
 const NEWSLETTER_CONNECT_SRC = "https://app.kit.com";
 const ANALYTICS_CONNECT_SOURCES = [
   "https://www.google-analytics.com",
+  "https://region1.google-analytics.com",
   "https://www.googletagmanager.com",
 ];
 const SENTRY_CONNECT_SRC = new URL(SENTRY_DSN).origin;
@@ -136,6 +137,12 @@ describe("public/_headers connect-src", () => {
     const sources = readConnectSrc();
     ANALYTICS_CONNECT_SOURCES.forEach((source) => {
       expect(sources).toContain(source);
+    });
+  });
+
+  it("uses no wildcard or bare scheme in connect-src", () => {
+    readConnectSrc().forEach((source) => {
+      expect(source).not.toMatch(/\*|^[a-z]+:$/);
     });
   });
 
