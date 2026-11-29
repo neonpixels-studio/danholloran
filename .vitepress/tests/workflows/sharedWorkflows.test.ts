@@ -5,10 +5,12 @@ import { parse } from "yaml";
 
 const WORKFLOWS_DIRECTORY = ".github/workflows";
 const SCRIPTS_PACKAGE = "@neon-pixels/scripts";
+const SHARED_WORKFLOW_PREFIX = "neonpixels-studio/packages/";
 const SHARED_WORKFLOW_PATTERN =
   /^neonpixels-studio\/packages\/\.github\/workflows\/[\w-]+\.yml@([0-9a-f]{40})$/;
-const SHARED_WORKFLOW_PREFIX = "neonpixels-studio/packages/";
+const PINNED_LINE_PATTERN = /@[0-9a-f]{40} # \S/;
 const EXACT_VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+const WORKFLOW_FILE_PATTERN = /\.ya?ml$/;
 
 type WorkflowJob = { uses?: string; with?: Record<string, unknown> };
 type Workflow = { jobs?: Record<string, WorkflowJob> };
@@ -17,28 +19,30 @@ type SharedCall = {
   job: string;
   uses: string;
   scriptsVersion: unknown;
-  line: string;
+  lines: string[];
 };
+
+function readSharedCallsFromFile(file: string): SharedCall[] {
+  const source = readFileSync(join(WORKFLOWS_DIRECTORY, file), "utf8");
+  const workflow = parse(source) as Workflow;
+  return Object.entries(workflow.jobs ?? {})
+    .filter(([, job]) => job.uses?.startsWith(SHARED_WORKFLOW_PREFIX))
+    .map(([job, definition]) => {
+      const uses = definition.uses as string;
+      return {
+        file,
+        job,
+        uses,
+        scriptsVersion: definition.with?.["scripts-version"],
+        lines: source.split("\n").filter((line) => line.includes(uses)),
+      };
+    });
+}
 
 function readSharedCalls(): SharedCall[] {
   return readdirSync(WORKFLOWS_DIRECTORY)
-    .filter((file) => file.endsWith(".yml"))
-    .flatMap((file) => {
-      const source = readFileSync(join(WORKFLOWS_DIRECTORY, file), "utf8");
-      const workflow = parse(source) as Workflow;
-      return Object.entries(workflow.jobs ?? {})
-        .filter(([, job]) => job.uses?.startsWith(SHARED_WORKFLOW_PREFIX))
-        .map(([job, definition]) => ({
-          file,
-          job,
-          uses: definition.uses as string,
-          scriptsVersion: definition.with?.["scripts-version"],
-          line:
-            source
-              .split("\n")
-              .find((text) => text.includes(definition.uses as string)) ?? "",
-        }));
-    });
+    .filter((file) => WORKFLOW_FILE_PATTERN.test(file))
+    .flatMap(readSharedCallsFromFile);
 }
 
 function readInstalledScriptsVersion(): string {
@@ -60,9 +64,9 @@ describe("shared @neon-pixels/packages workflows", () => {
       expect(call.uses, `${call.file} ${call.job}`).toMatch(
         SHARED_WORKFLOW_PATTERN,
       );
-      expect(call.line, `${call.file} ${call.job}`).toMatch(
-        /@[0-9a-f]{40} # \S/,
-      );
+      call.lines.forEach((line) => {
+        expect(line, `${call.file} ${call.job}`).toMatch(PINNED_LINE_PATTERN);
+      });
     });
   });
 

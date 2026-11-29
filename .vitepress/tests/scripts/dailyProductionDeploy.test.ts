@@ -51,6 +51,7 @@ describe("netlify.toml production gate", () => {
 
 type WorkflowStep = {
   name?: string;
+  with?: Record<string, string>;
   id?: string;
   env?: Record<string, string>;
   run?: string;
@@ -134,6 +135,13 @@ describe("daily-production-deploy decide job", () => {
     const skipIndex = steps.findIndex((step) => step.id === "recent");
     expect(setupIndex).toBeGreaterThan(-1);
     expect(setupIndex).toBeLessThan(skipIndex);
+    expect(steps[setupIndex].with?.["node-version-file"]).toBe(".nvmrc");
+  });
+
+  it("never interpolates a secret into a script", () => {
+    (decide.steps ?? []).forEach((step) => {
+      expect(step.run ?? "").not.toMatch(/\$\{\{\s*secrets\./);
+    });
   });
 
   it("outputs skip and the checked-out commit sha", () => {
@@ -142,7 +150,9 @@ describe("daily-production-deploy decide job", () => {
       sha: "${{ steps.commit.outputs.sha }}",
     });
     const commitStep = decide.steps?.find((step) => step.id === "commit");
-    expect(commitStep?.run).toContain("git rev-parse HEAD");
+    expect(commitStep?.run).toContain(
+      'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"',
+    );
   });
 });
 
