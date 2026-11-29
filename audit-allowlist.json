@@ -1,0 +1,8 @@
+[
+  {
+    "id": "GHSA-587h-7wmj-h5pm",
+    "package": "vite",
+    "reason": "Windows-only launch-editor fs.existsSync bypass in vitepress's bundled vite 5.4.21. No fix inside vitepress 1.6.4's vite ^5.4.14 range; the top-level vite is overridden to a patched 6.x. This project's dev server never runs on Windows or faces untrusted clients. Drop once vitepress bumps its bundled vite past 6.4.3.",
+    "expires": "2027-03-01"
+  }
+]

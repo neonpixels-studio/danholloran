@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { parse } from "yaml";
 
 const NETLIFY_CONFIG_PATH = resolve(process.cwd(), "netlify.toml");
 const DEPLOY_WORKFLOW_PATH = resolve(
@@ -12,8 +13,6 @@ const DEPLOY_WORKFLOW_PATH = resolve(
 const PRODUCTION_CONTEXT_PATTERN =
   /^\[context\.production\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m;
 const IGNORE_LINE_PATTERN = /^\s*ignore\s*=\s*"((?:[^"\\]|\\.)*)"\s*$/m;
-const CRON_PATTERN = /^\s*-\s*cron:\s*"([^"]+)"/m;
-const TIMEZONE_PATTERN = /^\s*timezone:\s*"([^"]+)"/m;
 
 function readProductionContext() {
   const config = readFileSync(NETLIFY_CONFIG_PATH, "utf8");
@@ -50,105 +49,144 @@ describe("netlify.toml production gate", () => {
   });
 });
 
+type WorkflowStep = {
+  name?: string;
+  with?: Record<string, string>;
+  id?: string;
+  env?: Record<string, string>;
+  run?: string;
+};
+type WorkflowJob = {
+  if?: string;
+  needs?: string | string[];
+  uses?: string;
+  permissions?: Record<string, string>;
+  with?: Record<string, string>;
+  secrets?: unknown;
+  outputs?: Record<string, string>;
+  steps?: WorkflowStep[];
+};
+type Workflow = {
+  on: {
+    schedule: { cron: string; timezone: string }[];
+    workflow_dispatch: unknown;
+  };
+  permissions: Record<string, string>;
+  jobs: Record<string, WorkflowJob>;
+};
+
+const TRIGGER_WORKFLOW_PATTERN =
+  /^neonpixels-studio\/packages\/\.github\/workflows\/production-deploy-trigger\.yml@[0-9a-f]{40}$/;
+const NETLIFY_SECRETS = [
+  "NETLIFY_BUILD_HOOK_URL",
+  "NETLIFY_AUTH_TOKEN",
+  "NETLIFY_SITE_ID",
+];
+
+function readWorkflow(): Workflow {
+  return parse(readFileSync(DEPLOY_WORKFLOW_PATH, "utf8")) as Workflow;
+}
+
 describe("daily-production-deploy workflow", () => {
-  const workflow = readFileSync(DEPLOY_WORKFLOW_PATH, "utf8");
+  const workflow = readWorkflow();
 
   it("runs daily at 22:00 Pacific and on manual dispatch", () => {
-    expect(workflow.match(CRON_PATTERN)?.[1]).toBe("0 22 * * *");
-    expect(workflow.match(TIMEZONE_PATTERN)?.[1]).toBe("America/Los_Angeles");
-    expect(workflow).toMatch(/^ {2}workflow_dispatch:/m);
+    expect(workflow.on.schedule).toEqual([
+      { cron: "0 22 * * *", timezone: "America/Los_Angeles" },
+    ]);
+    expect(workflow.on).toHaveProperty("workflow_dispatch");
   });
 
-  it("reads the hook URL from the secret via env, not inline interpolation", () => {
-    expect(workflow).toContain(
-      "NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}",
-    );
-    const secretLines = workflow
-      .split("\n")
-      .filter((line) => line.includes("${{ secrets."));
-    expect(secretLines.length).toBeGreaterThan(0);
-    secretLines.forEach((line) => {
-      expect(line).toMatch(/^\s+[A-Z_]+: \$\{\{ secrets\.[A-Z_]+ \}\}\s*$/);
-    });
-  });
-
-  it("fails on a non-2xx hook response", () => {
-    expect(workflow).toMatch(
-      /curl --fail --silent --show-error --max-time 30 -X POST/,
-    );
+  it("only grants contents: read at the workflow level", () => {
+    expect(workflow.permissions).toEqual({ contents: "read" });
   });
 });
 
-describe("daily-production-deploy verification step", () => {
-  const workflow = readFileSync(DEPLOY_WORKFLOW_PATH, "utf8");
+describe("daily-production-deploy decide job", () => {
+  const decide = readWorkflow().jobs.decide;
 
-  it("passes the token, site and trigger details to the verify script via env", () => {
-    const verifyStep = workflow
-      .split("- name: Verify the Netlify")[1]
-      .split("\n      - name:")[0];
-    expect(verifyStep).toContain(
-      "NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}",
-    );
-    expect(verifyStep).toContain(
-      "NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}",
-    );
-    expect(verifyStep).toContain(
-      "NETLIFY_TRIGGER_TITLE: ${{ steps.trigger.outputs.trigger_title }}",
-    );
-    expect(verifyStep).toContain(
-      "NETLIFY_TRIGGERED_AT: ${{ steps.trigger.outputs.triggered_at }}",
-    );
-    expect(verifyStep).toContain("run: node scripts/verify-netlify-deploy.mjs");
+  it("only runs on main", () => {
+    expect(decide.if).toBe("github.ref == 'refs/heads/main'");
   });
-
-  it("doesn't expect a build id in the hook's empty response", () => {
-    expect(workflow).not.toContain("jq -er '.id'");
-    expect(workflow).toContain('echo "trigger_title=${trigger_title//+/ }"');
-    expect(workflow).toContain('echo "triggered_at=$triggered_at"');
-  });
-
-  it("only verifies when the hook was actually triggered", () => {
-    const verifyStep = workflow
-      .split("- name: Verify the Netlify")[1]
-      .split("\n      - name:")[0];
-    expect(verifyStep).toContain("if: steps.recent.outputs.skip != 'true'");
-  });
-
-  it("allows enough time for the Netlify build to be polled", () => {
-    const minutes = Number(
-      workflow.match(/^ {4}timeout-minutes:\s*(\d+)/m)?.[1],
-    );
-    expect(minutes).toBeGreaterThanOrEqual(25);
-  });
-});
-
-describe("daily-production-deploy skip check", () => {
-  const workflow = readFileSync(DEPLOY_WORKFLOW_PATH, "utf8");
 
   it("compares main to the last deployed commit, not a time window", () => {
-    expect(workflow).not.toContain("--since");
-    expect(workflow).toContain(
+    const skipStep = decide.steps?.find((step) => step.id === "recent");
+    expect(skipStep?.run).not.toContain("--since");
+    expect(skipStep?.run).toContain(
       'CURRENT_SHA="$(git rev-parse HEAD)" node scripts/check-undeployed-commits.mjs',
     );
-    expect(workflow).toContain(
-      "NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}",
+    expect(skipStep?.env?.NETLIFY_AUTH_TOKEN).toBe(
+      "${{ secrets.NETLIFY_AUTH_TOKEN }}",
     );
-  });
-
-  it("sets up the repo's Node version before the skip check imports TypeScript", () => {
-    const setupIndex = workflow.indexOf("node-version-file: .nvmrc");
-    const skipIndex = workflow.indexOf(
-      "- name: Skip when main is already deployed",
+    expect(skipStep?.env?.NETLIFY_SITE_ID).toBe(
+      "${{ secrets.NETLIFY_SITE_ID }}",
     );
-    expect(setupIndex).toBeGreaterThan(-1);
-    expect(setupIndex).toBeLessThan(skipIndex);
   });
 
   it("always deploys on manual dispatch", () => {
-    const skipStep = workflow
-      .split("- name: Skip when main is already deployed")[1]
-      .split("\n      - name:")[0];
-    expect(skipStep).toContain('[ "$EVENT_NAME" != "schedule" ]');
-    expect(skipStep).toContain('echo "skip=false"');
+    const skipStep = decide.steps?.find((step) => step.id === "recent");
+    expect(skipStep?.run).toContain('[ "$EVENT_NAME" != "schedule" ]');
+    expect(skipStep?.run).toContain('echo "skip=false"');
+  });
+
+  it("sets up the repo's Node version before the skip check imports TypeScript", () => {
+    const steps = decide.steps ?? [];
+    const setupIndex = steps.findIndex((step) => step.name === "Setup Node.js");
+    const skipIndex = steps.findIndex((step) => step.id === "recent");
+    expect(setupIndex).toBeGreaterThan(-1);
+    expect(setupIndex).toBeLessThan(skipIndex);
+    expect(steps[setupIndex].with?.["node-version-file"]).toBe(".nvmrc");
+  });
+
+  it("never interpolates a secret into a script", () => {
+    (decide.steps ?? []).forEach((step) => {
+      expect(step.run ?? "").not.toMatch(/\$\{\{\s*secrets\./);
+    });
+  });
+
+  it("outputs skip and the checked-out commit sha", () => {
+    expect(decide.outputs).toEqual({
+      skip: "${{ steps.recent.outputs.skip }}",
+      sha: "${{ steps.commit.outputs.sha }}",
+    });
+    const commitStep = decide.steps?.find((step) => step.id === "commit");
+    expect(commitStep?.run).toContain(
+      'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"',
+    );
+  });
+});
+
+describe("daily-production-deploy deploy job", () => {
+  const deploy = readWorkflow().jobs.deploy;
+
+  it("calls the pinned production-deploy-trigger workflow after decide", () => {
+    expect(deploy.uses).toMatch(TRIGGER_WORKFLOW_PATTERN);
+    expect(deploy.needs).toBe("decide");
+  });
+
+  it("still runs after a failed decision so the failure issue is filed", () => {
+    expect(deploy.if).toBe(
+      "${{ !cancelled() && (needs.decide.result == 'failure' || needs.decide.outputs.skip == 'false') }}",
+    );
+  });
+
+  it("deploys the decided commit and reports the decision result", () => {
+    expect(deploy.with).toMatchObject({
+      "expected-sha": "${{ needs.decide.outputs.sha }}",
+      "pre-deploy-result": "${{ needs.decide.result }}",
+    });
+  });
+
+  it("grants only contents: read and issues: write", () => {
+    expect(deploy.permissions).toEqual({ contents: "read", issues: "write" });
+  });
+
+  it("passes the three Netlify secrets by name, never inherit", () => {
+    expect(deploy.secrets).toEqual(
+      Object.fromEntries(
+        NETLIFY_SECRETS.map((name) => [name, `\${{ secrets.${name} }}`]),
+      ),
+    );
+    expect(deploy.secrets).not.toBe("inherit");
   });
 });

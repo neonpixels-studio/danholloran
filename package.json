@@ -32,6 +32,7 @@
     "@neon-pixels/eslint-config": "^0.8.0",
     "@neon-pixels/fallow-config": "^0.8.0",
     "@neon-pixels/prettier-config": "^0.8.0",
+    "@neon-pixels/scripts": "0.8.0",
     "@neon-pixels/tsconfig": "^0.8.0",
     "@neon-pixels/vitest-preset": "^0.8.0",
     "@vitejs/plugin-vue": "^6.0.11",
