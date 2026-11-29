@@ -13,8 +13,6 @@ const DEPLOY_WORKFLOW_PATH = resolve(
 const PRODUCTION_CONTEXT_PATTERN =
   /^\[context\.production\]\s*$([\s\S]*?)(?=^\[|(?![\s\S]))/m;
 const IGNORE_LINE_PATTERN = /^\s*ignore\s*=\s*"((?:[^"\\]|\\.)*)"\s*$/m;
-const CRON_PATTERN = /^\s*-\s*cron:\s*"([^"]+)"/m;
-const TIMEZONE_PATTERN = /^\s*timezone:\s*"([^"]+)"/m;
 
 function readProductionContext() {
   const config = readFileSync(NETLIFY_CONFIG_PATH, "utf8");
