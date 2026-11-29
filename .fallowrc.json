@@ -11,6 +11,7 @@
   "ignoreDependencies": [
     "@neon-pixels/fallow-config",
     "@neon-pixels/prettier-config",
+    "@neon-pixels/scripts",
     "@neon-pixels/tsconfig",
     "vue",
     "@vueuse/core"
