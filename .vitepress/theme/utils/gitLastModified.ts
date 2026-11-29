@@ -100,7 +100,6 @@ export function isBulkCommit(markdownFilesTouched: number): boolean {
   return markdownFilesTouched > BULK_COMMIT_MARKDOWN_THRESHOLD;
 }
 
-// eslint-disable-next-line no-unused-vars
 type MarkdownFileCounter = (commitHash: string) => number;
 
 // Pure selection: the newest commit that is neither trailer-marked nor bulk.

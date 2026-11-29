@@ -38,6 +38,7 @@ export function loadGoogleAnalytics(): void {
   target.dataLayer = target.dataLayer || [];
   target.gtag = function gtag(..._args: unknown[]) {
     // GA reads the real `arguments` object, not a rest array.
+    // eslint-disable-next-line prefer-rest-params
     target.dataLayer!.push(arguments);
   };
   target.gtag("js", new Date());

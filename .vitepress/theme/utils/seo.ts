@@ -1,3 +1,4 @@
+import type { HeadConfig } from "vitepress";
 import { SITE_URL } from "./constants";
 import resume from "../../data/resume";
 import socialLinks from "../../data/socialLinks";
@@ -40,7 +41,7 @@ export function twitterHandle(profileUrl: string | undefined): string | null {
 
 const TWITTER_HANDLE = twitterHandle(socialLinks.X);
 
-function imageDimensionMeta(dimensions: ImageDimensions | null): any[] {
+function imageDimensionMeta(dimensions: ImageDimensions | null): HeadConfig[] {
   if (!dimensions) {
     return [];
   }
@@ -57,7 +58,7 @@ function imageMeta(
   imageUrl: string,
   alt: string,
   dimensions: ImageDimensions | null,
-): any[] {
+): HeadConfig[] {
   return [
     ["meta", { property: "og:image", content: imageUrl }],
     ["meta", { property: "og:image:alt", content: alt }],
@@ -81,7 +82,7 @@ export function pageMeta(opts: {
   publishedTime?: string;
   modifiedTime?: string;
   jsonLd?: Record<string, unknown>;
-}): any[] {
+}): HeadConfig[] {
   const {
     title,
     description,
@@ -94,7 +95,7 @@ export function pageMeta(opts: {
     modifiedTime,
     jsonLd,
   } = opts;
-  const meta: any[] = [
+  const meta: HeadConfig[] = [
     ["meta", { property: "og:type", content: type }],
     ["meta", { property: "og:title", content: title }],
     ["meta", { property: "og:description", content: description }],

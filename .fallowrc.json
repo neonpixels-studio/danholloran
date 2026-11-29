@@ -1,14 +1,20 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
+  "extends": "npm:@neon-pixels/fallow-config",
   "entry": [".vitepress/config.ts", ".vitepress/theme/index.ts"],
   "duplicates": {
-    "minOccurrences": 3,
     "ignore": ["*.test.*"]
   },
   "health": {
     "ignore": ["*.test.*"]
   },
-  "ignoreDependencies": ["vue", "@vueuse/core"],
+  "ignoreDependencies": [
+    "@neon-pixels/fallow-config",
+    "@neon-pixels/prettier-config",
+    "@neon-pixels/tsconfig",
+    "vue",
+    "@vueuse/core"
+  ],
   "ignorePatterns": ["**/*.data.ts", "**/*.paths.ts", "public/**"],
   "ignoreExports": [
     { "file": ".vitepress/types/search.ts", "exports": ["PostSearchItem"] },

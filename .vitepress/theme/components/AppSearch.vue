@@ -247,7 +247,11 @@ function close() {
 }
 
 function toggle() {
-  isSearchOpen.value ? close() : open();
+  if (isSearchOpen.value) {
+    close();
+    return;
+  }
+  open();
 }
 
 const EXTERNAL_PROTOCOLS = ["http:", "https:", "mailto:"];
