@@ -13,15 +13,16 @@ concurrency:
 
 permissions:
   contents: read
-  issues: write
 
 jobs:
-  deploy:
+  decide:
     # The hook always builds main, so a run dispatched from another branch must not deploy.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Covers the Netlify build (tests, build) polled by the verify step.
-    timeout-minutes: 30
+    timeout-minutes: 10
+    outputs:
+      skip: ${{ steps.recent.outputs.skip }}
+      sha: ${{ steps.commit.outputs.sha }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,60 +54,24 @@ jobs:
           fi
           CURRENT_SHA="$(git rev-parse HEAD)" node scripts/check-undeployed-commits.mjs
 
-      - name: Trigger Netlify production build hook
-        id: trigger
-        if: steps.recent.outputs.skip != 'true'
-        env:
-          NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if [ -z "$NETLIFY_BUILD_HOOK_URL" ]; then
-            echo "::error::Repository secret NETLIFY_BUILD_HOOK_URL is not set; cannot trigger the production deploy."
-            exit 1
-          fi
-          trigger_title="Manual+production+deploy"
-          if [ "$EVENT_NAME" = "schedule" ]; then
-            trigger_title="Daily+production+deploy"
-          fi
-          # The hook answers 200 with an empty body (no build id), so the verify
-          # step finds the deploy by this title and time instead.
-          triggered_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          curl --fail --silent --show-error --max-time 30 -X POST -d '{}' "$NETLIFY_BUILD_HOOK_URL?trigger_title=$trigger_title"
-          echo "Triggered Netlify production build ($trigger_title) at $triggered_at."
-          echo "trigger_title=${trigger_title//+/ }" >> "$GITHUB_OUTPUT"
-          echo "triggered_at=$triggered_at" >> "$GITHUB_OUTPUT"
+      # The deploy job refuses to run unless main still points at this commit.
+      - name: Record the decided commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      # A 2xx from the hook only means the build was queued; fail this run (and so
-      # notify the owner) if the build fails, is cancelled, or never finishes.
-      - name: Verify the Netlify production deploy
-        if: steps.recent.outputs.skip != 'true'
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-          NETLIFY_TRIGGER_TITLE: ${{ steps.trigger.outputs.trigger_title }}
-          NETLIFY_TRIGGERED_AT: ${{ steps.trigger.outputs.triggered_at }}
-        run: node scripts/verify-netlify-deploy.mjs
-
-      # The scheduled run is unattended, so a failure otherwise surfaces only as
-      # an easily-missed email. Open a tracking issue instead; reuse the open one
-      # so repeated nightly failures add a comment rather than pile up duplicates.
-      - name: Open a tracking issue when the scheduled deploy fails
-        if: failure() && github.event_name == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          gh label create deploy-failure \
-            --color B60205 \
-            --description "A scheduled production deploy failed" \
-            --force
-          existing_issue="$(gh issue list --state open --label deploy-failure --limit 1 --json number --jq '.[0].number')"
-          if [ -n "$existing_issue" ]; then
-            gh issue comment "$existing_issue" --body "The nightly production deploy failed again: $RUN_URL"
-            exit 0
-          fi
-          gh issue create \
-            --title "Nightly production deploy failed" \
-            --body "The scheduled production deploy failed. Review the run logs and redeploy once \`main\` is healthy: $RUN_URL" \
-            --label deploy-failure \
-            --assignee grimicorn
+  deploy:
+    needs: decide
+    # A failed decision still reaches the deploy job so it files the failure issue.
+    if: ${{ !cancelled() && (needs.decide.result == 'failure' || needs.decide.outputs.skip == 'false') }}
+    uses: neonpixels-studio/packages/.github/workflows/production-deploy-trigger.yml@dfb58f4a19ffd356f6cdcc8addfafb32bedb81ca # 2026-11-28 main
+    permissions:
+      contents: read
+      issues: write
+    with:
+      scripts-version: 0.8.0
+      expected-sha: ${{ needs.decide.outputs.sha }}
+      pre-deploy-result: ${{ needs.decide.result }}
+    secrets:
+      NETLIFY_BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

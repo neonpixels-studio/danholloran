@@ -15,24 +15,13 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Audits every dependency, dev included: VitePress and the build tooling are
+  # dev dependencies. Accepted advisories live in audit-allowlist.json.
   dependency-audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    uses: neonpixels-studio/packages/.github/workflows/dependency-audit.yml@dfb58f4a19ffd356f6cdcc8addfafb32bedb81ca # 2026-11-28 main
     permissions:
       contents: read
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .nvmrc
-
-      # `npm audit` reads package-lock.json directly and doesn't need
-      # node_modules, so this job skips `npm ci`: no dependency's install
-      # scripts (including the vulnerable ones being audited) run here.
-      - name: Audit dependencies
-        run: bash .github/scripts/audit.sh
+    with:
+      package-manager: npm
+      include-dev: true
+      scripts-version: 0.8.0
