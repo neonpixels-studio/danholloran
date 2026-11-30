@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { stubPrivacySignal } from "@neon-pixels/consent/testing";
+import {
+  createMemoryStorage,
+  stubPrivacySignal,
+} from "@neon-pixels/consent/testing";
 import { GA_MEASUREMENT_ID } from "../../theme/utils/googleAnalytics";
 import { silenceScriptLoading } from "../helpers/gaScript";
 
@@ -209,17 +212,20 @@ describe("useAnalyticsConsent", () => {
     expect(sendTrackedEvent()).toHaveLength(0);
   });
 
-  it("does not bring a legacy grant back after Decline when storage refuses writes", async () => {
-    localStorage.setItem(LEGACY_CONSENT_STORAGE_KEY, "granted");
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+  it("does not bring a legacy grant back after Decline when storage refuses writes", () => {
+    const fullStorage = createMemoryStorage();
+    fullStorage.setItem(LEGACY_CONSENT_STORAGE_KEY, "granted");
+    fullStorage.setItem = () => {
       throw new DOMException("full", "QuotaExceededError");
-    });
+    };
+    vi.stubGlobal("localStorage", fullStorage);
     initAnalyticsConsent();
     expect(gaScripts()).toHaveLength(1);
+    expect(fullStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
 
     useAnalyticsConsent().decline();
 
-    expect(localStorage.getItem(LEGACY_CONSENT_STORAGE_KEY)).toBeNull();
+    expect(fullStorage.getItem(LEGACY_CONSENT_STORAGE_KEY)).toBeNull();
     expect(useAnalyticsConsent().state.value).toBe("denied");
     expect(disableFlag()).toBe(true);
   });
