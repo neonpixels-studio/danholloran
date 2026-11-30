@@ -1,14 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import AnalyticsConsentBanner from "@components/AnalyticsConsentBanner.vue";
-import {
-  CONSENT_STORAGE_KEY,
-  serializeConsent,
-  resetAnalyticsConsentState,
-} from "@composables/useAnalyticsConsent";
-import { GA_SCRIPT_ELEMENT_ID } from "../../theme/utils/googleAnalytics";
-import { clearGtag } from "../helpers/gtag";
+import { resetAnalyticsConsentState } from "@composables/useAnalyticsConsent";
 import { silenceScriptLoading } from "../helpers/gaScript";
+
+const CONSENT_STORAGE_KEY = "danholloran:analytics-consent";
+const GA_SCRIPT_SELECTOR = 'script[src*="googletagmanager.com/gtag/js"]';
+
+function gaScript(): Element | null {
+  return document.querySelector(GA_SCRIPT_SELECTOR);
+}
 
 describe("AnalyticsConsentBanner", () => {
   beforeEach(() => {
@@ -18,8 +19,8 @@ describe("AnalyticsConsentBanner", () => {
   });
 
   afterEach(() => {
-    document.getElementById(GA_SCRIPT_ELEMENT_ID)?.remove();
-    clearGtag();
+    gaScript()?.remove();
+    delete (window as unknown as { dataLayer?: unknown }).dataLayer;
   });
 
   it("asks for consent without loading analytics", async () => {
@@ -28,7 +29,7 @@ describe("AnalyticsConsentBanner", () => {
 
     expect(wrapper.find("section").exists()).toBe(true);
     expect(wrapper.findAll("button")).toHaveLength(2);
-    expect(document.getElementById(GA_SCRIPT_ELEMENT_ID)).toBeNull();
+    expect(gaScript()).toBeNull();
   });
 
   it("links to the privacy note", async () => {
@@ -46,7 +47,7 @@ describe("AnalyticsConsentBanner", () => {
       .find((button) => button.text() === "Allow")!
       .trigger("click");
 
-    expect(document.getElementById(GA_SCRIPT_ELEMENT_ID)).not.toBeNull();
+    expect(gaScript()).not.toBeNull();
     expect(wrapper.find("section").exists()).toBe(false);
   });
 
@@ -58,7 +59,7 @@ describe("AnalyticsConsentBanner", () => {
       .find((button) => button.text() === "Decline")!
       .trigger("click");
 
-    expect(document.getElementById(GA_SCRIPT_ELEMENT_ID)).toBeNull();
+    expect(gaScript()).toBeNull();
     expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!).choice).toBe(
       "denied",
     );
@@ -66,7 +67,10 @@ describe("AnalyticsConsentBanner", () => {
   });
 
   it("renders nothing when a choice is already stored", async () => {
-    localStorage.setItem(CONSENT_STORAGE_KEY, serializeConsent("denied"));
+    localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify({ choice: "denied", expiresAt: Date.now() + 86400000 }),
+    );
     const wrapper = mount(AnalyticsConsentBanner);
     await flushPromises();
 

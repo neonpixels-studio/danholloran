@@ -1,29 +1,15 @@
 import { ref, readonly } from "vue";
 import {
-  disableGoogleAnalytics,
-  expireGaCookies,
+  createBrowserStorage,
+  createConsent,
   loadGoogleAnalytics,
-} from "../utils/googleAnalytics";
+  type Consent,
+} from "@neon-pixels/consent";
+import { GA_MEASUREMENT_ID } from "../utils/googleAnalytics";
 
-export type ConsentChoice = "granted" | "denied";
-type ConsentState = ConsentChoice | "unset";
+type ConsentState = "granted" | "denied" | "unset";
 
-export const CONSENT_STORAGE_KEY = "danholloran:analytics-consent";
 export const LEGACY_CONSENT_STORAGE_KEY = "analytics-consent";
-export const CONSENT_LIFETIME_DAYS = 180;
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
-export const CONSENT_LIFETIME_MS = CONSENT_LIFETIME_DAYS * MILLISECONDS_PER_DAY;
-// Legacy value sent by older Firefox.
-const DO_NOT_TRACK_ENABLED = ["1", "yes"];
-
-// navigator.globalPrivacyControl is not in lib.dom yet.
-type PrivacySignals = Navigator & { globalPrivacyControl?: boolean };
-type PrivacySignalWindow = Window & { doNotTrack?: string };
-
-interface StoredConsent {
-  choice: ConsentChoice;
-  expiresAt: number;
-}
 
 const state = ref<ConsentState>("unset");
 const bannerVisible = ref(false);
@@ -31,121 +17,66 @@ const bannerVisible = ref(false);
 // readers never see a control that does nothing.
 const canChoose = ref(false);
 
-function isChoice(value: string | null): value is ConsentChoice {
-  return value === "granted" || value === "denied";
+let consent: Consent | null = null;
+
+function createClientConsent(): Consent {
+  return createConsent({
+    app: "danholloran",
+    legacyKey: LEGACY_CONSENT_STORAGE_KEY,
+    services: { analytics: { measurementId: GA_MEASUREMENT_ID } },
+    storage: createBrowserStorage(() => window.localStorage),
+    navigator,
+    window,
+  });
 }
 
-/** Do Not Track or Global Privacy Control: never load, never ask. */
-export function hasBrowserOptOut(
-  browserNavigator: Navigator = navigator,
-  browserWindow: Window = window,
-): boolean {
-  const signals = browserNavigator as PrivacySignals;
-  const legacyWindowSignal = (browserWindow as PrivacySignalWindow).doNotTrack;
-  return (
-    DO_NOT_TRACK_ENABLED.includes(signals.doNotTrack ?? "") ||
-    DO_NOT_TRACK_ENABLED.includes(legacyWindowSignal ?? "") ||
-    signals.globalPrivacyControl === true
-  );
+function loadAnalytics(): void {
+  loadGoogleAnalytics(GA_MEASUREMENT_ID, { document, window });
 }
 
-function isStoredConsent(value: unknown, now: number): value is StoredConsent {
-  const candidate = value as Partial<StoredConsent> | null;
-  return (
-    isChoice(candidate?.choice ?? null) &&
-    typeof candidate?.expiresAt === "number" &&
-    candidate.expiresAt > now &&
-    // A clock jump must not turn expiry off.
-    candidate.expiresAt <= now + CONSENT_LIFETIME_MS
-  );
-}
-
-function parseStoredConsent(raw: string, now: number): ConsentState {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return isStoredConsent(parsed, now) ? parsed.choice : "unset";
-  } catch {
-    return "unset";
-  }
-}
-
-/** Serialized value stored under CONSENT_STORAGE_KEY. */
-export function serializeConsent(
-  choice: ConsentChoice,
-  now: number = Date.now(),
-): string {
-  const stored: StoredConsent = {
-    choice,
-    expiresAt: now + CONSENT_LIFETIME_MS,
-  };
-  return JSON.stringify(stored);
-}
-
-function persistConsent(choice: ConsentChoice): void {
-  try {
-    localStorage.setItem(CONSENT_STORAGE_KEY, serializeConsent(choice));
-  } catch {
-    // Storage blocked: the choice still applies for this page view.
-  }
-}
-
-/** Moves a bare value from the old key to the new shape, restarting the 180 days. */
-function migrateLegacyConsent(): ConsentState {
-  const legacy = localStorage.getItem(LEGACY_CONSENT_STORAGE_KEY);
-  if (legacy === null) {
-    return "unset";
-  }
-  localStorage.removeItem(LEGACY_CONSENT_STORAGE_KEY);
-  if (!isChoice(legacy)) {
-    return "unset";
-  }
-  persistConsent(legacy);
-  return legacy;
-}
-
-export function readConsent(now: number = Date.now()): ConsentState {
-  try {
-    const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (stored === null) {
-      return migrateLegacyConsent();
-    }
-    // The new key means migration already happened; a leftover old key is older.
-    localStorage.removeItem(LEGACY_CONSENT_STORAGE_KEY);
-    const parsed = parseStoredConsent(stored, now);
-    if (parsed === "unset") {
-      localStorage.removeItem(CONSENT_STORAGE_KEY);
-    }
-    return parsed;
-  } catch {
-    return "unset";
-  }
+function syncFromConsent(activeConsent: Consent): void {
+  const status = activeConsent.status;
+  state.value = status === "signal" ? "denied" : status;
+  bannerVisible.value = activeConsent.shouldPrompt;
 }
 
 /** Call once on the client after mount. */
 export function initAnalyticsConsent(): void {
-  if (hasBrowserOptOut()) {
-    state.value = "denied";
-    expireGaCookies();
+  consent = createClientConsent();
+  if (consent.status === "signal") {
+    // Cookies from an earlier grant are cleared on every load, with no choice recorded.
+    consent.clearCookies();
+    canChoose.value = false;
+    syncFromConsent(consent);
     return;
   }
   canChoose.value = true;
-  state.value = readConsent();
-  if (state.value === "granted") {
-    loadGoogleAnalytics();
-    return;
+  syncFromConsent(consent);
+  if (consent.status === "granted") {
+    loadAnalytics();
   }
-  bannerVisible.value = state.value === "unset";
 }
 
-function choose(choice: ConsentChoice): void {
-  persistConsent(choice);
-  state.value = choice;
-  bannerVisible.value = false;
-  if (choice === "granted") {
-    loadGoogleAnalytics();
+function accept(): void {
+  if (!consent) {
     return;
   }
-  disableGoogleAnalytics();
+  consent.grant();
+  syncFromConsent(consent);
+  if (consent.status === "granted") {
+    loadAnalytics();
+  }
+}
+
+function decline(): void {
+  if (!consent) {
+    return;
+  }
+  consent.deny();
+  // deny() only expires cookies when it knows of an earlier grant, and the
+  // privacy page promises Decline removes them.
+  consent.clearCookies();
+  syncFromConsent(consent);
 }
 
 export function useAnalyticsConsent() {
@@ -153,8 +84,8 @@ export function useAnalyticsConsent() {
     state: readonly(state),
     bannerVisible: readonly(bannerVisible),
     canChoose: readonly(canChoose),
-    accept: () => choose("granted"),
-    decline: () => choose("denied"),
+    accept,
+    decline,
     reopen: () => {
       bannerVisible.value = canChoose.value;
     },
@@ -163,6 +94,7 @@ export function useAnalyticsConsent() {
 
 /** Test helper: reset module-level state between tests. */
 export function resetAnalyticsConsentState(): void {
+  consent = null;
   state.value = "unset";
   bannerVisible.value = false;
   canChoose.value = false;

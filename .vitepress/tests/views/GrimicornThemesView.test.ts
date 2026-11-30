@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount, shallowMount, flushPromises } from "@vue/test-utils";
-import { mockGtag, clearGtag } from "../helpers/gtag";
+import { grantAnalytics, clearDataLayer } from "../helpers/dataLayer";
 
 vi.mock("@composables/useRevealAnimations", () => ({
   useRevealAnimations: vi.fn(),
@@ -17,7 +17,7 @@ describe("GrimicornThemesView", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    clearGtag();
+    clearDataLayer();
   });
 
   it("renders correctly", () => {
@@ -83,18 +83,18 @@ describe("GrimicornThemesView", () => {
   });
 
   it("tracks a tool download scoped to the grimicorn theme", async () => {
-    const gtag = mockGtag();
+    const analytics = grantAnalytics();
     const wrapper = mount(GrimicornThemesView);
 
     await wrapper
       .find(".group.flex.flex-col.border-t-2 a[download]")
       .trigger("click");
 
-    expect(gtag).toHaveBeenCalledWith(
+    expect(analytics.events()).toContainEqual([
       "event",
       "theme_download",
       expect.objectContaining({ theme: "grimicorn", format: "tool" }),
-    );
+    ]);
   });
   describe("swatch copy feedback styling", () => {
     function mountWithClipboard(writeText: () => Promise<void>) {
