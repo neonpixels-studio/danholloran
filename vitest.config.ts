@@ -35,6 +35,8 @@ export default mergeConfig(
       include: [".vitepress/tests/**/*.test.{js,ts}"],
       // Needs a built site; run by `npm run test:dist` after the build.
       exclude: [".vitepress/tests/dist/**"],
+      // Inlined so vi.resetModules() also resets the package's per-window state.
+      server: { deps: { inline: ["@neon-pixels/consent"] } },
     },
   }),
 );

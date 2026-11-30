@@ -10,7 +10,7 @@ import {
   mockSearchItems,
   mockStaticSearchItems,
 } from "../__fixtures__/mockData";
-import { mockGtag, clearGtag } from "../helpers/gtag";
+import { grantAnalytics, clearDataLayer } from "../helpers/dataLayer";
 
 import type { Ref } from "vue";
 
@@ -74,7 +74,7 @@ describe("AppSearch", () => {
     mocks.routerGo.mockClear();
     vi.unstubAllGlobals();
     vi.useRealTimers();
-    clearGtag();
+    clearDataLayer();
     if (mocks.isSearchOpen) {
       mocks.isSearchOpen.value = true;
     }
@@ -465,36 +465,44 @@ describe("AppSearch", () => {
 
     it("fires search_query with the result count once typing settles", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("resume");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledWith("event", "search_query", {
-        query: "resume",
-        results_shown: 1,
-      });
+      expect(analytics.events()).toHaveLength(1);
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_query",
+        {
+          query: "resume",
+          results_shown: 1,
+        },
+      ]);
     });
 
     it("fires search_no_results for a query with no matches", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("zzzznomatchquery");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledWith("event", "search_no_results", {
-        query: "zzzznomatchquery",
-      });
+      expect(analytics.events()).toHaveLength(1);
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "zzzznomatchquery",
+        },
+      ]);
     });
 
     it("debounces rapid typing into a single settled event", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
       const input = search.find("input");
 
@@ -505,33 +513,37 @@ describe("AppSearch", () => {
       await input.setValue("resume");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledWith("event", "search_query", {
-        query: "resume",
-        results_shown: 1,
-      });
+      expect(analytics.events()).toHaveLength(1);
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_query",
+        {
+          query: "resume",
+          results_shown: 1,
+        },
+      ]);
     });
 
     it("fires no query event while the panel sits at the default empty-query state", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       await mountSearch();
 
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).not.toHaveBeenCalled();
+      expect(analytics.events()).toHaveLength(0);
     });
 
     it("fires no query event once the query is cleared back to empty", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("resume");
       await search.find("input").setValue("");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).not.toHaveBeenCalled();
+      expect(analytics.events()).toHaveLength(0);
     });
 
     it("fires search_result_click with the query, href and type on a result click", async () => {
@@ -539,7 +551,7 @@ describe("AppSearch", () => {
       // result's href is external, so navigate() writes to window.location.
       const location = { href: "" };
       vi.stubGlobal("location", location);
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("Acme Project");
@@ -549,11 +561,15 @@ describe("AppSearch", () => {
         .find((option) => option.text().includes("Acme Project"));
       await projectOption!.trigger("click");
 
-      expect(gtag).toHaveBeenCalledWith("event", "search_result_click", {
-        query: "Acme Project",
-        href: "https://acme.example",
-        type: "project",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_result_click",
+        {
+          query: "Acme Project",
+          href: "https://acme.example",
+          type: "project",
+        },
+      ]);
     });
 
     it("flushes the pending search_query event on a fast click, instead of dropping it", async () => {
@@ -563,7 +579,7 @@ describe("AppSearch", () => {
       vi.useFakeTimers();
       const location = { href: "" };
       vi.stubGlobal("location", location);
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("Acme Project");
@@ -577,15 +593,15 @@ describe("AppSearch", () => {
       // "Acme Project" also fuzzy/prefix-matches the merged "First Post" kw
       // (see mockStaticSearchItems' "Duplicate Of First Post" collision
       // fixture), so the panel shows 2 results for this query.
-      expect(gtag).toHaveBeenCalledTimes(2);
+      expect(analytics.events()).toHaveLength(2);
       // The settled-query event reports the funnel step that led to the
       // click, so it must reach analytics before search_result_click.
-      expect(gtag.mock.calls[0]).toEqual([
+      expect(analytics.events()[0]).toEqual([
         "event",
         "search_query",
         { query: "Acme Project", results_shown: 2 },
       ]);
-      expect(gtag.mock.calls[1]).toEqual([
+      expect(analytics.events()[1]).toEqual([
         "event",
         "search_result_click",
         {
@@ -598,7 +614,7 @@ describe("AppSearch", () => {
 
     it("flushes the pending search_no_results event on Escape, instead of dropping it", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("zzzznomatchquery");
@@ -607,50 +623,58 @@ describe("AppSearch", () => {
       // watcher, not synchronously inside the keydown handler.
       await nextTick();
 
-      expect(gtag).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledWith("event", "search_no_results", {
-        query: "zzzznomatchquery",
-      });
+      expect(analytics.events()).toHaveLength(1);
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "zzzznomatchquery",
+        },
+      ]);
     });
 
     it("flushes and clears the query when the panel closes via another nav panel, not just close()", async () => {
       // useNavPanels is a single-slot shared store: opening the mobile menu
       // flips isSearchOpen false without AppSearch's own close() running.
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("zzzznomatchquery");
       mocks.isSearchOpen!.value = false;
       await nextTick();
 
-      expect(gtag).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledWith("event", "search_no_results", {
-        query: "zzzznomatchquery",
-      });
+      expect(analytics.events()).toHaveLength(1);
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "zzzznomatchquery",
+        },
+      ]);
       expect((search.find("input").element as HTMLInputElement).value).toBe("");
     });
 
     it("does not double-count a settled query re-edited back to the same tracked value", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
       const input = search.find("input");
 
       await input.setValue("resume");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
-      expect(gtag).toHaveBeenCalledTimes(1);
+      expect(analytics.events()).toHaveLength(1);
 
       // Trims back down to the identical already-tracked query.
       await input.setValue("resume ");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledTimes(1);
+      expect(analytics.events()).toHaveLength(1);
     });
 
     it("tracks the same query again as a fresh occurrence in a later search", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
       const input = search.find("input");
 
@@ -660,38 +684,46 @@ describe("AppSearch", () => {
       await input.setValue("resume");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledTimes(2);
+      expect(analytics.events()).toHaveLength(2);
     });
 
     it("redacts a query shaped like an email address or a long digit run", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("reader@example.com");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledWith("event", "search_no_results", {
-        query: "[redacted]",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "[redacted]",
+        },
+      ]);
     });
 
     it("redacts a phone-shaped query even with separators between the digits", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("(555) 123-4567");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledWith("event", "search_no_results", {
-        query: "[redacted]",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "[redacted]",
+        },
+      ]);
     });
 
     it("dedupes on the raw query, not the redacted value, so two distinct emails both track", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
       const input = search.find("input");
 
@@ -700,44 +732,60 @@ describe("AppSearch", () => {
       await input.setValue("other@example.org");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledTimes(2);
-      expect(gtag).toHaveBeenNthCalledWith(1, "event", "search_no_results", {
-        query: "[redacted]",
-      });
-      expect(gtag).toHaveBeenNthCalledWith(2, "event", "search_no_results", {
-        query: "[redacted]",
-      });
+      expect(analytics.events()).toHaveLength(2);
+      expect(analytics.events()[0]).toEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "[redacted]",
+        },
+      ]);
+      expect(analytics.events()[1]).toEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "[redacted]",
+        },
+      ]);
     });
 
     it("caps the tracked query at the GA4 param limit", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("z".repeat(150));
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledWith("event", "search_no_results", {
-        query: "z".repeat(100),
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_no_results",
+        {
+          query: "z".repeat(100),
+        },
+      ]);
     });
 
     it("trims surrounding whitespace off the tracked query", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("  resume  ");
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).toHaveBeenCalledWith("event", "search_query", {
-        query: "resume",
-        results_shown: 1,
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_query",
+        {
+          query: "resume",
+          results_shown: 1,
+        },
+      ]);
     });
 
     it("fires search_result_click on ArrowDown + Enter selection", async () => {
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       await mountSearch();
 
       document.dispatchEvent(
@@ -748,16 +796,20 @@ describe("AppSearch", () => {
 
       // Empty-query panel leads with the Resume page (see
       // "shows posts ahead of projects in the default empty-query panel").
-      expect(gtag).toHaveBeenCalledWith("event", "search_result_click", {
-        query: "",
-        href: "/resume",
-        type: "page",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "search_result_click",
+        {
+          query: "",
+          href: "/resume",
+          type: "page",
+        },
+      ]);
     });
 
     it("fires no query event when the component unmounts mid-debounce", async () => {
       vi.useFakeTimers();
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const search = await mountSearch();
 
       await search.find("input").setValue("resume");
@@ -765,7 +817,7 @@ describe("AppSearch", () => {
       wrapper = null;
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
-      expect(gtag).not.toHaveBeenCalled();
+      expect(analytics.events()).toHaveLength(0);
     });
   });
 });

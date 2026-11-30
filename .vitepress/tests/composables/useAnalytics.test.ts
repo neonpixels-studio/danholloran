@@ -1,73 +1,101 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { trackGoogleAnalyticsEvent } from "@neon-pixels/consent";
 import { useAnalytics } from "../../theme/composables/useAnalytics";
-import { mockGtag, mockThrowingGtag, clearGtag } from "../helpers/gtag";
+import { grantAnalytics, clearDataLayer } from "../helpers/dataLayer";
+
+vi.mock("@neon-pixels/consent", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@neon-pixels/consent")>();
+  return {
+    ...original,
+    trackGoogleAnalyticsEvent: vi.fn(original.trackGoogleAnalyticsEvent),
+  };
+});
 
 const EVENT_NAME = "newsletter_subscribe";
 
 describe("useAnalytics", () => {
+  beforeEach(() => {
+    vi.mocked(trackGoogleAnalyticsEvent).mockClear();
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
-    clearGtag();
+    clearDataLayer();
   });
 
   it("no-ops during SSR when window is undefined", () => {
-    const gtag = mockGtag();
     vi.stubGlobal("window", undefined);
     const { trackEvent } = useAnalytics();
 
     expect(() => trackEvent(EVENT_NAME)).not.toThrow();
-    expect(gtag).not.toHaveBeenCalled();
+    expect(trackGoogleAnalyticsEvent).not.toHaveBeenCalled();
   });
 
-  it("no-ops when gtag is absent", () => {
-    const { trackEvent } = useAnalytics();
-
-    expect(() => trackEvent(EVENT_NAME)).not.toThrow();
-  });
-
-  it("no-ops when gtag is present but not a function", () => {
-    (globalThis as unknown as { gtag: unknown }).gtag = "loaded";
-    const { trackEvent } = useAnalytics();
-
-    expect(() => trackEvent(EVENT_NAME)).not.toThrow();
-  });
-
-  it("forwards the event with an empty params default", () => {
-    const gtag = mockGtag();
+  it("queues nothing before analytics is granted", () => {
     const { trackEvent } = useAnalytics();
 
     trackEvent(EVENT_NAME);
 
-    expect(gtag).toHaveBeenCalledWith("event", EVENT_NAME, {});
+    expect((window as unknown as { dataLayer?: unknown }).dataLayer).toBe(
+      undefined,
+    );
   });
 
-  it("forwards custom params through to gtag", () => {
-    const gtag = mockGtag();
+  it("queues the event on the dataLayer in the shape gtag.js reads", () => {
+    const analytics = grantAnalytics();
+    const { trackEvent } = useAnalytics();
+
+    trackEvent(EVENT_NAME);
+
+    expect(analytics.events()).toEqual([["event", EVENT_NAME, {}]]);
+    const queued = (window as unknown as { dataLayer: unknown[] }).dataLayer[0];
+    expect(Array.isArray(queued)).toBe(false);
+    expect(Object.prototype.toString.call(queued)).toBe("[object Arguments]");
+  });
+
+  it("forwards custom params", () => {
+    const analytics = grantAnalytics();
     const { trackEvent } = useAnalytics();
 
     trackEvent(EVENT_NAME, { source: "banner" });
 
-    expect(gtag).toHaveBeenCalledWith("event", EVENT_NAME, {
-      source: "banner",
-    });
+    expect(analytics.events()).toEqual([
+      ["event", EVENT_NAME, { source: "banner" }],
+    ]);
   });
 
-  it("swallows a throwing gtag and warns in dev", () => {
+  it("queues nothing after analytics is withdrawn", () => {
+    const analytics = grantAnalytics();
+    clearDataLayer();
+    (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
+    const { trackEvent } = useAnalytics();
+
+    trackEvent(EVENT_NAME);
+
+    expect(analytics.events()).toEqual([]);
+  });
+
+  it("swallows a throwing helper and warns in dev", () => {
     vi.stubEnv("DEV", true);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    mockThrowingGtag();
+    vi.mocked(trackGoogleAnalyticsEvent).mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
     const { trackEvent } = useAnalytics();
 
     expect(() => trackEvent(EVENT_NAME)).not.toThrow();
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it("swallows a throwing gtag silently outside dev", () => {
+  it("swallows a throwing helper silently outside dev", () => {
     vi.stubEnv("DEV", false);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    mockThrowingGtag();
+    vi.mocked(trackGoogleAnalyticsEvent).mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
     const { trackEvent } = useAnalytics();
 
     expect(() => trackEvent(EVENT_NAME)).not.toThrow();

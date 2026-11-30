@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, type MockInstance } from "vitest";
 import { useNewsletter } from "../../theme/composables/useNewsletter";
-import { mockGtag, mockThrowingGtag, clearGtag } from "../helpers/gtag";
+import { grantAnalytics, clearDataLayer } from "../helpers/dataLayer";
 
 const KIT_FORM_ACTION = "https://app.kit.com/forms/9565549/subscriptions";
 const VALID_EMAIL = "reader@example.com";
@@ -68,7 +68,7 @@ describe("useNewsletter", () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.useRealTimers();
-    clearGtag();
+    clearDataLayer();
   });
 
   describe("email validation", () => {
@@ -521,45 +521,17 @@ describe("useNewsletter", () => {
   describe("analytics", () => {
     it("fires exactly one analytics event on a successful subscribe", async () => {
       stubFetch(true);
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, subscribe } = useNewsletter();
 
       email.value = VALID_EMAIL;
       await subscribe();
 
-      expect(gtag).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledWith("event", SUBSCRIBE_EVENT, {});
+      expect(analytics.events()).toHaveLength(1);
+      expect(analytics.events()).toContainEqual(["event", SUBSCRIBE_EVENT, {}]);
     });
 
-    it("still reports success and warns in dev when the analytics call throws", async () => {
-      vi.stubEnv("DEV", true);
-      stubFetch(true);
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      mockThrowingGtag();
-      const { email, status, subscribe } = useNewsletter();
-
-      email.value = VALID_EMAIL;
-      await subscribe();
-
-      expect(status.value).toBe("success");
-      expect(warn).toHaveBeenCalledTimes(1);
-    });
-
-    it("swallows a throwing analytics call silently outside dev", async () => {
-      vi.stubEnv("DEV", false);
-      stubFetch(true);
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-      mockThrowingGtag();
-      const { email, status, subscribe } = useNewsletter();
-
-      email.value = VALID_EMAIL;
-      await subscribe();
-
-      expect(status.value).toBe("success");
-      expect(warn).not.toHaveBeenCalled();
-    });
-
-    it("still reports success when gtag is absent", async () => {
+    it("still reports success before analytics is granted", async () => {
       stubFetch(true);
       const { email, status, subscribe } = useNewsletter();
 
@@ -571,7 +543,7 @@ describe("useNewsletter", () => {
 
     it("ignores a repeat submit after success, firing no second event or request", async () => {
       const fetchSpy = stubFetch(true);
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, status, subscribe } = useNewsletter();
 
       email.value = VALID_EMAIL;
@@ -580,51 +552,51 @@ describe("useNewsletter", () => {
 
       expect(status.value).toBe("success");
       expect(fetchSpy).toHaveBeenCalledTimes(1);
-      expect(gtag).toHaveBeenCalledTimes(1);
+      expect(analytics.events()).toHaveLength(1);
     });
 
     it("fires no analytics event when the API responds with a non-ok status", async () => {
       stubFetch(false);
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, subscribe } = useNewsletter();
 
       email.value = VALID_EMAIL;
       await subscribe();
 
-      expect(gtag).not.toHaveBeenCalled();
+      expect(analytics.events()).toHaveLength(0);
     });
 
     it("fires no analytics event when the request throws", async () => {
       vi.spyOn(globalThis, "fetch").mockRejectedValue(
         new TypeError("Failed to fetch"),
       );
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, subscribe } = useNewsletter();
 
       email.value = VALID_EMAIL;
       await subscribe();
 
-      expect(gtag).not.toHaveBeenCalled();
+      expect(analytics.events()).toHaveLength(0);
     });
 
     it("fires no analytics event when the email is invalid", async () => {
       const fetchSpy = vi
         .spyOn(globalThis, "fetch")
         .mockRejectedValue(new Error("fetch should not be called"));
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, subscribe } = useNewsletter();
 
       email.value = "not-an-email";
       await subscribe();
 
       expect(fetchSpy).not.toHaveBeenCalled();
-      expect(gtag).not.toHaveBeenCalled();
+      expect(analytics.events()).toHaveLength(0);
     });
 
     it("fires exactly one event when a second submit lands mid-flight", async () => {
       const { promise, resolveFetch } = deferredResponse();
       vi.spyOn(globalThis, "fetch").mockReturnValue(promise);
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, subscribe } = useNewsletter();
 
       email.value = VALID_EMAIL;
@@ -634,7 +606,7 @@ describe("useNewsletter", () => {
       resolveFetch(okResponse(true));
       await Promise.all([firstCall, secondCall]);
 
-      expect(gtag).toHaveBeenCalledTimes(1);
+      expect(analytics.events()).toHaveLength(1);
     });
 
     it("fires one event when a retry after an error succeeds", async () => {
@@ -642,7 +614,7 @@ describe("useNewsletter", () => {
         .spyOn(globalThis, "fetch")
         .mockResolvedValueOnce(okResponse(false))
         .mockResolvedValueOnce(okResponse(true));
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { email, status, subscribe } = useNewsletter();
 
       email.value = VALID_EMAIL;
@@ -651,7 +623,7 @@ describe("useNewsletter", () => {
 
       expect(fetchSpy).toHaveBeenCalledTimes(2);
       expect(status.value).toBe("success");
-      expect(gtag).toHaveBeenCalledTimes(1);
+      expect(analytics.events()).toHaveLength(1);
     });
   });
 });

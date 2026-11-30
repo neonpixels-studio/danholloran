@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { effectScope } from "vue";
 import { useGrimicornToolDownloads } from "../../theme/composables/useGrimicornToolDownloads";
-import { mockGtag, clearGtag } from "../helpers/gtag";
+import { grantAnalytics, clearDataLayer } from "../helpers/dataLayer";
 import type { GrimicornTool } from "../../types/grimicornTheme";
 
 const THEME_SLUG = "grimicorn-test";
@@ -24,7 +24,7 @@ describe("useGrimicornToolDownloads", () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.useRealTimers();
-    clearGtag();
+    clearDataLayer();
   });
 
   describe("sortedTools", () => {
@@ -301,20 +301,24 @@ describe("useGrimicornToolDownloads", () => {
 
   describe("trackDownload / trackToolDownload", () => {
     it("tracks a theme_download event scoped to the theme slug", () => {
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { trackDownload } = useGrimicornToolDownloads(THEME_SLUG, []);
 
       trackDownload("bundle", { asset: "theme.zip" });
 
-      expect(gtag).toHaveBeenCalledWith("event", "theme_download", {
-        theme: THEME_SLUG,
-        format: "bundle",
-        asset: "theme.zip",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "theme_download",
+        {
+          theme: THEME_SLUG,
+          format: "bundle",
+          asset: "theme.zip",
+        },
+      ]);
     });
 
     it("tracks a tool download with its variant and asset", () => {
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { trackToolDownload } = useGrimicornToolDownloads(THEME_SLUG, []);
 
       trackToolDownload("Editor", {
@@ -323,25 +327,33 @@ describe("useGrimicornToolDownloads", () => {
         download: "editor-dark",
       });
 
-      expect(gtag).toHaveBeenCalledWith("event", "theme_download", {
-        theme: THEME_SLUG,
-        format: "tool",
-        tool: "Editor",
-        variant: "dark",
-        asset: "editor-dark",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "theme_download",
+        {
+          theme: THEME_SLUG,
+          format: "tool",
+          tool: "Editor",
+          variant: "dark",
+          asset: "editor-dark",
+        },
+      ]);
     });
 
     it("keeps the scoped theme and format even if params tries to override them", () => {
-      const gtag = mockGtag();
+      const analytics = grantAnalytics();
       const { trackDownload } = useGrimicornToolDownloads(THEME_SLUG, []);
 
       trackDownload("bundle", { theme: "other-theme", format: "palette" });
 
-      expect(gtag).toHaveBeenCalledWith("event", "theme_download", {
-        theme: THEME_SLUG,
-        format: "bundle",
-      });
+      expect(analytics.events()).toContainEqual([
+        "event",
+        "theme_download",
+        {
+          theme: THEME_SLUG,
+          format: "bundle",
+        },
+      ]);
     });
   });
 });
