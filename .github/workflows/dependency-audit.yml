@@ -24,4 +24,4 @@ jobs:
     with:
       package-manager: npm
       include-dev: true
-      scripts-version: 0.8.0
+      scripts-version: 0.9.0

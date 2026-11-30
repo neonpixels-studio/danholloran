@@ -3,13 +3,14 @@ import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { parse } from "yaml";
 
-// Dependabot assigns a dependency to the first group whose patterns match it, so
-// these tests mirror that pattern order (not update-types filtering) against the
-// real package.json to prove the coupled toolchain families stay together and are
-// not swallowed by the catch-all group.
+// Dependabot assigns a dependency to the first group whose patterns and
+// update-types match it, so these tests mirror that order against the real
+// package.json to prove the coupled toolchain families land their major bumps
+// together and are not swallowed by the minor/patch catch-all group.
 // Paths resolve from `process.cwd()` (the repo root vitest runs in).
 const VALID_UPDATE_TYPES = ["major", "minor", "patch"];
-const CATCH_ALL_GROUP = "npm-minor-patch";
+const CATCH_ALL_GROUP = "minor-and-patch";
+const MAJOR_UPDATE = "major";
 
 type DependabotGroup = {
   patterns?: string[];
@@ -69,23 +70,31 @@ function matchesPattern(packageName: string, pattern: string): boolean {
   return new RegExp(`^${escaped}$`).test(packageName);
 }
 
+function acceptsUpdate(group: DependabotGroup, updateType: string): boolean {
+  const updateTypes = group["update-types"];
+  return !updateTypes || updateTypes.includes(updateType);
+}
+
 function groupFor(
   packageName: string,
   groups: Record<string, DependabotGroup>,
+  updateType: string,
 ): string | undefined {
-  return Object.keys(groups).find((groupName) =>
-    (groups[groupName].patterns ?? ["*"]).some((pattern) =>
-      matchesPattern(packageName, pattern),
-    ),
+  return Object.keys(groups).find(
+    (groupName) =>
+      acceptsUpdate(groups[groupName], updateType) &&
+      (groups[groupName].patterns ?? ["*"]).some((pattern) =>
+        matchesPattern(packageName, pattern),
+      ),
   );
 }
 
 describe("dependabot.yml groups", () => {
-  it("groups every coupled toolchain package declared in package.json by family", () => {
+  it("lands the major bumps of every coupled toolchain package declared in package.json in one group per family", () => {
     const groups = readNpmGroups();
     const expectedFamilies: Record<string, string> = {
-      vitest: "vitest",
-      "@vitest/ui": "vitest",
+      vitest: "vite-vitepress",
+      "@vitest/ui": "vite-vitepress",
       eslint: "eslint",
       "@eslint/js": "eslint",
       "eslint-plugin-vue": "eslint",
@@ -104,29 +113,46 @@ describe("dependabot.yml groups", () => {
       expect(declared, `${packageName} should be declared`).toContain(
         packageName,
       );
-      expect(groupFor(packageName, groups), packageName).toBe(family);
+      expect(groupFor(packageName, groups, MAJOR_UPDATE), packageName).toBe(
+        family,
+      );
     }
   });
 
   it("does not filter update types on coupled families so major bumps stay grouped", () => {
     const groups = readNpmGroups();
 
-    for (const [groupName, group] of Object.entries(groups)) {
-      if (groupName === CATCH_ALL_GROUP) {
-        continue;
-      }
-      expect(group["update-types"], groupName).toBeUndefined();
+    for (const family of ["eslint", "vue", "tailwindcss"]) {
+      expect(groups[family]["update-types"], family).toBeUndefined();
     }
   });
 
-  it("lists the catch-all last, limited to minor and patch, so it never takes a coupled package", () => {
+  it("limits the catch-all to minor and patch and lists it after every unfiltered repo group", () => {
     const groups = readNpmGroups();
     const groupNames = Object.keys(groups);
     const catchAll = groups[CATCH_ALL_GROUP];
+    const catchAllIndex = groupNames.indexOf(CATCH_ALL_GROUP);
 
-    expect(groupNames.at(-1)).toBe(CATCH_ALL_GROUP);
-    expect(catchAll.patterns).toEqual(["*"]);
+    expect(catchAllIndex).toBeGreaterThan(-1);
+    expect(catchAll.patterns).toBeUndefined();
     expect(catchAll["update-types"]).toEqual(["minor", "patch"]);
+    for (const family of ["eslint", "vue", "tailwindcss"]) {
+      expect(groupNames.indexOf(family), family).toBeGreaterThan(-1);
+      expect(groupNames.indexOf(family), family).toBeLessThan(catchAllIndex);
+    }
+  });
+
+  it("keeps the typescript major-version ignore", () => {
+    const update = readUpdate("npm") as DependabotUpdate & {
+      ignore?: { "dependency-name": string; "update-types"?: string[] }[];
+    };
+
+    expect(update.ignore).toEqual([
+      {
+        "dependency-name": "typescript",
+        "update-types": ["version-update:semver-major"],
+      },
+    ]);
   });
 
   it("uses only update types Dependabot accepts", () => {

@@ -68,7 +68,7 @@ jobs:
       contents: read
       issues: write
     with:
-      scripts-version: 0.8.0
+      scripts-version: 0.9.0
       expected-sha: ${{ needs.decide.outputs.sha }}
       pre-deploy-result: ${{ needs.decide.result }}
     secrets:

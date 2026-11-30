@@ -43,6 +43,8 @@ Lint, format, type, test, and dead-code config is built on the shared `@neon-pix
 
 ### Shared workflows and scripts
 
+These files are synced from `@neon-pixels/scripts` with `npx np-sync-templates --stack vitepress`: `.gitleaks.toml`, `.github/dependabot.yml`, `.husky/pre-commit`, `.husky/pre-push`, `.husky/post-merge`, `.husky/post-checkout`, `.nvmrc`, and `package.json` `engines`. Edits outside the `np-sync:begin` / `np-sync:end` sections are overwritten on the next sync, and CI fails on drift (`npx np-sync-templates --stack vitepress --check`). This repository keeps its own lines in the `repo-specific` (pre-commit), `repo-allowlists` (gitleaks), `repo-groups`, and `repo-ignores` (Dependabot) sections.
+
 The secret scan, the dependency audit, and the production deploy trigger run as reusable workflows from `neonpixels-studio/packages`, with the bins from `@neon-pixels/scripts` (a dev dependency at an exact version). Every call is pinned to the same full commit SHA with a trailing date comment, and every `scripts-version` input must equal the installed `@neon-pixels/scripts` version. Dependabot moves the SHA (`github-actions`) and the package, but not the inputs, so `.vitepress/tests/workflows/sharedWorkflows.test.ts` fails until every `scripts-version` input matches `package.json` again and all calls share one SHA.
 
 - **Secret scan** (`secret-scan.yml`): calls `gitleaks.yml`, which scans the pull request range (or the full history on pushes) with `.gitleaks.toml`.
