@@ -38,6 +38,7 @@ function syncFromConsent(activeConsent: Consent): void {
   const status = activeConsent.status;
   state.value = status === "signal" ? "denied" : status;
   bannerVisible.value = activeConsent.shouldPrompt;
+  canChoose.value = status !== "signal";
 }
 
 /** Call once on the client after mount. */
@@ -46,11 +47,9 @@ export function initAnalyticsConsent(): void {
   if (consent.status === "signal") {
     // Cookies from an earlier grant are cleared on every load, with no choice recorded.
     consent.clearCookies();
-    canChoose.value = false;
     syncFromConsent(consent);
     return;
   }
-  canChoose.value = true;
   syncFromConsent(consent);
   if (consent.status === "granted") {
     loadAnalytics();

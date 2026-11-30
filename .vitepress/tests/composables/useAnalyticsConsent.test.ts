@@ -31,6 +31,10 @@ function setGaCookie(): void {
 }
 
 // happy-dom keeps an emptied cookie as "_ga=", so only a value counts as present.
+function disableFlag(): unknown {
+  return (window as unknown as Record<string, unknown>)[GA_DISABLE_FLAG];
+}
+
 function gaCookiePresent(): boolean {
   return document.cookie
     .split(";")
@@ -64,6 +68,7 @@ describe("useAnalyticsConsent", () => {
   afterEach(() => {
     gaScripts().forEach((script) => script.remove());
     delete (window as unknown as { dataLayer?: unknown }).dataLayer;
+    delete (window as unknown as Record<string, unknown>)[GA_DISABLE_FLAG];
     document.cookie = `_ga=; expires=${EPOCH}; path=/`;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -150,6 +155,55 @@ describe("useAnalyticsConsent", () => {
     expect(sendTrackedEvent()).toEqual([["event", "probe", {}]]);
   });
 
+  it("loads again after decline then accept without a reload", () => {
+    initAnalyticsConsent();
+    useAnalyticsConsent().decline();
+
+    useAnalyticsConsent().reopen();
+    useAnalyticsConsent().accept();
+
+    expect(gaScripts()).toHaveLength(1);
+    expect(disableFlag()).toBe(false);
+    expect(sendTrackedEvent()).toHaveLength(1);
+  });
+
+  it("re-enables events after accept, decline, accept", () => {
+    initAnalyticsConsent();
+    useAnalyticsConsent().accept();
+    useAnalyticsConsent().decline();
+    expect(disableFlag()).toBe(true);
+
+    useAnalyticsConsent().accept();
+
+    expect(gaScripts()).toHaveLength(1);
+    expect(disableFlag()).toBe(false);
+    expect(sendTrackedEvent()).toHaveLength(1);
+  });
+
+  it("asks again and loads nothing when a stored grant has expired", () => {
+    localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify({ choice: "granted", expiresAt: Date.now() - 1 }),
+    );
+    initAnalyticsConsent();
+
+    expect(gaScripts()).toHaveLength(0);
+    expect(useAnalyticsConsent().bannerVisible.value).toBe(true);
+  });
+
+  it("survives blocked localStorage and still applies Accept for the page view", () => {
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+
+    expect(() => initAnalyticsConsent()).not.toThrow();
+    expect(useAnalyticsConsent().bannerVisible.value).toBe(true);
+
+    useAnalyticsConsent().accept();
+
+    expect(gaScripts()).toHaveLength(1);
+  });
+
   it("reopen() shows the banner again after a choice", () => {
     storeConsent("denied");
     initAnalyticsConsent();
@@ -174,6 +228,19 @@ describe("useAnalyticsConsent", () => {
 
     expect(gaScripts()).toHaveLength(0);
     expect(useAnalyticsConsent().bannerVisible.value).toBe(false);
+  });
+
+  it("hides the reopen control when a privacy signal appears after init", () => {
+    const browserNavigator = stubPrivacySignal({});
+    vi.stubGlobal("navigator", browserNavigator);
+    initAnalyticsConsent();
+    expect(useAnalyticsConsent().canChoose.value).toBe(true);
+
+    browserNavigator.globalPrivacyControl = true;
+    useAnalyticsConsent().accept();
+
+    expect(gaScripts()).toHaveLength(0);
+    expect(useAnalyticsConsent().canChoose.value).toBe(false);
   });
 
   describe("with a browser privacy signal", () => {

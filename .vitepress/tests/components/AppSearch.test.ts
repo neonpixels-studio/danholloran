@@ -733,14 +733,14 @@ describe("AppSearch", () => {
       await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
 
       expect(analytics.events()).toHaveLength(2);
-      expect(analytics.events()[1 - 1]).toEqual([
+      expect(analytics.events()[0]).toEqual([
         "event",
         "search_no_results",
         {
           query: "[redacted]",
         },
       ]);
-      expect(analytics.events()[2 - 1]).toEqual([
+      expect(analytics.events()[1]).toEqual([
         "event",
         "search_no_results",
         {

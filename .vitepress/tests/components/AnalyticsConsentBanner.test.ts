@@ -1,21 +1,26 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
-import AnalyticsConsentBanner from "@components/AnalyticsConsentBanner.vue";
-import { resetAnalyticsConsentState } from "@composables/useAnalyticsConsent";
+import type AnalyticsConsentBannerType from "@components/AnalyticsConsentBanner.vue";
 import { silenceScriptLoading } from "../helpers/gaScript";
 
 const CONSENT_STORAGE_KEY = "danholloran:analytics-consent";
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const GA_SCRIPT_SELECTOR = 'script[src*="googletagmanager.com/gtag/js"]';
 
 function gaScript(): Element | null {
   return document.querySelector(GA_SCRIPT_SELECTOR);
 }
 
+// The package remembers which window it configured, so each test loads a fresh copy.
+let AnalyticsConsentBanner: typeof AnalyticsConsentBannerType;
+
 describe("AnalyticsConsentBanner", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.resetModules();
+    ({ default: AnalyticsConsentBanner } =
+      await import("@components/AnalyticsConsentBanner.vue"));
     silenceScriptLoading();
     localStorage.clear();
-    resetAnalyticsConsentState();
   });
 
   afterEach(() => {
@@ -63,13 +68,16 @@ describe("AnalyticsConsentBanner", () => {
     expect(JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY)!).choice).toBe(
       "denied",
     );
+    expect(
+      (window as unknown as Record<string, unknown>)["ga-disable-G-HRDP48J1X5"],
+    ).toBe(true);
     expect(wrapper.find("section").exists()).toBe(false);
   });
 
   it("renders nothing when a choice is already stored", async () => {
     localStorage.setItem(
       CONSENT_STORAGE_KEY,
-      JSON.stringify({ choice: "denied", expiresAt: Date.now() + 86400000 }),
+      JSON.stringify({ choice: "denied", expiresAt: Date.now() + ONE_DAY_MS }),
     );
     const wrapper = mount(AnalyticsConsentBanner);
     await flushPromises();

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { trackGoogleAnalyticsEvent } from "@neon-pixels/consent";
 import { useAnalytics } from "../../theme/composables/useAnalytics";
 import { grantAnalytics, clearDataLayer } from "../helpers/dataLayer";
@@ -15,6 +15,10 @@ vi.mock("@neon-pixels/consent", async (importOriginal) => {
 const EVENT_NAME = "newsletter_subscribe";
 
 describe("useAnalytics", () => {
+  beforeEach(() => {
+    vi.mocked(trackGoogleAnalyticsEvent).mockClear();
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
