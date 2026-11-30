@@ -30,11 +30,11 @@ function setGaCookie(): void {
   document.cookie = "_ga=GA1.1.1.1; path=/";
 }
 
-// happy-dom keeps an emptied cookie as "_ga=", so only a value counts as present.
 function disableFlag(): unknown {
   return (window as unknown as Record<string, unknown>)[GA_DISABLE_FLAG];
 }
 
+// happy-dom keeps an emptied cookie as "_ga=", so only a value counts as present.
 function gaCookiePresent(): boolean {
   return document.cookie
     .split(";")
@@ -140,9 +140,7 @@ describe("useAnalyticsConsent", () => {
     useAnalyticsConsent().decline();
 
     expect(gaCookiePresent()).toBe(false);
-    expect(
-      (window as unknown as Record<string, unknown>)[GA_DISABLE_FLAG],
-    ).toBe(true);
+    expect(disableFlag()).toBe(true);
     expect(sendTrackedEvent()).toHaveLength(1);
   });
 
@@ -202,6 +200,28 @@ describe("useAnalyticsConsent", () => {
     useAnalyticsConsent().accept();
 
     expect(gaScripts()).toHaveLength(1);
+
+    useAnalyticsConsent().decline();
+
+    expect(useAnalyticsConsent().bannerVisible.value).toBe(false);
+    expect(useAnalyticsConsent().state.value).toBe("denied");
+    expect(disableFlag()).toBe(true);
+    expect(sendTrackedEvent()).toHaveLength(0);
+  });
+
+  it("does not bring a legacy grant back after Decline when storage refuses writes", async () => {
+    localStorage.setItem(LEGACY_CONSENT_STORAGE_KEY, "granted");
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    initAnalyticsConsent();
+    expect(gaScripts()).toHaveLength(1);
+
+    useAnalyticsConsent().decline();
+
+    expect(localStorage.getItem(LEGACY_CONSENT_STORAGE_KEY)).toBeNull();
+    expect(useAnalyticsConsent().state.value).toBe("denied");
+    expect(disableFlag()).toBe(true);
   });
 
   it("reopen() shows the banner again after a choice", () => {

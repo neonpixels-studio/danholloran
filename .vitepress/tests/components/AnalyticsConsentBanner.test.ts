@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import type AnalyticsConsentBannerType from "@components/AnalyticsConsentBanner.vue";
+import { GA_MEASUREMENT_ID } from "../../theme/utils/googleAnalytics";
 import { silenceScriptLoading } from "../helpers/gaScript";
 
 const CONSENT_STORAGE_KEY = "danholloran:analytics-consent";
@@ -69,7 +70,9 @@ describe("AnalyticsConsentBanner", () => {
       "denied",
     );
     expect(
-      (window as unknown as Record<string, unknown>)["ga-disable-G-HRDP48J1X5"],
+      (window as unknown as Record<string, unknown>)[
+        `ga-disable-${GA_MEASUREMENT_ID}`
+      ],
     ).toBe(true);
     expect(wrapper.find("section").exists()).toBe(false);
   });

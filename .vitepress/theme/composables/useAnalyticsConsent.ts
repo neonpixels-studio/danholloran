@@ -34,6 +34,16 @@ function loadAnalytics(): void {
   loadGoogleAnalytics(GA_MEASUREMENT_ID, { document, window });
 }
 
+// The package skips this removal while a refused write is held in memory, which
+// would let a stale legacy grant come back on the next load.
+function removeLegacyConsent(): void {
+  try {
+    window.localStorage.removeItem(LEGACY_CONSENT_STORAGE_KEY);
+  } catch {
+    // Storage blocked: there is no readable legacy value either.
+  }
+}
+
 function syncFromConsent(activeConsent: Consent): void {
   const status = activeConsent.status;
   state.value = status === "signal" ? "denied" : status;
@@ -51,6 +61,7 @@ export function initAnalyticsConsent(): void {
     return;
   }
   syncFromConsent(consent);
+  removeLegacyConsent();
   if (consent.status === "granted") {
     loadAnalytics();
   }
