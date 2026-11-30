@@ -31,6 +31,9 @@ jobs:
         env:
           HUSKY: 0
 
+      - name: Check synced templates
+        run: npx --no-install np-sync-templates --stack vitepress --check
+
       - name: Lint
         run: |
           node scripts/prettier-skip-drafts.mjs --check .
