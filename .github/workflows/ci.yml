@@ -32,7 +32,7 @@ jobs:
           HUSKY: 0
 
       - name: Check synced templates
-        run: npx np-sync-templates --stack vitepress --check
+        run: npx --no-install np-sync-templates --stack vitepress --check
 
       - name: Lint
         run: |

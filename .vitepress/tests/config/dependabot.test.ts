@@ -11,8 +11,12 @@ import { parse } from "yaml";
 const VALID_UPDATE_TYPES = ["major", "minor", "patch"];
 const CATCH_ALL_GROUP = "minor-and-patch";
 const MAJOR_UPDATE = "major";
+const MINOR_UPDATE = "minor";
+const SECURITY_UPDATES = "security-updates";
+const REPO_FAMILIES = ["eslint", "vue", "tailwindcss"];
 
 type DependabotGroup = {
+  "applies-to"?: string;
   patterns?: string[];
   "update-types"?: string[];
 };
@@ -20,6 +24,7 @@ type DependabotGroup = {
 type DependabotUpdate = {
   "package-ecosystem": string;
   "target-branch"?: string;
+  ignore?: { "dependency-name": string; "update-types"?: string[] }[];
   groups?: Record<string, DependabotGroup>;
 };
 
@@ -82,6 +87,7 @@ function groupFor(
 ): string | undefined {
   return Object.keys(groups).find(
     (groupName) =>
+      groups[groupName]["applies-to"] !== SECURITY_UPDATES &&
       acceptsUpdate(groups[groupName], updateType) &&
       (groups[groupName].patterns ?? ["*"]).some((pattern) =>
         matchesPattern(packageName, pattern),
@@ -122,8 +128,14 @@ describe("dependabot.yml groups", () => {
   it("does not filter update types on coupled families so major bumps stay grouped", () => {
     const groups = readNpmGroups();
 
-    for (const family of ["eslint", "vue", "tailwindcss"]) {
-      expect(groups[family]["update-types"], family).toBeUndefined();
+    const groupsBeforeCatchAll = Object.keys(groups).slice(
+      0,
+      Object.keys(groups).indexOf(CATCH_ALL_GROUP),
+    );
+
+    expect(groupsBeforeCatchAll).toEqual(expect.arrayContaining(REPO_FAMILIES));
+    for (const groupName of groupsBeforeCatchAll) {
+      expect(groups[groupName]["update-types"], groupName).toBeUndefined();
     }
   });
 
@@ -136,18 +148,35 @@ describe("dependabot.yml groups", () => {
     expect(catchAllIndex).toBeGreaterThan(-1);
     expect(catchAll.patterns).toBeUndefined();
     expect(catchAll["update-types"]).toEqual(["minor", "patch"]);
-    for (const family of ["eslint", "vue", "tailwindcss"]) {
+    for (const family of REPO_FAMILIES) {
       expect(groupNames.indexOf(family), family).toBeGreaterThan(-1);
       expect(groupNames.indexOf(family), family).toBeLessThan(catchAllIndex);
     }
   });
 
-  it("keeps the typescript major-version ignore", () => {
-    const update = readUpdate("npm") as DependabotUpdate & {
-      ignore?: { "dependency-name": string; "update-types"?: string[] }[];
-    };
+  it("claims shared packages first and leaves other minor bumps to the catch-all", () => {
+    const groups = readNpmGroups();
 
-    expect(update.ignore).toEqual([
+    expect(groupFor("@neon-pixels/scripts", groups, MINOR_UPDATE)).toBe(
+      "neon-pixels",
+    );
+    expect(groupFor("eslint", groups, MINOR_UPDATE)).toBe("eslint");
+    expect(groupFor("vitest", groups, MINOR_UPDATE)).toBe(CATCH_ALL_GROUP);
+  });
+
+  it("mirrors the vite-vitepress patterns in its security twin", () => {
+    const groups = readNpmGroups();
+
+    expect(groups["vite-vitepress-security"]["applies-to"]).toBe(
+      SECURITY_UPDATES,
+    );
+    expect(groups["vite-vitepress-security"].patterns).toEqual(
+      groups["vite-vitepress"].patterns,
+    );
+  });
+
+  it("keeps the typescript major-version ignore", () => {
+    expect(readUpdate("npm").ignore).toEqual([
       {
         "dependency-name": "typescript",
         "update-types": ["version-update:semver-major"],
