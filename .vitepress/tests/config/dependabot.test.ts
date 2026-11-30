@@ -101,6 +101,8 @@ describe("dependabot.yml groups", () => {
     const expectedFamilies: Record<string, string> = {
       vitest: "vite-vitepress",
       "@vitest/ui": "vite-vitepress",
+      vitepress: "vite-vitepress",
+      "@vitejs/plugin-vue": "vite-vitepress",
       eslint: "eslint",
       "@eslint/js": "eslint",
       "eslint-plugin-vue": "eslint",

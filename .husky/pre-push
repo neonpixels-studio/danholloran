@@ -2,6 +2,7 @@
 set -e
 
 # np-sync:begin repo-specific
+npx --no-install np-sync-templates --stack vitepress --check
 # np-sync:end repo-specific
 
 npm run lint
