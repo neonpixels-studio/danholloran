@@ -204,16 +204,17 @@ describe(".lighthouserc.json image and page weight budget", () => {
 });
 
 describe(".lighthouserc.json home page image sizing", () => {
+  const homeUrl = `${LIGHTHOUSE_ORIGIN}/`;
+
   function readHomeBudget(): AssertMatrixEntry {
     const entry = readAssertMatrix().find(
       (candidate) =>
         candidate.matchingUrlPattern !== CATCH_ALL_PATTERN &&
-        candidate.assertions?.["unsized-images"] &&
-        !candidate.assertions["total-byte-weight"],
+        new RegExp(candidate.matchingUrlPattern).test(homeUrl),
     );
     expect(
       entry,
-      "an assertMatrix entry must assert unsized-images for the home page",
+      "an assertMatrix entry must target the home page",
     ).toBeDefined();
     return entry as AssertMatrixEntry;
   }
@@ -229,6 +230,7 @@ describe(".lighthouserc.json home page image sizing", () => {
 
   it("requires sized images on every run, as an error", () => {
     const assertion = readHomeBudget().assertions["unsized-images"];
+    expect(assertion, "unsized-images must be asserted").toBeDefined();
     expect(assertion[0]).toBe("error");
     expect(assertion[1].minScore).toBe(1);
     expect(assertion[1].aggregationMethod).toBe("pessimistic");
