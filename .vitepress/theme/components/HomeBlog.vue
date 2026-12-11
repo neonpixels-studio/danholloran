@@ -39,7 +39,7 @@ const recentPosts = computed(() => posts.slice(1));
           :version="featuredPost.imageVersion"
           variant="thumb"
           sizes="(max-width: 767px) 100vw, 540px"
-          class="min-h-60 object-cover"
+          class="h-full min-h-60 w-full object-cover"
           :alt="`${featuredPost.frontmatter.title} thumbnail`"
         />
         <div class="flex flex-col justify-center p-8">
