@@ -207,22 +207,22 @@ describe(".lighthouserc.json home page image sizing", () => {
   const homeUrl = `${LIGHTHOUSE_ORIGIN}/`;
 
   function readHomeBudget(): AssertMatrixEntry {
-    const entry = readAssertMatrix().find(
+    const entries = readAssertMatrix().filter(
       (candidate) =>
         candidate.matchingUrlPattern !== CATCH_ALL_PATTERN &&
         new RegExp(candidate.matchingUrlPattern).test(homeUrl),
     );
     expect(
-      entry,
-      "an assertMatrix entry must target the home page",
-    ).toBeDefined();
-    return entry as AssertMatrixEntry;
+      entries,
+      "exactly one assertMatrix entry must target the home page",
+    ).toHaveLength(1);
+    return entries[0];
   }
 
   it("matches the home page and nothing else", () => {
     const pattern = new RegExp(readHomeBudget().matchingUrlPattern);
     const matchedUrls = readAuditedUrls().filter((url) => pattern.test(url));
-    expect(matchedUrls).toEqual([`${LIGHTHOUSE_ORIGIN}/`]);
+    expect(matchedUrls).toEqual([homeUrl]);
     expect(pattern.test(POST_URL_PREFIX)).toBe(false);
     expect(pattern.test(pageUrl("resume"))).toBe(false);
     expect(pattern.test(`${LIGHTHOUSE_ORIGIN}/?x=1`)).toBe(false);
