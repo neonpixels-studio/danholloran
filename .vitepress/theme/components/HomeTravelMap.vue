@@ -2,6 +2,7 @@
 import { data as mapUpdated } from "@data/mapUpdated.data.ts";
 import { computed } from "vue";
 import { formatMapUpdatedDate } from "@utils/formatDate";
+import { TRAVEL_MAP_IMAGE_SIZE } from "@utils/travelMap";
 
 // Baked in at build time from git history (see mapUpdated.data.ts) rather
 // than an HTTP HEAD request's `Last-Modified` header, which on a freshly
@@ -113,6 +114,7 @@ const statesVisitedLength = computed(() => 50 - statesToVisit.length);
       >
         <img
           src="/images/visited-locations-light.png"
+          v-bind="TRAVEL_MAP_IMAGE_SIZE"
           :alt="`Map of the United States with purple pins marking ${statesVisitedLength} states I have visited`"
           class="map-img-light block h-auto w-full"
           loading="lazy"
@@ -120,6 +122,7 @@ const statesVisitedLength = computed(() => 50 - statesToVisit.length);
         />
         <img
           src="/images/visited-locations-dark.png"
+          v-bind="TRAVEL_MAP_IMAGE_SIZE"
           :alt="`Map of the United States with purple pins marking ${statesVisitedLength} states I have visited`"
           class="map-img-dark h-auto w-full"
           loading="lazy"

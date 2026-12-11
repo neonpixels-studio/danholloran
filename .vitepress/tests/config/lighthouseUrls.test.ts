@@ -203,6 +203,42 @@ describe(".lighthouserc.json image and page weight budget", () => {
   });
 });
 
+describe(".lighthouserc.json home page image sizing", () => {
+  function readHomeBudget(): AssertMatrixEntry {
+    const entry = readAssertMatrix().find(
+      (candidate) =>
+        candidate.matchingUrlPattern !== CATCH_ALL_PATTERN &&
+        candidate.assertions?.["unsized-images"] &&
+        !candidate.assertions["total-byte-weight"],
+    );
+    expect(
+      entry,
+      "an assertMatrix entry must assert unsized-images for the home page",
+    ).toBeDefined();
+    return entry as AssertMatrixEntry;
+  }
+
+  it("matches the home page and nothing else", () => {
+    const pattern = new RegExp(readHomeBudget().matchingUrlPattern);
+    const matchedUrls = readAuditedUrls().filter((url) => pattern.test(url));
+    expect(matchedUrls).toEqual([`${LIGHTHOUSE_ORIGIN}/`]);
+    expect(pattern.test(POST_URL_PREFIX)).toBe(false);
+    expect(pattern.test(pageUrl("resume"))).toBe(false);
+    expect(pattern.test(`${LIGHTHOUSE_ORIGIN}/?x=1`)).toBe(false);
+  });
+
+  it("requires sized images on every run, as an error", () => {
+    const assertion = readHomeBudget().assertions["unsized-images"];
+    expect(assertion[0]).toBe("error");
+    expect(assertion[1].minScore).toBe(1);
+    expect(assertion[1].aggregationMethod).toBe("pessimistic");
+  });
+
+  it("does not add a page weight budget to the home page", () => {
+    expect(readHomeBudget().assertions["total-byte-weight"]).toBeUndefined();
+  });
+});
+
 describe(".lighthouserc.json category thresholds", () => {
   it("does not mix top-level assertions with assertMatrix", () => {
     expect(readLighthouseConfig()?.ci?.assert?.assertions).toBeUndefined();

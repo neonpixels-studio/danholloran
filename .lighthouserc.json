@@ -69,6 +69,18 @@
               }
             ]
           }
+        },
+        {
+          "matchingUrlPattern": "^http://[^/]+/$",
+          "assertions": {
+            "unsized-images": [
+              "error",
+              {
+                "minScore": 1,
+                "aggregationMethod": "pessimistic"
+              }
+            ]
+          }
         }
       ]
     },
