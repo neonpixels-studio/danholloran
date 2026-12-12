@@ -1,7 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "extends": "npm:@neon-pixels/fallow-config",
-  "entry": [".vitepress/config.ts", ".vitepress/theme/index.ts"],
+  "entry": [
+    ".vitepress/config.ts",
+    ".vitepress/theme/index.ts",
+    "scripts/social/linkedin-auth.mjs",
+    "scripts/social/seed-ledger.mjs"
+  ],
   "duplicates": {
     "ignore": ["*.test.*"]
   },
