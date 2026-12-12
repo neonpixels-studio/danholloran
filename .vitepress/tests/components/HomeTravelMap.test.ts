@@ -19,6 +19,10 @@ vi.mock("@data/mapUpdated.data.ts", () => ({
 }));
 
 import HomeTravelMap from "@components/HomeTravelMap.vue";
+import {
+  TRAVEL_MAP_IMAGE_SIZE,
+  TRAVEL_MAP_IMAGE_SOURCES,
+} from "@utils/travelMap";
 
 // The tag counting itself lives in buildHomePosts (see postViews.test.ts).
 const NATIONAL_PARK_COUNT = 26;
@@ -53,4 +57,18 @@ describe("HomeTravelMap", () => {
     expect(nationalParkStat).toBeDefined();
     expect(nationalParkStat?.text()).toMatch(/^26\+/);
   });
+
+  it.each(Object.keys(TRAVEL_MAP_IMAGE_SOURCES))(
+    "renders the %s map with explicit dimensions so the page does not shift",
+    (variant) => {
+      const wrapper = mountMap();
+      const image = wrapper.find(`img.map-img-${variant}`);
+      expect(image.attributes("width")).toBe(
+        String(TRAVEL_MAP_IMAGE_SIZE.width),
+      );
+      expect(image.attributes("height")).toBe(
+        String(TRAVEL_MAP_IMAGE_SIZE.height),
+      );
+    },
+  );
 });
