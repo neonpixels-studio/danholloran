@@ -328,12 +328,44 @@ function onArticleKeydown(event: KeyboardEvent) {
 }
 
 .post-body h3 {
-  @apply text-fg-muted mt-8 mb-3 font-mono text-[1.1rem] font-semibold;
+  @apply text-fg-muted mt-8 mb-3 scroll-mt-20 font-mono text-[1.1rem] font-semibold;
   letter-spacing: -0.02em;
 }
 
 .post-body a {
   @apply text-accent border-accent/30 hover:border-accent border-b no-underline transition-colors;
+}
+
+/* Heading permalinks: the anchor's only text is a zero-width space, so the
+   visible "#" is generated. Its width is always reserved, so revealing it
+   never shifts the heading. aria-label keeps the accessible name. Touch
+   screens have no hover, so they always show it. */
+.post-body .header-anchor {
+  @apply ml-2 inline-block border-b-0 font-mono;
+  min-width: 1ch;
+  outline-offset: 3px;
+}
+
+.post-body .header-anchor::after {
+  content: "#";
+  content: "#" / "";
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.post-body :is(h2, h3, h4, h5, h6):hover > .header-anchor::after,
+.post-body .header-anchor:focus-visible::after {
+  opacity: 1;
+}
+
+.post-body .header-anchor:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+@media (hover: none) {
+  .post-body .header-anchor::after {
+    opacity: 1;
+  }
 }
 
 .post-body img {
