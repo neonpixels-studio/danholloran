@@ -14,7 +14,11 @@ function readPrintBlock(): string {
   if (start === -1) {
     throw new Error("style.css has no @media print block");
   }
-  return css.slice(start);
+  const end = css.indexOf("\n}", start);
+  if (end === -1) {
+    throw new Error("style.css has an unclosed @media print block");
+  }
+  return css.slice(start, end);
 }
 
 function readTokens(blockPattern: RegExp): Record<string, string> {
@@ -72,6 +76,11 @@ describe("print styles", () => {
   it("drops the dark-only topography brightness filter", () => {
     const body = ruleBodyFor(printCss, 'html.dark img[src*="topography"]');
     expect(body).toMatch(/filter:\s*none/);
+  });
+
+  it("restores the light code block border", () => {
+    const body = ruleBodyFor(printCss, "html.dark pre");
+    expect(body).toMatch(/border:\s*1px solid var\(--color-gray-200\)/);
   });
 
   it("uses the light Shiki colors for code blocks", () => {
