@@ -322,13 +322,17 @@ function onArticleKeydown(event: KeyboardEvent) {
   @apply mb-6;
 }
 
+.post-body :is(h2, h3, h4, h5, h6) {
+  @apply scroll-mt-20;
+}
+
 .post-body h2 {
-  @apply mt-12 mb-4 scroll-mt-20 font-mono text-[1.4rem] font-bold;
+  @apply mt-12 mb-4 font-mono text-[1.4rem] font-bold;
   letter-spacing: -0.03em;
 }
 
 .post-body h3 {
-  @apply text-fg-muted mt-8 mb-3 scroll-mt-20 font-mono text-[1.1rem] font-semibold;
+  @apply text-fg-muted mt-8 mb-3 font-mono text-[1.1rem] font-semibold;
   letter-spacing: -0.02em;
 }
 

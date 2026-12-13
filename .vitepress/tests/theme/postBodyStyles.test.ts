@@ -64,19 +64,11 @@ describe("post body styles", () => {
     expect(ruleBodyFor(css, ".post-body th")).toMatch(/\bfont-semibold\b/);
   });
 
-  it("keeps TOC-linked h2s clear of the fixed 60px nav", () => {
-    const scrollMargin = ruleBodyFor(css, ".post-body h2").match(
-      /\bscroll-mt-(\d+)\b/,
-    );
-    expect(scrollMargin).not.toBeNull();
-    const scrollMarginPx = Number(scrollMargin?.[1]) * TAILWIND_SPACING_PX;
-    expect(scrollMarginPx).toBeGreaterThan(FIXED_NAV_HEIGHT_PX);
-  });
-
-  it("keeps H3 permalink jumps clear of the fixed nav like H2", () => {
-    const scrollMargin = ruleBodyFor(css, ".post-body h3").match(
-      /\bscroll-mt-(\d+)\b/,
-    );
+  it("keeps every permalinked heading clear of the fixed 60px nav", () => {
+    const scrollMargin = ruleBodyFor(
+      css,
+      ".post-body :is(h2, h3, h4, h5, h6)",
+    ).match(/\bscroll-mt-(\d+)\b/);
     expect(scrollMargin).not.toBeNull();
     const scrollMarginPx = Number(scrollMargin?.[1]) * TAILWIND_SPACING_PX;
     expect(scrollMarginPx).toBeGreaterThan(FIXED_NAV_HEIGHT_PX);
