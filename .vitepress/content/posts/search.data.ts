@@ -8,6 +8,7 @@ import {
 } from "../../theme/utils/frontmatter.ts";
 import { formatPostDate } from "../../theme/utils/formatDate.ts";
 import { isPublished } from "../../theme/utils/loadPublishedPosts.ts";
+import { extractHeadings } from "./extractHeadings.ts";
 import { POSTS_GLOB, resolvePublishedDate, toSlug } from "./transformPosts.ts";
 
 declare const data: PostSearchItem[];
@@ -29,7 +30,7 @@ export function transformSearchData(raw: ContentData[]): PostSearchItem[] {
       // rather than once per comparison — same shape as transformPosts.
       .map((post) => ({ post, published: resolvePublishedDate(post) }))
       .sort((a, b) => b.published.sortTime - a.published.sortTime)
-      .map(({ post: { frontmatter, url }, published }) => {
+      .map(({ post: { frontmatter, url, src }, published }) => {
         const slug = toSlug(url);
         // frontmatter.topic is optional at runtime even though the Post type
         // marks it required — YAML can omit it, leave it bare (null), or hand
@@ -64,11 +65,16 @@ export function transformSearchData(raw: ContentData[]): PostSearchItem[] {
           kw: [frontmatter.description ?? "", topic, ...tags]
             .filter(Boolean)
             .join(" "),
+          headings: extractHeadings(src).join(" "),
         };
       })
   );
 }
 
 export default createContentLoader(POSTS_GLOB, {
+  // `src` is only present on the raw record with includeSrc; the heading
+  // extraction reads it and the transform drops it, so bodies never reach the
+  // client bundle.
+  includeSrc: true,
   transform: transformSearchData,
 });
