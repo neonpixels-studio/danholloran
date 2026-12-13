@@ -42,8 +42,9 @@ describe("theme templates", () => {
   it.each(VUE_TEMPLATES.map(({ file, source }) => [file, source]))(
     "%s has no inline event handler attribute or javascript: URL",
     (_file, source) => {
-      expect(source).not.toMatch(/\son[a-z]+\s*=\s*["']/i);
-      expect(source).not.toMatch(/javascript:/i);
+      const template = source.match(/<template[\s\S]*<\/template>/)?.[0] ?? "";
+      expect(template).not.toMatch(/[\s:]on[a-z]+\s*=/i);
+      expect(template).not.toMatch(/javascript:/i);
     },
   );
 

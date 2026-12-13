@@ -124,6 +124,10 @@ function readHeaderValue(name: string): string {
   return matches[0].slice(prefix.length).trim();
 }
 
+function withoutHashes(sources: string[]): string[] {
+  return sources.filter((source) => !source.startsWith("'sha256-"));
+}
+
 function readConnectSrc(): string[] {
   return readDirective("connect-src");
 }
@@ -185,10 +189,24 @@ describe("built _headers font and style sources", () => {
   });
 
   it("allows scripts only from self, hashes, and the analytics hosts", () => {
-    const sources = readDirective("script-src");
-    expect(sources).not.toContain("'unsafe-inline'");
-    expect(sources).not.toContain("'unsafe-eval'");
-    expect(sources).toContain("https://www.googletagmanager.com");
+    expect(withoutHashes(readDirective("script-src")).sort()).toEqual(
+      [
+        "'self'",
+        "https://www.google-analytics.com",
+        "https://www.googletagmanager.com",
+      ].sort(),
+    );
+  });
+
+  it("allows connect-src only to the hosts the site talks to", () => {
+    expect(readConnectSrc().sort()).toEqual(
+      [
+        SELF_CONNECT_SRC,
+        NEWSLETTER_CONNECT_SRC,
+        SENTRY_CONNECT_SRC,
+        ...ANALYTICS_CONNECT_SOURCES,
+      ].sort(),
+    );
   });
 });
 
