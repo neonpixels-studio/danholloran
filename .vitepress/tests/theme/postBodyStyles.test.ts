@@ -64,12 +64,49 @@ describe("post body styles", () => {
     expect(ruleBodyFor(css, ".post-body th")).toMatch(/\bfont-semibold\b/);
   });
 
-  it("keeps TOC-linked h2s clear of the fixed 60px nav", () => {
-    const scrollMargin = ruleBodyFor(css, ".post-body h2").match(
-      /\bscroll-mt-(\d+)\b/,
-    );
+  it("keeps every permalinked heading clear of the fixed 60px nav", () => {
+    const scrollMargin = ruleBodyFor(
+      css,
+      ".post-body :is(h2, h3, h4, h5, h6)",
+    ).match(/\bscroll-mt-(\d+)\b/);
     expect(scrollMargin).not.toBeNull();
     const scrollMarginPx = Number(scrollMargin?.[1]) * TAILWIND_SPACING_PX;
     expect(scrollMarginPx).toBeGreaterThan(FIXED_NAV_HEIGHT_PX);
+  });
+
+  it("hides the permalink marker until it is revealed", () => {
+    expect(ruleBodyFor(css, ".post-body .header-anchor::after")).toMatch(
+      /opacity:\s*0\b/,
+    );
+  });
+
+  it("reveals the permalink marker when the heading is hovered", () => {
+    const hoverRule = ruleBodyFor(
+      css,
+      ".post-body :is(h2, h3, h4, h5, h6):hover > .header-anchor::after,\n.post-body .header-anchor:focus-visible::after",
+    );
+    expect(hoverRule).toMatch(/opacity:\s*1\b/);
+  });
+
+  it("reveals the permalink marker on keyboard focus with a visible outline", () => {
+    expect(css).toMatch(
+      /\.post-body \.header-anchor:focus-visible::after\s*\{/,
+    );
+    expect(ruleBodyFor(css, ".post-body .header-anchor:focus-visible")).toMatch(
+      /outline:\s*2px solid var\(--color-accent\)/,
+    );
+  });
+
+  it("places the no-hover override after the base rule so it wins the cascade", () => {
+    const baseRuleIndex = css.indexOf(".post-body .header-anchor::after {");
+    const touchRuleIndex = css.indexOf("@media (hover: none)");
+    expect(baseRuleIndex).toBeGreaterThan(-1);
+    expect(touchRuleIndex).toBeGreaterThan(baseRuleIndex);
+  });
+
+  it("always shows the permalink marker where there is no hover", () => {
+    expect(css).toMatch(
+      /@media \(hover: none\)\s*\{\s*\.post-body \.header-anchor::after\s*\{[^}]*opacity:\s*1\b/,
+    );
   });
 });
