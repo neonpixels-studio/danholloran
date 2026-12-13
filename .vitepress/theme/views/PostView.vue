@@ -337,12 +337,12 @@ function onArticleKeydown(event: KeyboardEvent) {
 }
 
 /* Heading permalinks: the anchor's only text is a zero-width space, so the
-   visible "#" is generated. Its width is always reserved, so revealing it
-   never shifts the heading. aria-label keeps the accessible name. Touch
-   screens have no hover, so they always show it. */
+   visible "#" is generated. The anchor is out of flow right after the heading
+   text, so showing it never shifts the heading and never wraps onto a line of
+   its own. aria-label keeps the accessible name. Touch screens have no hover,
+   so they always show it. */
 .post-body .header-anchor {
-  @apply ml-2 inline-block border-b-0 font-mono;
-  min-width: 1ch;
+  @apply absolute ml-2 border-b-0 font-mono;
   outline-offset: 3px;
 }
 
