@@ -121,7 +121,7 @@ const IMAGE_BUDGET_ASSERTIONS = [
 ];
 const CATEGORY_MIN_SCORES: Record<string, number> = {
   "categories:performance": 0.85,
-  "categories:accessibility": 0.85,
+  "categories:accessibility": 1,
   "categories:best-practices": 0.95,
   "categories:seo": 0.85,
 };
