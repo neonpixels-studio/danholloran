@@ -4,6 +4,7 @@ export interface SearchItem {
   desc: string;
   href: string;
   kw: string;
+  headings?: string;
 }
 
 export interface PostSearchItem {
@@ -12,4 +13,5 @@ export interface PostSearchItem {
   desc: string;
   href: string;
   kw: string;
+  headings: string;
 }

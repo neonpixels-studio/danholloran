@@ -229,6 +229,25 @@ describe("transformSearchData", () => {
   });
 });
 
+describe("transformSearchData headings", () => {
+  it("indexes the h2 headings from the post source", () => {
+    const rawPost = {
+      ...makeRawPost(),
+      src: "---\ntitle: x\n---\n\n## One\n\n```\n## skipped\n```\n\n## Two\n",
+    } as ContentData;
+
+    const [item] = transformSearchData([rawPost]);
+
+    expect(item.headings).toBe("One Two");
+  });
+
+  it("falls back to an empty string when the source is unavailable", () => {
+    const [item] = transformSearchData([makeRawPost()]);
+
+    expect(item.headings).toBe("");
+  });
+});
+
 describe("transformSearchData publish filtering", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
