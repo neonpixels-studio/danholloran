@@ -639,12 +639,26 @@ pre code {
     text-decoration: var(--shiki-light-text-decoration);
   }
 
+  html.dark .checker-bg {
+    background-image: repeating-linear-gradient(
+      45deg,
+      #e8e6e1 0,
+      #e8e6e1 6px,
+      #dddbd6 6px,
+      #dddbd6 12px
+    ) !important;
+  }
+
+  html,
+  body {
+    transition: none !important;
+  }
+
   html.dark pre {
     border: 1px solid var(--color-gray-200);
   }
 
   .no-print,
-  .nl-term,
   .progress-bar,
   .header-anchor {
     display: none !important;

@@ -17,13 +17,11 @@ function readPrintBlock(): string {
   return css.slice(start);
 }
 
-function readDarkTokens(): Record<string, string> {
+function readTokens(blockPattern: RegExp): Record<string, string> {
   const css = readFileSync(STYLE_PATH, "utf8");
-  const block = css.match(
-    /\/\* Dark mode token overrides \*\/\s*html\.dark\s*\{([^}]*)\}/,
-  );
+  const block = css.match(blockPattern);
   if (!block) {
-    throw new Error("style.css has no dark token block");
+    throw new Error(`style.css has no block matching ${blockPattern}`);
   }
   return Object.fromEntries(
     [...block[1].matchAll(/(--color-[\w-]+):\s*([^;]+);/g)].map((match) => [
@@ -45,15 +43,28 @@ function ruleBodyFor(css: string, selector: string): string {
 describe("print styles", () => {
   const printCss = readPrintBlock();
 
-  it("resets every dark color token to light under html.dark", () => {
+  it("resets every dark color token to its light value under html.dark", () => {
     const resetBody = ruleBodyFor(printCss, "html,\n  html.dark");
-    const darkTokens = Object.keys(readDarkTokens());
-    expect(darkTokens.length).toBeGreaterThan(0);
-    for (const token of darkTokens) {
-      expect(resetBody).toContain(`${token}:`);
-      expect(resetBody).not.toContain(`${token}: ${readDarkTokens()[token]}`);
+    const lightTokens = readTokens(/@theme\s*\{([^}]*)\}/);
+    const darkTokens = readTokens(
+      /\/\* Dark mode token overrides \*\/\s*html\.dark\s*\{([^}]*)\}/,
+    );
+    expect(Object.keys(darkTokens).length).toBeGreaterThan(0);
+    for (const token of Object.keys(darkTokens)) {
+      expect(resetBody).toContain(`${token}: ${lightTokens[token]};`);
     }
     expect(resetBody).toMatch(/color-scheme:\s*light/);
+  });
+
+  it("disables color transitions so print never captures a mid-fade color", () => {
+    const body = ruleBodyFor(printCss, "html,\n  body");
+    expect(body).toMatch(/transition:\s*none\s*!important/);
+  });
+
+  it("replaces the dark checker pattern with the light one", () => {
+    const body = ruleBodyFor(printCss, "html.dark .checker-bg");
+    expect(body).toContain("#e8e6e1");
+    expect(body).not.toContain("#1c1c1f");
   });
 
   it("uses the light Shiki colors for code blocks", () => {
@@ -65,14 +76,11 @@ describe("print styles", () => {
     expect(body).toContain("var(--shiki-light-bg)");
   });
 
-  it.each([".progress-bar", ".nl-term", ".header-anchor"])(
-    "hides %s",
-    (selector) => {
-      const hideRule = printCss.match(/\.no-print,([^{]*)\{([^}]*)\}/);
-      expect(hideRule?.[1]).toContain(selector);
-      expect(hideRule?.[2]).toMatch(/display:\s*none\s*!important/);
-    },
-  );
+  it.each([".progress-bar", ".header-anchor"])("hides %s", (selector) => {
+    const hideRule = printCss.match(/\.no-print,([^{]*)\{([^}]*)\}/);
+    expect(hideRule?.[1]).toContain(selector);
+    expect(hideRule?.[2]).toMatch(/display:\s*none\s*!important/);
+  });
 
   it("marks the newsletter section no-print so its margin does not print", () => {
     const source = readFileSync(NEWSLETTER_PATH, "utf8");
