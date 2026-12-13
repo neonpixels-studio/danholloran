@@ -649,9 +649,14 @@ pre code {
     ) !important;
   }
 
-  html,
-  body {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
+  }
+
+  html.dark img[src*="topography"] {
+    filter: none;
   }
 
   html.dark pre {

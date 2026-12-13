@@ -57,14 +57,21 @@ describe("print styles", () => {
   });
 
   it("disables color transitions so print never captures a mid-fade color", () => {
-    const body = ruleBodyFor(printCss, "html,\n  body");
+    const body = ruleBodyFor(printCss, "*,\n  *::before,\n  *::after");
     expect(body).toMatch(/transition:\s*none\s*!important/);
   });
 
   it("replaces the dark checker pattern with the light one", () => {
     const body = ruleBodyFor(printCss, "html.dark .checker-bg");
     expect(body).toContain("#e8e6e1");
+    expect(body).toContain("#dddbd6");
     expect(body).not.toContain("#1c1c1f");
+    expect(body).not.toContain("#232326");
+  });
+
+  it("drops the dark-only topography brightness filter", () => {
+    const body = ruleBodyFor(printCss, 'html.dark img[src*="topography"]');
+    expect(body).toMatch(/filter:\s*none/);
   });
 
   it("uses the light Shiki colors for code blocks", () => {
