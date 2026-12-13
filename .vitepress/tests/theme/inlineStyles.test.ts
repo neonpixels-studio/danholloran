@@ -37,6 +37,17 @@ describe("theme templates", () => {
     },
   );
 
+  // script-src-attr blocks them at runtime, and Vue-rendered 404 markup is not
+  // in the built pages the build hashes, so only this check catches them.
+  it.each(VUE_TEMPLATES.map(({ file, source }) => [file, source]))(
+    "%s has no inline event handler attribute or javascript: URL",
+    (_file, source) => {
+      const template = source.match(/<template[\s\S]*<\/template>/)?.[0] ?? "";
+      expect(template).not.toMatch(/[\s:]on[a-z]+\s*=/i);
+      expect(template).not.toMatch(/javascript:/i);
+    },
+  );
+
   it("only names hex-* classes the generated stylesheet defines", () => {
     const used = classesMatching(/hex-(?:bg|text|border|glow)-[0-9a-f]{6}/g);
 

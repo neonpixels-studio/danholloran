@@ -2,8 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { describe, it, expect } from "vitest";
 import { SENTRY_DSN } from "@utils/errorReporting";
+import { generateHeaders } from "../helpers/generatedHeaders";
 
-const HEADERS_PATH = resolve(process.cwd(), "public/_headers");
+// The _headers file a deploy serves: public/_headers plus the security headers
+// the build writes (see contentSecurityPolicy.ts).
+const BUILT_HEADERS = await generateHeaders();
 const CSP_HEADER_NAME = "Content-Security-Policy:";
 // Scoped to the theme, where live templates render — not .vitepress/content,
 // whose posts include fenced ```html/```jsx code samples that legitimately
@@ -33,6 +36,7 @@ const NEWSLETTER_CONNECT_SRC = "https://app.kit.com";
 const ANALYTICS_CONNECT_SOURCES = [
   "https://www.google-analytics.com",
   "https://region1.google-analytics.com",
+  "https://www.google.com",
   "https://www.googletagmanager.com",
 ];
 const SENTRY_CONNECT_SRC = new URL(SENTRY_DSN).origin;
@@ -40,7 +44,6 @@ const EXPECTED_DIRECTIVES = [
   "default-src",
   "script-src",
   "style-src",
-  "font-src",
   "img-src",
   "connect-src",
   "object-src",
@@ -57,12 +60,13 @@ function listVueFiles(directory: string): string[] {
 }
 
 function readCspLine(): string {
-  const contents = readFileSync(HEADERS_PATH, "utf8");
-  const cspLine = contents
-    .split("\n")
-    .find((line) => line.includes(CSP_HEADER_NAME));
+  const cspLine = BUILT_HEADERS.split("\n").find((line) =>
+    line.includes(CSP_HEADER_NAME),
+  );
   if (!cspLine) {
-    throw new Error("Content-Security-Policy header not found in _headers");
+    throw new Error(
+      "Content-Security-Policy header not found in the built _headers",
+    );
   }
   return cspLine;
 }
@@ -92,12 +96,13 @@ function readDirective(name: string): string[] {
 }
 
 function readPermissionsPolicy(): string[] {
-  const contents = readFileSync(HEADERS_PATH, "utf8");
-  const policyLine = contents
-    .split("\n")
-    .find((line) => line.trim().startsWith(PERMISSIONS_POLICY_HEADER_NAME));
+  const policyLine = BUILT_HEADERS.split("\n").find((line) =>
+    line.trim().startsWith(PERMISSIONS_POLICY_HEADER_NAME),
+  );
   if (!policyLine) {
-    throw new Error("Permissions-Policy header not found in _headers");
+    throw new Error(
+      "Permissions-Policy header not found in the built _headers",
+    );
   }
   return policyLine
     .trim()
@@ -108,8 +113,7 @@ function readPermissionsPolicy(): string[] {
 
 function readHeaderValue(name: string): string {
   const prefix = `${name}:`;
-  const matches = readFileSync(HEADERS_PATH, "utf8")
-    .split("\n")
+  const matches = BUILT_HEADERS.split("\n")
     .map((candidate) => candidate.trim())
     .filter((candidate) => candidate.startsWith(prefix));
   if (matches.length !== 1) {
@@ -120,11 +124,15 @@ function readHeaderValue(name: string): string {
   return matches[0].slice(prefix.length).trim();
 }
 
+function withoutHashes(sources: string[]): string[] {
+  return sources.filter((source) => !source.startsWith("'sha256-"));
+}
+
 function readConnectSrc(): string[] {
   return readDirective("connect-src");
 }
 
-describe("public/_headers connect-src", () => {
+describe("built _headers connect-src", () => {
   it("allows the Kit newsletter form endpoint so subscribe() is not CSP-blocked", () => {
     expect(readConnectSrc()).toContain(NEWSLETTER_CONNECT_SRC);
   });
@@ -165,14 +173,44 @@ describe("public/_headers connect-src", () => {
   });
 });
 
-describe("public/_headers font and style sources", () => {
-  it("keeps font-src and style-src same-origin (fonts are self-hosted)", () => {
-    expect(readDirective("font-src")).toEqual(["'self'"]);
-    expect(readDirective("style-src")).toEqual(["'self'", "'unsafe-inline'"]);
+describe("built _headers font and style sources", () => {
+  it("serves fonts from default-src 'self' (fonts are self-hosted)", () => {
+    expect(readPolicy()).not.toMatch(/(^|[\s;])font-src\s/);
+    expect(readDirective("default-src")).toEqual(["'self'"]);
+  });
+
+  it("allows only same-origin and hashed styles", () => {
+    const sources = readDirective("style-src");
+    expect(sources[0]).toBe("'self'");
+    expect(sources).not.toContain("'unsafe-inline'");
+    sources.slice(1).forEach((source) => {
+      expect(source).toMatch(/^'sha256-/);
+    });
+  });
+
+  it("allows scripts only from self, hashes, and the analytics hosts", () => {
+    expect(withoutHashes(readDirective("script-src")).sort()).toEqual(
+      [
+        "'self'",
+        "https://www.google-analytics.com",
+        "https://www.googletagmanager.com",
+      ].sort(),
+    );
+  });
+
+  it("allows connect-src only to the hosts the site talks to", () => {
+    expect(readConnectSrc().sort()).toEqual(
+      [
+        SELF_CONNECT_SRC,
+        NEWSLETTER_CONNECT_SRC,
+        SENTRY_CONNECT_SRC,
+        ...ANALYTICS_CONNECT_SOURCES,
+      ].sort(),
+    );
   });
 });
 
-describe("public/_headers legacy-plugin and injection restrictions", () => {
+describe("built _headers legacy-plugin and injection restrictions", () => {
   it("blocks legacy plugin content with object-src 'none'", () => {
     expect(readDirective("object-src")).toEqual(["'none'"]);
   });
@@ -215,7 +253,7 @@ describe("public/_headers legacy-plugin and injection restrictions", () => {
   });
 });
 
-describe("public/_headers framing and transport security", () => {
+describe("built _headers framing and transport security", () => {
   it("sends a two-year HSTS max-age and keeps preload", () => {
     expect(readHeaderValue("Strict-Transport-Security")).toBe(
       "max-age=63072000; includeSubDomains; preload",
@@ -231,7 +269,7 @@ describe("public/_headers framing and transport security", () => {
   });
 });
 
-describe("public/_headers Permissions-Policy", () => {
+describe("built _headers Permissions-Policy", () => {
   it.each(DISABLED_FEATURES)(
     "disables %s for every origin with an empty allowlist",
     (feature) => {
