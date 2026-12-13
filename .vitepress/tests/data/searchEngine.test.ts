@@ -13,7 +13,12 @@ vi.mock("@content/posts/search.data.ts", () => ({
 
 vi.mock("@data/staticSearch.data.ts", () => ({ data: [] as SearchItem[] }));
 
-import { createSearchEngine, HEADINGS_BOOST } from "../../data/searchEngine.ts";
+import {
+  createSearchEngine,
+  HEADINGS_BOOST,
+  KEYWORD_BOOST,
+  TITLE_BOOST,
+} from "../../data/searchEngine.ts";
 
 function makePost(overrides: Partial<PostSearchItem>): PostSearchItem {
   return {
@@ -29,7 +34,8 @@ function makePost(overrides: Partial<PostSearchItem>): PostSearchItem {
 
 describe("createSearchEngine headings field", () => {
   it("boosts headings below the keyword boost", () => {
-    expect(HEADINGS_BOOST).toBeLessThan(2);
+    expect(HEADINGS_BOOST).toBeLessThan(KEYWORD_BOOST);
+    expect(HEADINGS_BOOST).toBeLessThan(TITLE_BOOST);
   });
 
   it("finds a post by a term that only appears in a section heading", () => {

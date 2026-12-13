@@ -52,4 +52,28 @@ describe("extractHeadings", () => {
   it("returns an empty list for a missing source", () => {
     expect(extractHeadings(undefined)).toEqual([]);
   });
+
+  it("ignores headings inside an HTML comment", () => {
+    const source = "<!--\n## Draft section\n-->\n\n## Live\n";
+
+    expect(extractHeadings(source)).toEqual(["Live"]);
+  });
+
+  it("drops inline HTML and components from a heading", () => {
+    expect(extractHeadings('## Setup <Badge type="tip" />\n')).toEqual([
+      "Setup",
+    ]);
+  });
+
+  it("keeps a custom-id-shaped string inside inline code", () => {
+    expect(extractHeadings("## Svelte's `{#if}`\n")).toEqual([
+      "Svelte's {#if}",
+    ]);
+  });
+
+  it("joins the lines of a multi-line setext heading with a space", () => {
+    expect(extractHeadings("Caching\nstrategies\n---\n")).toEqual([
+      "Caching strategies",
+    ]);
+  });
 });

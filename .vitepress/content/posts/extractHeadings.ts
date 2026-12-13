@@ -6,18 +6,38 @@ const FRONTMATTER_BLOCK = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/;
 // VitePress lets authors pin an anchor with a trailing `{#custom-id}`.
 const CUSTOM_ID_SUFFIX = /\s*\{#[^}]*\}\s*$/;
 const TEXT_TOKEN_TYPES = new Set(["text", "code_inline"]);
+const LINE_BREAK_TOKEN_TYPES = new Set(["softbreak", "hardbreak"]);
 
 // Parsing with markdown-it (the parser VitePress renders with) means fenced
 // code blocks, including ones nested in lists, never produce heading tokens,
 // and inline markup is already split into tokens we can reduce to text.
-const parser = new MarkdownIt();
+const parser = new MarkdownIt({ html: true });
+
+function tokenText(child: Token): string {
+  if (LINE_BREAK_TOKEN_TYPES.has(child.type)) {
+    return " ";
+  }
+  return TEXT_TOKEN_TYPES.has(child.type) ? child.content : "";
+}
+
+// Only a trailing plain-text token can carry a `{#id}` suffix; stripping it
+// from the joined string would also eat the same shape inside inline code.
+function withoutCustomId(children: Token[]): Token[] {
+  const last = children[children.length - 1];
+  if (last?.type !== "text") {
+    return children;
+  }
+  return [
+    ...children.slice(0, -1),
+    { ...last, content: last.content.replace(CUSTOM_ID_SUFFIX, "") } as Token,
+  ];
+}
 
 function inlineText(inline: Token): string {
-  return (inline.children ?? [])
-    .filter((child) => TEXT_TOKEN_TYPES.has(child.type))
-    .map((child) => child.content)
+  return withoutCustomId(inline.children ?? [])
+    .map(tokenText)
     .join("")
-    .replace(CUSTOM_ID_SUFFIX, "")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
