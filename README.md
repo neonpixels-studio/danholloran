@@ -165,7 +165,7 @@ pinned by `.vitepress/tests/utils/gitLastModified.test.ts`.
 
 Production builds report browser errors to [Sentry](https://sentry.io) with `@sentry/vue`, filtered and scrubbed by `@neon-pixels/sentry`. Errors only: no tracing, Session Replay, or session tracking, and no user info or cookies, so it does not depend on analytics consent. The SDK is a separate chunk loaded after the page has finished loading (`startErrorReporting.ts`), so it is not in the entry bundle and a failed load never breaks a page (errors thrown before it loads are not reported). The DSN is a public constant in `.vitepress/theme/utils/errorReporting.ts`, the Sentry ingest origin is allowed in `connect-src` (`CSP_DIRECTIVES` in `.vitepress/theme/utils/contentSecurityPolicy.ts`), and the privacy page describes what is sent.
 
-The Sentry environment comes from Netlify's `CONTEXT`, read at build time, so deploy previews report as `preview` and local builds as `development`.
+Only the production site reports browser errors; deploy previews and local builds do not. `initErrorReporting` passes just the production origin (`SITE_URL`) to `allowUrls`, so an error whose stack trace points at a preview or local bundle is dropped before it is sent. The filter reads the script URL in the stack trace, so an error with no script URL (for example a promise rejected with a string) is not filtered. The Sentry environment still comes from Netlify's `CONTEXT`, read at build time, and labels whatever a non-production build does send as `preview` or `development`.
 
 #### Source maps (optional)
 
