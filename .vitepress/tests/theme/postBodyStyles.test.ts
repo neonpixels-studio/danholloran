@@ -105,6 +105,13 @@ describe("post body styles", () => {
     );
   });
 
+  it("places the no-hover override after the base rule so it wins the cascade", () => {
+    const baseRuleIndex = css.indexOf(".post-body .header-anchor::after {");
+    const touchRuleIndex = css.indexOf("@media (hover: none)");
+    expect(baseRuleIndex).toBeGreaterThan(-1);
+    expect(touchRuleIndex).toBeGreaterThan(baseRuleIndex);
+  });
+
   it("always shows the permalink marker where there is no hover", () => {
     expect(css).toMatch(
       /@media \(hover: none\)\s*\{\s*\.post-body \.header-anchor::after\s*\{[^}]*opacity:\s*1\b/,
