@@ -6,7 +6,7 @@ const { email, status, errorMessage, isSubscribedAddress, subscribe } =
 </script>
 
 <template>
-  <section class="mt-16" aria-labelledby="nl-term-heading">
+  <section class="no-print mt-16" aria-labelledby="nl-term-heading">
     <div class="nl-term">
       <div class="nl-term-bar">
         <span class="nl-dot nl-dot-r"></span>

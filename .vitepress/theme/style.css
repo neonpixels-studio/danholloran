@@ -614,7 +614,58 @@ pre code {
     background: #fff !important;
   }
 
-  .no-print {
+  /* Paper is always light: reset the dark tokens and code block colors. */
+  html,
+  html.dark {
+    color-scheme: light;
+    --color-bg: #fafaf9;
+    --color-bg-soft: rgba(173, 70, 255, 0.03);
+    --color-fg: #111110;
+    --color-fg-muted: #6b6b68;
+    --color-fg-subtle: #6a6a66;
+    --color-accent: #9b1dff;
+    --color-accent-hover: #8a14e6;
+    --color-on-accent-dim: #8410e0;
+    --color-accent-dim: rgba(173, 70, 255, 0.1);
+    --color-line: rgba(17, 17, 16, 0.1);
+  }
+
+  html.dark .shiki,
+  html.dark .shiki span {
+    color: var(--shiki-light);
+    background-color: var(--shiki-light-bg);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+    text-decoration: var(--shiki-light-text-decoration);
+  }
+
+  html.dark .checker-bg {
+    background-image: repeating-linear-gradient(
+      45deg,
+      #e8e6e1 0,
+      #e8e6e1 6px,
+      #dddbd6 6px,
+      #dddbd6 12px
+    ) !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+
+  html.dark img[src*="topography"] {
+    filter: none;
+  }
+
+  html.dark pre {
+    border: 1px solid var(--color-gray-200);
+  }
+
+  .no-print,
+  .progress-bar,
+  .header-anchor {
     display: none !important;
   }
 
