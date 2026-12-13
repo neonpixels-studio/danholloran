@@ -6,6 +6,12 @@ import { getExperienceLength } from "@data/resume";
 useRevealAnimations();
 
 const route = useRoute();
+
+// An inline click attribute is blocked by the Content-Security-Policy
+// (script-src-attr), so the button is wired through Vue instead.
+function openSearch() {
+  document.getElementById("searchToggle")?.click();
+}
 </script>
 <template>
   <div
@@ -131,8 +137,9 @@ const route = useRoute();
           back to home
         </a>
         <button
-          onclick="document.getElementById('searchToggle').click()"
+          type="button"
           class="border-fg text-fg hover:bg-fg hover:text-bg inline-flex cursor-pointer items-center gap-2 rounded-xs border-2 bg-transparent px-5 py-3 font-mono text-[0.78rem] tracking-[0.02em] transition-all"
+          @click="openSearch"
         >
           <svg
             aria-hidden="true"
