@@ -220,7 +220,8 @@ describe("useAnalyticsConsent", () => {
     };
     vi.stubGlobal("localStorage", fullStorage);
     initAnalyticsConsent();
-    expect(gaScripts()).toHaveLength(1);
+    // @neon-pixels/consent 0.12 no longer honors a legacy grant it cannot migrate.
+    expect(gaScripts()).toHaveLength(0);
     expect(fullStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
 
     useAnalyticsConsent().decline();
