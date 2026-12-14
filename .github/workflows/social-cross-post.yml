@@ -1,0 +1,101 @@
+name: Social cross-post
+
+# Announces newly live posts on Bluesky, X and LinkedIn. Separate from the 22:00
+# production deploy so announcements go out while people are awake. Minute 17
+# avoids GitHub's top-of-the-hour queue. Setup: scripts/social/README.md.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+      timezone: "America/Los_Angeles"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Show what would be announced without posting"
+        type: boolean
+        default: true
+
+# One fixed group: overlapping runs could announce the same post twice, and a
+# cancelled run could lose track of one it just announced.
+concurrency:
+  group: social-cross-post
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+
+jobs:
+  cross-post:
+    # Only main may post; other branches can do dry runs.
+    if: github.ref == 'refs/heads/main' || inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # pushes posted.json to the social-state branch
+      issues: write # files the failure issue
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          HUSKY: 0
+
+      # After npm ci, so no package install script can read the write token.
+      # main's ruleset blocks direct commits, so the ledger has its own branch.
+      - name: Check out the posted ledger
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: social-state
+          path: social-state
+          persist-credentials: true
+
+      - name: Announce new posts
+        run: node scripts/social/run.mjs
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+
+      # GitHub emails only whoever last edited the cron, which may be a bot, so a
+      # failure also lands in an issue assigned to the owner. always() covers a
+      # timeout, which GitHub reports as cancelled.
+      - name: Update the failure issue
+        if: ${{ always() && env.DRY_RUN == 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create social-post-failure --force \
+            --color D93F0B \
+            --description "The daily social cross-post failed"
+          existing_issue="$(gh issue list --state open --label social-post-failure --limit 1 --json number --jq '.[0].number // empty')"
+          if [ "$JOB_STATUS" = "success" ] && [ -n "$existing_issue" ]; then
+            gh issue close "$existing_issue" --comment "The cross-post succeeded in $RUN_URL. Closing."
+          fi
+          if [ "$JOB_STATUS" = "success" ]; then
+            exit 0
+          fi
+          body="The social cross-post failed. The run summary lists each platform: $RUN_URL"
+          if [ -n "$existing_issue" ]; then
+            gh issue comment "$existing_issue" --body "$body"
+            exit 0
+          fi
+          gh issue create --label social-post-failure --assignee grimicorn --title "Social cross-post failed" --body "$body"
