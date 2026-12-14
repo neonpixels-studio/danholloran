@@ -6,7 +6,13 @@ import {
 import { blueskyPlatform } from "../../../../scripts/social/platforms/bluesky.mjs";
 import { linkedinPlatform } from "../../../../scripts/social/platforms/linkedin.mjs";
 import { xPlatform } from "../../../../scripts/social/platforms/x.mjs";
+import { StateSaveError } from "../../../../scripts/social/stateBranch.mjs";
 import { buildText } from "../../../../scripts/social/text.mjs";
+import {
+  createTokenKey,
+  decryptToken,
+  encryptToken,
+} from "../../../../scripts/social/xTokens.mjs";
 import { jsonResponse, makePost } from "./fixtures";
 
 const IMAGE_URL = "https://danholloran.me/image.jpg";
@@ -145,42 +151,125 @@ describe("Bluesky", () => {
 });
 
 describe("X", () => {
-  const connect = (tweet: (text: string) => Promise<unknown>, log = silent) =>
+  const tokenKey = createTokenKey();
+  const environment = {
+    X_CLIENT_ID: "client-id",
+    X_CLIENT_SECRET: "client-secret",
+  };
+  const handlers: Record<string, Handler> = {
+    "oauth2/token": () =>
+      jsonResponse({ access_token: "access-1", refresh_token: "refresh-2" }),
+    "/2/tweets": () => jsonResponse({ data: { id: "42" } }, { status: 201 }),
+  };
+  const makeState = () => ({
+    readFile: vi.fn((_file: string) => encryptToken("refresh-1", tokenKey)),
+    saveFile: vi.fn((_file: string, _contents: string, _message: string) => {}),
+  });
+  const connect = (
+    fetchImpl: ReturnType<typeof mockFetch>,
+    { state = makeState(), log = silent, key = tokenKey } = {},
+  ) =>
     xPlatform.connect({
-      environment: {},
+      environment: { ...environment, X_TOKEN_KEY: key },
+      state,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
       log,
-      createClient: (() => ({ v2: { tweet } })) as unknown as NonNullable<
-        Parameters<typeof xPlatform.connect>[0]["createClient"]
-      >,
-    });
+    } as unknown as Parameters<typeof xPlatform.connect>[0]);
 
-  it("returns the link and logs the billable create", async () => {
-    const tweet = vi.fn(async () => ({ data: { id: "42" } }));
+  it("trades the saved refresh token once, then posts with the access token", async () => {
+    const fetchImpl = mockFetch(handlers);
     const log = vi.fn();
-    const publish = await connect(tweet, log);
+    const publish = await connect(fetchImpl, { log });
     expect(await publish({ post, text: "hello" })).toBe(
       "https://x.com/i/web/status/42",
     );
-    expect(tweet).toHaveBeenCalledWith("hello");
+    await publish({ post, text: "again" });
+
+    expect(callsTo(fetchImpl, "oauth2/token")).toHaveLength(1);
+    const [, refresh] = callsTo(fetchImpl, "oauth2/token")[0];
+    expect(String(refresh?.body)).toBe(
+      "grant_type=refresh_token&refresh_token=refresh-1",
+    );
+    expect(refresh?.headers).toEqual({
+      Authorization: `Basic ${btoa("client-id:client-secret")}`,
+    });
+    const [, create] = callsTo(fetchImpl, "/2/tweets")[0];
+    expect(create?.headers).toMatchObject({ Authorization: "Bearer access-1" });
+    expect(bodyOf(fetchImpl, "/2/tweets")).toEqual({ text: "hello" });
     expect(log).toHaveBeenCalledWith(
       expect.stringContaining("billable create succeeded: a"),
     );
   });
 
-  it("reports the reason without leaking the signed request", async () => {
-    const error = Object.assign(new Error("Request failed"), {
-      code: 402,
-      data: { detail: "No credits left" },
-      request: { headers: { Authorization: "OAuth secret" } },
+  it("saves the new refresh token, encrypted, before anything is posted", async () => {
+    const fetchImpl = mockFetch(handlers);
+    const state = makeState();
+    await connect(fetchImpl, { state });
+    expect(callsTo(fetchImpl, "/2/tweets")).toHaveLength(0);
+    const [file, contents] = state.saveFile.mock.calls[0];
+    expect(file).toBe("x-token.json");
+    expect(contents).not.toContain("refresh-2");
+    expect(decryptToken(contents, tokenKey)).toBe("refresh-2");
+  });
+
+  it("posts nothing when the new refresh token cannot be saved", async () => {
+    const fetchImpl = mockFetch(handlers);
+    const state = makeState();
+    state.saveFile.mockImplementation(() => {
+      throw new StateSaveError("Could not save x-token.json");
     });
-    const publish = await connect(vi.fn().mockRejectedValue(error));
-    const failure = await publish({ post, text: "hello" }).catch(
-      (reason: unknown) => reason,
+    await expect(connect(fetchImpl, { state })).rejects.toThrow(StateSaveError);
+    expect(callsTo(fetchImpl, "/2/tweets")).toHaveLength(0);
+  });
+
+  it("saves nothing when X keeps the same refresh token", async () => {
+    const fetchImpl = mockFetch({
+      ...handlers,
+      "oauth2/token": () => jsonResponse({ access_token: "access-1" }),
+    });
+    const state = makeState();
+    await connect(fetchImpl, { state });
+    expect(state.saveFile).not.toHaveBeenCalled();
+  });
+
+  it("points to the auth helper when X rejects the refresh token", async () => {
+    const fetchImpl = mockFetch({
+      "oauth2/token": () =>
+        jsonResponse(
+          { error: "invalid_request", error_description: "Token was invalid" },
+          { status: 400 },
+        ),
+    });
+    await expect(connect(fetchImpl)).rejects.toThrow(
+      /HTTP 400\): Token was invalid\. .*x-auth\.mjs/,
     );
-    expect(failure).toMatchObject({
-      message: "X create failed (HTTP 402): No credits left",
+  });
+
+  it("does not use up the refresh token when it cannot be read", async () => {
+    const fetchImpl = mockFetch(handlers);
+    const state = makeState();
+    await expect(
+      connect(fetchImpl, { state, key: createTokenKey() }),
+    ).rejects.toThrow("X_TOKEN_KEY does not open");
+    state.readFile.mockImplementation(() => {
+      throw new Error("ENOENT");
     });
-    expect(failure).not.toHaveProperty("request");
+    await expect(connect(fetchImpl, { state })).rejects.toThrow(
+      "No saved X sign-in",
+    );
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("reports why a create was rejected", async () => {
+    const fetchImpl = mockFetch({
+      ...handlers,
+      "/2/tweets": () =>
+        jsonResponse({ detail: "No credits left" }, { status: 402 }),
+    });
+    const publish = await connect(fetchImpl);
+    await expect(publish({ post, text: "hello" })).rejects.toThrow(
+      "X create failed (HTTP 402): No credits left",
+    );
   });
 });
 

@@ -18,7 +18,7 @@ export function parseLedger(json) {
   return ledger;
 }
 
-export function serializeLedger(ledger) {
+function serializeLedger(ledger) {
   return `${JSON.stringify(ledger, null, 2)}\n`;
 }
 

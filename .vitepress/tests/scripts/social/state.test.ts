@@ -129,6 +129,19 @@ describe("openStateBranch", () => {
     });
   });
 
+  it("saves another file and keeps its newest copy when the ledger is saved", () => {
+    const state = openStateBranch(clone("run"));
+    const helper = openStateBranch(clone("helper"));
+    state.saveFile("x-token.json", "first", "Renew");
+    expect(state.readFile("x-token.json")).toBe("first");
+    helper.saveFile("x-token.json", "newest", "Sign in again");
+    state.save(recordPosted(state.read(), "x", "a", entry("a")), "Record a");
+
+    const after = openStateBranch(clone("after"));
+    expect(after.readFile("x-token.json")).toBe("newest");
+    expect(after.read().x).toEqual({ a: entry("a") });
+  });
+
   it("accepts a save that already reached the remote", () => {
     const state = openStateBranch(clone("run"));
     const ledger = recordPosted(state.read(), "x", "a", entry("a"));
