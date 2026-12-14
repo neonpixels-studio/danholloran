@@ -16,10 +16,22 @@ Add secrets under **Settings > Secrets and variables > Actions > New repository 
 
 X charges per request: $0.20 to create anything containing a link, as of December 2026. Every announcement has a link, so 36 a month is about $7.
 
-1. Sign in to the [X developer console](https://console.x.com) with the account that should post, and buy credits. Set a spending limit if the console offers one.
-2. Create an app. In its user authentication settings, choose **Read and write**.
-3. Under **Keys and tokens**, copy the API key and secret into `X_API_KEY` and `X_API_SECRET`.
-4. Generate an access token and secret for your account, and copy them into `X_ACCESS_TOKEN` and `X_ACCESS_SECRET`. If you change the app's permissions later, generate these again: existing tokens keep the old permissions.
+1. Sign in to the [X developer console](https://console.x.com) and buy credits. Set a spending limit if the console offers one.
+2. Create an app. In its user authentication settings, choose **Read and write**, the type **Web App, Automated App or Bot**, and add the callback URL `http://127.0.0.1:8765/callback`. X does not accept `localhost`.
+3. Under **Keys and tokens**, copy the OAuth 2.0 **Client ID** and **Client Secret**. The Consumer Key, its secret, and the Bearer Token are not used: X has disabled that older sign-in (OAuth 1.0a) for new apps.
+4. From a checkout of this repo that can push to it, run:
+
+   ```sh
+   export X_CLIENT_ID=your-client-id
+   read -rs X_CLIENT_SECRET && export X_CLIENT_SECRET
+   node scripts/social/x-auth.mjs
+   ```
+
+   Approve access with the account that should post. The helper prints that account's name, saves the encrypted sign-in to the `social-state` branch, and prints a key.
+
+5. Set `X_CLIENT_ID`, `X_CLIENT_SECRET`, and `X_TOKEN_KEY` (the printed key).
+
+There is nothing to renew while the workflow runs regularly. X access tokens last two hours, so each run that has something to announce trades the saved refresh token for a new one and saves that back to `x-token.json`, encrypted with `X_TOKEN_KEY`. If X rejects the saved sign-in, repeat step 4 and update `X_TOKEN_KEY`: the helper makes a new key each time.
 
 ## LinkedIn
 
@@ -60,6 +72,7 @@ SOCIAL_STATE_DIR=/tmp/social-state node scripts/social/run.mjs
 `posted.json` on the `social-state` branch records what each platform has announced. The run saves it after every success. If a save fails, the whole run stops, so at most one announcement can be missing from the file.
 
 - **A save failed:** the run log shows the link of the last announcement. Add that slug to `posted.json` by hand before the next run, or it will be announced again.
+- **The save that failed was `x-token.json`:** nothing was posted to X, but the saved sign-in may be used up. Run the X auth helper again and update `X_TOKEN_KEY`.
 - **A create timed out:** the platform may still have accepted it. Check your feed, and add the slug by hand if it is there.
 - **Skip a post on one platform:** add its slug under that platform with `{ "url": null, "postedAt": null }`.
 - **Announce something again:** remove its slug.

@@ -170,7 +170,10 @@ async function announceOnPlatform({
   if (announcements.length === 0) {
     return;
   }
-  const publish = await client.connect({ environment });
+  const publish = await client.connect({
+    environment,
+    state: session.state,
+  });
   await publishAnnouncements({
     platform,
     announcements,

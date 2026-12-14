@@ -1,6 +1,8 @@
 export const SITE_URL = "https://danholloran.me";
 export const POSTS_DIRECTORY = ".vitepress/content/posts";
 export const LEDGER_FILE = "posted.json";
+// The X refresh token, encrypted, next to the ledger on the state branch.
+export const X_TOKEN_FILE = "x-token.json";
 export const STATE_BRANCH = "social-state";
 export const REQUEST_TIMEOUT_MS = 30_000;
 

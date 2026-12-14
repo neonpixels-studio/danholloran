@@ -5,7 +5,8 @@
     ".vitepress/config.ts",
     ".vitepress/theme/index.ts",
     "scripts/social/linkedin-auth.mjs",
-    "scripts/social/seed-ledger.mjs"
+    "scripts/social/seed-ledger.mjs",
+    "scripts/social/x-auth.mjs"
   ],
   "duplicates": {
     "ignore": ["*.test.*"]

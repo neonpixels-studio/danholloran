@@ -88,6 +88,15 @@ describe("runCrossPost", () => {
     });
   });
 
+  it("gives each platform the state branch to store its sign-in", async () => {
+    const { run, clients, state } = setup();
+    await run();
+    expect(clients.x.connect).toHaveBeenCalledWith({
+      environment: ENVIRONMENT,
+      state,
+    });
+  });
+
   it("keeps going when one platform cannot connect", async () => {
     const { run, clients, report, resultsFor } = setup();
     clients.bluesky.connect.mockRejectedValue(new Error("bad password"));
