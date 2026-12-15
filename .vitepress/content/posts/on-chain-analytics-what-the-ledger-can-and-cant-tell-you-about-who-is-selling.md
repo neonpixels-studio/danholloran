@@ -55,7 +55,7 @@ Glassnode's own [explainer on exchange metrics](https://research.glassnode.com/e
 
 Clustering is powerful. Glassnode says it can identify hundreds of thousands of addresses from a dozen seeds, and one exchange cluster it tracked had grown to nearly 25 million addresses. But the same post spells out the failure mode: a sudden 10,000 BTC "outflow" can turn out to be an exchange shuffling funds into a brand-new cold wallet that no heuristic has tagged yet. The flow gets reclassified hours later, and historical charts can quietly change.
 
-Privacy tooling pushes in the other direction. [Elliptic notes](https://www.elliptic.co/wallet-clustering.html) that CoinJoin transactions are designed specifically to break the common-input assumption, and on account-based chains like Ethereum, shared smart contracts and aggregators can make unrelated users look like one wallet. Once coins cross a bridge, single-chain analysis loses the trail.
+Privacy tooling pushes in the other direction. Elliptic notes that CoinJoin transactions are designed specifically to break the common-input assumption, and on account-based chains like Ethereum, shared smart contracts and aggregators can make unrelated users look like one wallet. Once coins cross a bridge, single-chain analysis loses the trail.
 
 ## Reading the charts without getting fooled
 
