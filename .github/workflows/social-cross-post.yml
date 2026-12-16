@@ -1,12 +1,11 @@
 name: Social cross-post
 
 # Announces newly live posts on Bluesky, X and LinkedIn. Separate from the 22:00
-# production deploy so announcements go out while people are awake. Minute 17
-# avoids GitHub's top-of-the-hour queue. Setup: scripts/social/README.md.
+# production deploy so announcements go out while people are awake. A
+# cron-job.org job dispatches it daily at 9:17 Pacific with dry_run off, because
+# GitHub's own schedule started this repo's runs 8 to 22 hours late. Setup:
+# scripts/social/README.md.
 on:
-  schedule:
-    - cron: "17 9 * * *"
-      timezone: "America/Los_Angeles"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -71,9 +70,9 @@ jobs:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
 
-      # GitHub emails only whoever last edited the cron, which may be a bot, so a
-      # failure also lands in an issue assigned to the owner. always() covers a
-      # timeout, which GitHub reports as cancelled.
+      # A failure also lands in an issue assigned to the owner, which stays open
+      # until a run succeeds. always() covers a timeout, which GitHub reports as
+      # cancelled.
       - name: Update the failure issue
         if: ${{ always() && env.DRY_RUN == 'false' }}
         env:

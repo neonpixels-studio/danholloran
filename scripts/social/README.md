@@ -1,8 +1,8 @@
 # Social cross-posting
 
-Once a day at 9:17 Pacific, `.github/workflows/social-cross-post.yml` announces newly live posts on Bluesky, X, and LinkedIn. LinkedIn only gets the `development` and `ai` topics.
+Once a day at 9:17 Pacific, `.github/workflows/social-cross-post.yml` announces newly live posts on Bluesky, X, and LinkedIn. LinkedIn only gets the `development` and `ai` topics. A [cron-job.org](https://cron-job.org) job starts it; see [Daily trigger](#daily-trigger).
 
-**Adding a platform's secrets turns it on.** The next scheduled run posts for real. A platform with none of its secrets set is skipped with a warning; one with only some of them set fails the run.
+**Adding a platform's secrets turns it on.** The next daily run posts for real. A platform with none of its secrets set is skipped with a warning; one with only some of them set fails the run.
 
 Add secrets under **Settings > Secrets and variables > Actions > New repository secret**, or with `gh secret set NAME`, which prompts for the value so it stays out of your shell history.
 
@@ -53,6 +53,29 @@ There is nothing to renew while the workflow runs regularly. X access tokens las
 The token lasts about 60 days. When it expires, the run fails with "LinkedIn token expired, re-run the auth helper": repeat step 4 and update `LINKEDIN_ACCESS_TOKEN`.
 
 LinkedIn retires each API version after about a year. Once a year, update `LINKEDIN_VERSION` in `platforms/linkedin.mjs`.
+
+## Daily trigger
+
+The workflow has no GitHub `schedule`: GitHub started this repo's scheduled runs 8 to 22 hours late, which could announce posts in the middle of the night. Instead, a job on [cron-job.org](https://cron-job.org) calls GitHub's workflow dispatch API every day. GitHub starts a dispatched run within seconds.
+
+The job uses a fine-grained personal access token. Create it under **GitHub Settings > Developer settings > Fine-grained tokens** with:
+
+- **Resource owner:** `neonpixels-studio`
+- **Repository access:** only `danholloran`
+- **Permissions:** **Actions: Read and write**, nothing else. It can start, rerun, and cancel workflows, but it can't read secrets or change code.
+- **Expiration:** the longest allowed
+
+The cron-job.org job:
+
+- **URL:** `https://api.github.com/repos/neonpixels-studio/danholloran/actions/workflows/social-cross-post.yml/dispatches`
+- **Schedule:** daily at 9:17, time zone `America/Los_Angeles`
+- **Method:** `POST`
+- **Headers:** `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
+- **Body:** `{"ref":"main","inputs":{"dry_run":"false"}}`. Use `"true"` to test a change to the job.
+
+The production deploy has its own cron-job.org job that uses the same token; the root README's **Production deploy** entry lists its settings.
+
+GitHub answers `204` when it accepted the run. cron-job.org emails you when a call fails, which is how an expired token shows up: create a new token with the same settings and replace it in the job's `Authorization` header.
 
 ## Dry run
 
