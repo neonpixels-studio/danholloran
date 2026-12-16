@@ -73,6 +73,8 @@ The cron-job.org job:
 - **Headers:** `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
 - **Body:** `{"ref":"main","inputs":{"dry_run":"false"}}`. Use `"true"` to test a change to the job.
 
+The production deploy has its own cron-job.org job that uses the same token; the root README's **Production deploy** entry lists its settings.
+
 GitHub answers `204` when it accepted the run. cron-job.org emails you when a call fails, which is how an expired token shows up: create a new token with the same settings and replace it in the job's `Authorization` header.
 
 ## Dry run

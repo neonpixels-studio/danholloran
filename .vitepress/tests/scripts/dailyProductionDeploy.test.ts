@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
 
@@ -69,7 +76,7 @@ type WorkflowJob = {
 type Workflow = {
   on: {
     schedule: { cron: string; timezone: string }[];
-    workflow_dispatch: unknown;
+    workflow_dispatch: { inputs: Record<string, unknown> };
   };
   permissions: Record<string, string>;
   jobs: Record<string, WorkflowJob>;
@@ -94,7 +101,11 @@ describe("daily-production-deploy workflow", () => {
     expect(workflow.on.schedule).toEqual([
       { cron: "0 22 * * *", timezone: "America/Los_Angeles" },
     ]);
-    expect(workflow.on).toHaveProperty("workflow_dispatch");
+    expect(workflow.on.workflow_dispatch.inputs.skip_when_deployed).toEqual({
+      description: expect.any(String),
+      type: "boolean",
+      default: false,
+    });
   });
 
   it("only grants contents: read at the workflow level", () => {
@@ -123,10 +134,63 @@ describe("daily-production-deploy decide job", () => {
     );
   });
 
-  it("always deploys on manual dispatch", () => {
+  // Runs the step's script with stand-in git and node, and reports whether it
+  // ran the skip check and what it wrote to GITHUB_OUTPUT.
+  function runSkipStep(environment: Record<string, string>) {
     const skipStep = decide.steps?.find((step) => step.id === "recent");
-    expect(skipStep?.run).toContain('[ "$EVENT_NAME" != "schedule" ]');
-    expect(skipStep?.run).toContain('echo "skip=false"');
+    const directory = mkdtempSync(join(tmpdir(), "deploy-skip-"));
+    const checkMarker = join(directory, "checked");
+    const outputFile = join(directory, "output");
+    writeFileSync(outputFile, "");
+    writeFileSync(join(directory, "git"), "#!/bin/sh\necho abc123\n");
+    writeFileSync(
+      join(directory, "node"),
+      `#!/bin/sh\ntouch "${checkMarker}"\necho "skip=true" >> "$GITHUB_OUTPUT"\n`,
+    );
+    chmodSync(join(directory, "git"), 0o755);
+    chmodSync(join(directory, "node"), 0o755);
+    spawnSync("sh", ["-e", "-c", skipStep?.run ?? ""], {
+      env: {
+        PATH: `${directory}:/usr/bin:/bin`,
+        GITHUB_OUTPUT: outputFile,
+        ...environment,
+      },
+    });
+    const ranCheck = spawnSync("test", ["-e", checkMarker]).status === 0;
+    const output = readFileSync(outputFile, "utf8").trim();
+    rmSync(directory, { recursive: true, force: true });
+    return { ranCheck, output };
+  }
+
+  it("always deploys on a plain manual dispatch", () => {
+    expect(
+      runSkipStep({
+        EVENT_NAME: "workflow_dispatch",
+        SKIP_WHEN_DEPLOYED: "false",
+      }),
+    ).toEqual({ ranCheck: false, output: "skip=false" });
+  });
+
+  it("runs the skip check when a dispatch asks for it", () => {
+    expect(
+      runSkipStep({
+        EVENT_NAME: "workflow_dispatch",
+        SKIP_WHEN_DEPLOYED: "true",
+      }),
+    ).toEqual({ ranCheck: true, output: "skip=true" });
+  });
+
+  it("runs the skip check on the schedule", () => {
+    expect(
+      runSkipStep({ EVENT_NAME: "schedule", SKIP_WHEN_DEPLOYED: "" }),
+    ).toEqual({ ranCheck: true, output: "skip=true" });
+  });
+
+  it("passes the dispatch input to the skip check", () => {
+    const skipStep = decide.steps?.find((step) => step.id === "recent");
+    expect(skipStep?.env?.SKIP_WHEN_DEPLOYED).toBe(
+      "${{ inputs.skip_when_deployed }}",
+    );
   });
 
   it("sets up the repo's Node version before the skip check imports TypeScript", () => {

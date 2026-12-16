@@ -1,11 +1,19 @@
 name: Daily production deploy
 
-# The cron is the single place the deploy cadence lives (daily 22:00 Pacific).
+# Deploys daily at 22:00 Pacific. A cron-job.org job dispatches it on time with
+# skip_when_deployed on, because GitHub started this repo's scheduled runs 8 to
+# 22 hours late. The schedule below stays as a backup: by the time it starts,
+# the dispatched run has usually deployed main, so it skips.
 on:
   schedule:
     - cron: "0 22 * * *"
       timezone: "America/Los_Angeles"
   workflow_dispatch:
+    inputs:
+      skip_when_deployed:
+        description: "Skip when main is already deployed, like the scheduled run"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -45,10 +53,11 @@ jobs:
         id: recent
         env:
           EVENT_NAME: ${{ github.event_name }}
+          SKIP_WHEN_DEPLOYED: ${{ inputs.skip_when_deployed }}
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: |
-          if [ "$EVENT_NAME" != "schedule" ]; then
+          if [ "$EVENT_NAME" != "schedule" ] && [ "$SKIP_WHEN_DEPLOYED" != "true" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
