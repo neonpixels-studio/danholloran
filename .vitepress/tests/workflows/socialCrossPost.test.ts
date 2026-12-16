@@ -20,10 +20,8 @@ const stepIndex = (name: string) =>
   job.steps.findIndex((step: Step) => step.name === name);
 
 describe("social-cross-post workflow", () => {
-  it("runs daily in Pacific daytime and defaults manual runs to dry", () => {
-    expect(workflow.on.schedule).toEqual([
-      { cron: "17 9 * * *", timezone: "America/Los_Angeles" },
-    ]);
+  it("only runs when dispatched and defaults to a dry run", () => {
+    expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
     expect(workflow.on.workflow_dispatch.inputs.dry_run).toMatchObject({
       type: "boolean",
       default: true,
