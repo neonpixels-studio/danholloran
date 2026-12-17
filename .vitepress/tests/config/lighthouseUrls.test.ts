@@ -19,6 +19,11 @@ const GRIMICORN_THEME_PAGES = ["themes/grimicorn", "themes/grimicorn-neon"];
 // no markdown source; the static server serves dist/404.html with a 200 here.
 const NOT_FOUND_PAGE = "404";
 const GENERATED_PAGES = [NOT_FOUND_PAGE];
+const NEWLY_AUDITED_PAGES = [
+  PRIVACY_PAGE,
+  ...GRIMICORN_THEME_PAGES,
+  NOT_FOUND_PAGE,
+];
 // Counts opening and closing fence lines, so two per code block.
 const CODE_FENCE = /^(```|~~~)/gm;
 const FENCES_PER_CODE_BLOCK = 2;
@@ -86,11 +91,9 @@ describe(".lighthouserc.json collect.url", () => {
 
   it("audits the privacy page, both Grimicorn theme pages and the 404 page", () => {
     const urls = readAuditedUrls();
-    expect(urls).toContain(pageUrl(PRIVACY_PAGE));
-    GRIMICORN_THEME_PAGES.forEach((themePage) => {
-      expect(urls).toContain(pageUrl(themePage));
+    NEWLY_AUDITED_PAGES.forEach((page) => {
+      expect(urls).toContain(pageUrl(page));
     });
-    expect(urls).toContain(pageUrl(NOT_FOUND_PAGE));
   });
 
   it("backs every non-post page URL with a markdown source", () => {
@@ -263,17 +266,18 @@ describe(".lighthouserc.json category thresholds", () => {
     expect(readLighthouseConfig()?.ci?.assert?.assertions).toBeUndefined();
   });
 
-  it("keeps the accessibility gate of 1 on every new page", () => {
-    const catchAll = readAssertMatrix().find(
-      (entry) => entry.matchingUrlPattern === CATCH_ALL_PATTERN,
-    );
-    const pattern = new RegExp(CATCH_ALL_PATTERN);
-    [PRIVACY_PAGE, ...GRIMICORN_THEME_PAGES, NOT_FOUND_PAGE].forEach((page) => {
-      expect(pattern.test(pageUrl(page))).toBe(true);
+  it("never lowers the accessibility gate for the newly audited pages", () => {
+    NEWLY_AUDITED_PAGES.forEach((page) => {
+      const url = pageUrl(page);
+      const gates = readAssertMatrix()
+        .filter((entry) => new RegExp(entry.matchingUrlPattern).test(url))
+        .map((entry) => entry.assertions["categories:accessibility"])
+        .filter(Boolean);
+      expect(gates.length, url).toBeGreaterThan(0);
+      gates.forEach((gate) => {
+        expect(gate[1].minScore, url).toBe(1);
+      });
     });
-    expect(catchAll?.assertions["categories:accessibility"][1].minScore).toBe(
-      1,
-    );
   });
 
   it("keeps the category score assertions on every audited page", () => {
