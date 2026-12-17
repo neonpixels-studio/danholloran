@@ -160,12 +160,12 @@ function readAssertMatrix(): AssertMatrixEntry[] {
 function accessibilityMinScoresFor(
   matrix: AssertMatrixEntry[],
   url: string,
-): unknown[] {
+): { level: string; minScore: unknown }[] {
   return matrix
     .filter((entry) => new RegExp(entry.matchingUrlPattern).test(url))
     .map((entry) => entry.assertions["categories:accessibility"])
     .filter(Boolean)
-    .map((gate) => gate[1].minScore);
+    .map((gate) => ({ level: gate[0], minScore: gate[1]?.minScore }));
 }
 
 function readImageBudget(): AssertMatrixEntry {
@@ -282,7 +282,9 @@ describe(".lighthouserc.json category thresholds", () => {
     NEWLY_AUDITED_PAGES.map(pageUrl).forEach((url) => {
       const minScores = accessibilityMinScoresFor(matrix, url);
       expect(minScores.length, url).toBeGreaterThan(0);
-      expect(minScores, url).toEqual(minScores.map(() => 1));
+      expect(minScores, url).toEqual(
+        minScores.map(() => ({ level: "error", minScore: 1 })),
+      );
     });
   });
 
