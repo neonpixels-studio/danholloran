@@ -137,4 +137,22 @@ describe("updatedDateFor", () => {
       resolvePostDates(data, "a")?.modified,
     );
   });
+
+  it("compares days in UTC, matching the rendered date", () => {
+    expect(
+      updatedDateFor(
+        {
+          date: "2024-03-01T23:30:00-08:00",
+          dateModified: "2024-03-02T10:00:00.000Z",
+        },
+        "a",
+      ),
+    ).toBeNull();
+    expect(
+      updatedDateFor(
+        { date: "2024-03-01T23:30:00Z", dateModified: "2024-03-02T00:30:00Z" },
+        "a",
+      ),
+    ).toBe("2024-03-02T00:30:00Z");
+  });
 });
