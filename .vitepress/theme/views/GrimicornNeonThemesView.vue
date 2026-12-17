@@ -87,7 +87,7 @@ const {
         <!-- live editor preview -->
         <div class="reveal-right">
           <div
-            class="hex-text-75726b mb-3 font-mono text-[0.62rem] tracking-[0.1em] uppercase"
+            class="hex-text-a7a39c mb-3 font-mono text-[0.62rem] tracking-[0.1em] uppercase"
           >
             VS Code · syntax
           </div>
@@ -102,7 +102,7 @@ const {
               <span class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]"
                 >theme.ts</span
               >
-              <span class="hex-text-75726b ml-auto text-[11.5px]"
+              <span class="hex-text-a7a39c ml-auto text-[11.5px]"
                 >Grimicorn Neon</span
               >
             </div>
@@ -244,7 +244,7 @@ const {
               {{ copyLabel(index, hue.hex) }}
             </span>
             <span
-              class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]"
+              class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]"
               >{{ hue.usage }}</span
             >
           </button>
@@ -257,7 +257,7 @@ const {
           <div
             v-for="bg in NEON_BG"
             :key="bg"
-            class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem]"
+            class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem]"
             :class="colorClass('bg', bg)"
           >
             {{ bg }}
@@ -289,7 +289,7 @@ const {
             <!-- terminal -->
             <div>
               <div
-                class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"
+                class="hex-text-a7a39c mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"
               >
                 terminal · ANSI palette
               </div>
@@ -350,7 +350,7 @@ const {
             <!-- git diff (Git Tower) -->
             <div>
               <div
-                class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"
+                class="hex-text-a7a39c mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"
               >
                 git diff · Git Tower
               </div>
@@ -427,7 +427,7 @@ const {
           <!-- markdown -->
           <div>
             <div
-              class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"
+              class="hex-text-a7a39c mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"
             >
               markdown · heading waterfall
             </div>
@@ -585,7 +585,7 @@ const {
             </div>
             <details class="mt-auto">
               <summary
-                class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"
+                class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"
               >
                 <span class="n-chevron inline-block">▸</span> install
               </summary>
@@ -699,7 +699,7 @@ const {
   text-underline-offset: 2px;
 }
 .n-link:hover {
-  color: #2323ff;
+  color: #7b7bff;
 }
 
 .n-btn {
@@ -796,7 +796,7 @@ const {
   width: 2.1rem;
   flex-shrink: 0;
   padding-right: 1.1rem;
-  color: #5a5a60;
+  color: #85858b;
   font-size: 12px;
   text-align: right;
   user-select: none;
@@ -805,7 +805,7 @@ const {
   color: #e7e5e4;
 }
 .n-key {
-  color: #2323ff;
+  color: #7b7bff;
 }
 .n-fn {
   color: #a855f7;
@@ -820,7 +820,7 @@ const {
   color: #22d3ee;
 }
 .n-op {
-  color: #2323ff;
+  color: #7b7bff;
 }
 .n-prop {
   color: #22d3ee;
@@ -835,13 +835,13 @@ const {
   color: #a3e635;
 }
 .n-term .at {
-  color: #75726b;
+  color: #a7a39c;
 }
 .n-term .path {
-  color: #2323ff;
+  color: #7b7bff;
 }
 .n-term .pr {
-  color: #75726b;
+  color: #a7a39c;
 }
 .n-term .ok {
   color: #a3e635;
@@ -882,7 +882,7 @@ const {
 .n-dline .sg {
   width: 1.3rem;
   flex-shrink: 0;
-  color: #75726b;
+  color: #a7a39c;
   user-select: none;
 }
 .n-dline .dc {

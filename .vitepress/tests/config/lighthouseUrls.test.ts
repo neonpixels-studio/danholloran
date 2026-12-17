@@ -13,6 +13,12 @@ const HTML_EXTENSION = ".html";
 const POSTS_PATH_PREFIX = "posts/";
 const POST_URL_PREFIX = `${LIGHTHOUSE_ORIGIN}/${POSTS_PATH_PREFIX}`;
 const CODE_HEAVY_POST_SLUG = "laravel-and-websockets";
+const PRIVACY_PAGE = "privacy";
+const GRIMICORN_THEME_PAGES = ["themes/grimicorn", "themes/grimicorn-neon"];
+// VitePress generates the 404 page from its theme's NotFoundView, so it has
+// no markdown source; the static server serves dist/404.html with a 200 here.
+const NOT_FOUND_PAGE = "404";
+const GENERATED_PAGES = [NOT_FOUND_PAGE];
 // Counts opening and closing fence lines, so two per code block.
 const CODE_FENCE = /^(```|~~~)/gm;
 const FENCES_PER_CODE_BLOCK = 2;
@@ -78,9 +84,20 @@ describe(".lighthouserc.json collect.url", () => {
     expect(unresolvable).toEqual([]);
   });
 
-  it("backs every non-post page URL with a root-level markdown source", () => {
+  it("audits the privacy page, both Grimicorn theme pages and the 404 page", () => {
+    const urls = readAuditedUrls();
+    expect(urls).toContain(pageUrl(PRIVACY_PAGE));
+    GRIMICORN_THEME_PAGES.forEach((themePage) => {
+      expect(urls).toContain(pageUrl(themePage));
+    });
+    expect(urls).toContain(pageUrl(NOT_FOUND_PAGE));
+  });
+
+  it("backs every non-post page URL with a markdown source", () => {
     const pagePaths = readAuditedPagePaths().filter(
-      (pagePath) => !pagePath.startsWith(POSTS_PATH_PREFIX),
+      (pagePath) =>
+        !pagePath.startsWith(POSTS_PATH_PREFIX) &&
+        !GENERATED_PAGES.includes(pagePath),
     );
     expect(pagePaths.length).toBeGreaterThan(0);
     pagePaths.forEach((pagePath) => {
@@ -244,6 +261,19 @@ describe(".lighthouserc.json home page image sizing", () => {
 describe(".lighthouserc.json category thresholds", () => {
   it("does not mix top-level assertions with assertMatrix", () => {
     expect(readLighthouseConfig()?.ci?.assert?.assertions).toBeUndefined();
+  });
+
+  it("keeps the accessibility gate of 1 on every new page", () => {
+    const catchAll = readAssertMatrix().find(
+      (entry) => entry.matchingUrlPattern === CATCH_ALL_PATTERN,
+    );
+    const pattern = new RegExp(CATCH_ALL_PATTERN);
+    [PRIVACY_PAGE, ...GRIMICORN_THEME_PAGES, NOT_FOUND_PAGE].forEach((page) => {
+      expect(pattern.test(pageUrl(page))).toBe(true);
+    });
+    expect(catchAll?.assertions["categories:accessibility"][1].minScore).toBe(
+      1,
+    );
   });
 
   it("keeps the category score assertions on every audited page", () => {
