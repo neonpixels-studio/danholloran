@@ -87,7 +87,9 @@ assertImageVariantsUpToDate();
 // `npm run test:ci` runs in CI.
 
 // Netlify's CONTEXT only exists at build time, so the name is baked into the
-// bundle: deploy previews report as "preview", never "production".
+// bundle. It labels the build, not the origin: startErrorReporting.ts starts
+// the browser SDK only on the production origin, so a deploy preview or local
+// preview server sends no page errors regardless of this name.
 const sentryEnvironment = resolveSentryEnvironment({
   netlifyContext: process.env.CONTEXT,
 });

@@ -8,6 +8,11 @@ vi.mock("@utils/errorReporting", () => ({ initErrorReporting }));
 import { startErrorReporting } from "@utils/startErrorReporting";
 
 const app = {} as App;
+const PRODUCTION_ORIGIN = "https://danholloran.me";
+
+function setOrigin(origin: string) {
+  vi.stubGlobal("location", new URL(origin));
+}
 
 function setReadyState(state: Document["readyState"]) {
   vi.spyOn(document, "readyState", "get").mockReturnValue(state);
@@ -19,6 +24,7 @@ beforeEach(() => {
   vi.stubEnv("SSR", false);
   vi.stubEnv("VITE_SENTRY_ENVIRONMENT", "preview");
   setReadyState("complete");
+  setOrigin(PRODUCTION_ORIGIN);
 });
 
 afterEach(() => {
@@ -71,6 +77,17 @@ describe("startErrorReporting", () => {
 
   it("does nothing during server rendering", async () => {
     vi.stubEnv("SSR", true);
+    await startErrorReporting(app);
+    expect(initErrorReporting).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a deploy preview", "https://deploy-preview-12--danholloran.netlify.app"],
+    ["a loopback address", "http://127.0.0.1:4173"],
+    ["localhost", "http://localhost:3000"],
+    ["a non-https production host", "http://danholloran.me"],
+  ])("does nothing on %s", async (_label, origin) => {
+    setOrigin(origin);
     await startErrorReporting(app);
     expect(initErrorReporting).not.toHaveBeenCalled();
   });

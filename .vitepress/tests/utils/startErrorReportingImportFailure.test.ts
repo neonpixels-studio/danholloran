@@ -9,6 +9,7 @@ vi.mock("@utils/errorReporting", () => {
 import { startErrorReporting } from "@utils/startErrorReporting";
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -17,6 +18,7 @@ describe("startErrorReporting when the SDK chunk fails to load", () => {
   it("never rejects, so the page keeps working", async () => {
     vi.stubEnv("PROD", true);
     vi.stubEnv("SSR", false);
+    vi.stubGlobal("location", new URL("https://danholloran.me"));
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
