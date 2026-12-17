@@ -157,6 +157,17 @@ function readAssertMatrix(): AssertMatrixEntry[] {
   return matrix;
 }
 
+function accessibilityMinScoresFor(
+  matrix: AssertMatrixEntry[],
+  url: string,
+): unknown[] {
+  return matrix
+    .filter((entry) => new RegExp(entry.matchingUrlPattern).test(url))
+    .map((entry) => entry.assertions["categories:accessibility"])
+    .filter(Boolean)
+    .map((gate) => gate[1].minScore);
+}
+
 function readImageBudget(): AssertMatrixEntry {
   const entry = readAssertMatrix().find(
     (candidate) => candidate.assertions?.["total-byte-weight"],
@@ -267,16 +278,11 @@ describe(".lighthouserc.json category thresholds", () => {
   });
 
   it("never lowers the accessibility gate for the newly audited pages", () => {
-    NEWLY_AUDITED_PAGES.forEach((page) => {
-      const url = pageUrl(page);
-      const gates = readAssertMatrix()
-        .filter((entry) => new RegExp(entry.matchingUrlPattern).test(url))
-        .map((entry) => entry.assertions["categories:accessibility"])
-        .filter(Boolean);
-      expect(gates.length, url).toBeGreaterThan(0);
-      gates.forEach((gate) => {
-        expect(gate[1].minScore, url).toBe(1);
-      });
+    const matrix = readAssertMatrix();
+    NEWLY_AUDITED_PAGES.map(pageUrl).forEach((url) => {
+      const minScores = accessibilityMinScoresFor(matrix, url);
+      expect(minScores.length, url).toBeGreaterThan(0);
+      expect(minScores, url).toEqual(minScores.map(() => 1));
     });
   });
 
