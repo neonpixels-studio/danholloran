@@ -98,10 +98,8 @@ export async function attachPostPageData(pageData: PageData): Promise<void> {
     const slug = String(params.slug);
     params.postNeighbors = findPostNeighbors(posts, slug);
     params.postSeries = findPostSeries(posts, slug);
-    params.postUpdated = updatedDateFor(
-      { ...posts.find((post) => post.frontmatter.slug === slug)?.frontmatter },
-      slug,
-    );
+    const post = posts.find((candidate) => candidate.frontmatter.slug === slug);
+    params.postUpdated = post ? updatedDateFor(post.frontmatter, slug) : null;
     return;
   }
   if (filePath === HOME_FILE) {

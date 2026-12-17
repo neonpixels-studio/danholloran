@@ -3,6 +3,10 @@ import type { PageData } from "vitepress";
 import { mockPosts } from "../__fixtures__/mockData";
 import { POSTS_GLOB } from "../../content/posts/transformPosts.ts";
 
+vi.mock("../../theme/utils/gitLastModified", () => ({
+  gitLastModified: vi.fn(() => null),
+}));
+
 type LoaderOptions = {
   includeSrc?: boolean;
   render?: boolean;
@@ -135,6 +139,14 @@ describe("postPageData", () => {
 
     expect(revisedPage.params?.postUpdated).toBe("2025-03-05T10:00:00.000Z");
     expect(untouchedPage.params?.postUpdated).toBeNull();
+  });
+
+  it("gives an unknown post slug a null updated date", async () => {
+    const { attachPostPageData } = await importModule();
+    const pageData = buildPageData("posts/[slug].md", { slug: "missing" });
+    await attachPostPageData(pageData);
+
+    expect(pageData.params?.postUpdated).toBeNull();
   });
 
   it("gives a post page its series", async () => {

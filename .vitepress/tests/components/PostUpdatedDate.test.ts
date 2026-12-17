@@ -19,10 +19,11 @@ describe("PostUpdatedDate", () => {
     expect(wrapper.text()).toContain("Updated March 5, 2025");
   });
 
-  it("falls back when the post's date is flagged invalid", () => {
+  it("renders nothing when the post's date is flagged invalid", () => {
     const wrapper = mount(PostUpdatedDate, {
       props: { updated: "2025-03-05T10:00:00.000Z", dateIsValid: false },
     });
-    expect(wrapper.find("time").text()).toBe("Unknown date");
+    expect(wrapper.find("time").exists()).toBe(false);
+    expect(wrapper.text()).toBe("");
   });
 });
