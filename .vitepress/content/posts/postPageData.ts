@@ -99,6 +99,7 @@ export async function attachPostPageData(pageData: PageData): Promise<void> {
     params.postNeighbors = findPostNeighbors(posts, slug);
     params.postSeries = findPostSeries(posts, slug);
     const post = posts.find((candidate) => candidate.frontmatter.slug === slug);
+    // The spread widens PostMeta to the Record updatedDateFor takes.
     params.postUpdated = post
       ? updatedDateFor({ ...post.frontmatter }, slug)
       : null;

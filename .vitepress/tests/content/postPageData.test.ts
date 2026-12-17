@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { PageData } from "vitepress";
 import { mockPosts } from "../__fixtures__/mockData";
+import { gitLastModified } from "../../theme/utils/gitLastModified";
 import { POSTS_GLOB } from "../../content/posts/transformPosts.ts";
 
 vi.mock("../../theme/utils/gitLastModified", () => ({
@@ -139,6 +140,17 @@ describe("postPageData", () => {
 
     expect(revisedPage.params?.postUpdated).toBe("2025-03-05T10:00:00.000Z");
     expect(untouchedPage.params?.postUpdated).toBeNull();
+  });
+
+  it("falls back to the git modified date for a post without dateModified", async () => {
+    vi.mocked(gitLastModified).mockReturnValueOnce(
+      new Date("2025-06-01T00:00:00.000Z"),
+    );
+    const { attachPostPageData } = await importModule();
+    const pageData = buildPageData("posts/[slug].md", { slug: "second-post" });
+    await attachPostPageData(pageData);
+
+    expect(pageData.params?.postUpdated).toBe("2025-06-01T00:00:00.000Z");
   });
 
   it("gives an unknown post slug a null updated date", async () => {

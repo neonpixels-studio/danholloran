@@ -428,6 +428,19 @@ describe("PostView", () => {
     expect(updatedDate.props("dateIsValid")).toBe(true);
   });
 
+  it("passes a flagged-invalid post's validity to PostUpdatedDate", () => {
+    const flaggedPost = { ...mockPosts[0], dateIsValid: false };
+    const wrapper = shallowMount(PostView, {
+      props: {
+        ...postProps(flaggedPost, [flaggedPost]),
+        updated: "2025-03-05T10:00:00.000Z",
+      },
+    });
+    expect(wrapper.findComponent(PostUpdatedDate).props("dateIsValid")).toBe(
+      false,
+    );
+  });
+
   it("passes no updated date by default", () => {
     const wrapper = shallowMount(PostView, {
       props: postProps(mockPosts[0], mockPosts),
