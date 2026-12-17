@@ -2,8 +2,10 @@
 import { NEON_RAINBOW } from "@data/grimicornNeonTheme";
 import { colorClass } from "@utils/themeColorClasses";
 
-// Pink, yellow, green: the first three rainbow stops, as the window dots.
-const TITLEBAR_DOT_COLORS = NEON_RAINBOW.slice(0, 3);
+const TITLEBAR_DOT_COUNT = 3;
+
+// Pink, yellow, green: the first rainbow stops, as the window dots.
+const TITLEBAR_DOT_COLORS = NEON_RAINBOW.slice(0, TITLEBAR_DOT_COUNT);
 </script>
 
 <template>
