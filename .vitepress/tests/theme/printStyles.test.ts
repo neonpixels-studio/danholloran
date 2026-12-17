@@ -115,11 +115,12 @@ describe("print styles", () => {
     ".fade-in",
     ".accent-line",
   ])("forces %s fully visible and untransformed", (selector) => {
-    const revealRule = printRules.find((rule) =>
-      rule.selectors.includes(selector),
-    );
-    expect(revealRule?.body).toMatch(/opacity:\s*1\s*!important/);
-    expect(revealRule?.body).toMatch(/transform:\s*none\s*!important/);
+    const revealBodies = printRules
+      .filter((rule) => rule.selectors.includes(selector))
+      .map((rule) => rule.body)
+      .join("\n");
+    expect(revealBodies).toMatch(/opacity:\s*1\s*!important/);
+    expect(revealBodies).toMatch(/transform:\s*none\s*!important/);
   });
 
   it("marks the newsletter section no-print so its margin does not print", () => {
