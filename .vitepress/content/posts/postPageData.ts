@@ -2,6 +2,7 @@ import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createContentLoader, type PageData } from "vitepress";
 import type { Post } from "@typedefs";
+import { updatedDateFor } from "../../theme/utils/postDates";
 import { POSTS_DIR } from "../../theme/utils/loadPublishedPosts";
 import { DEFAULT_IMAGE_VARIANT_PATHS } from "../../theme/utils/imageVariantManifest";
 import {
@@ -97,6 +98,10 @@ export async function attachPostPageData(pageData: PageData): Promise<void> {
     const slug = String(params.slug);
     params.postNeighbors = findPostNeighbors(posts, slug);
     params.postSeries = findPostSeries(posts, slug);
+    params.postUpdated = updatedDateFor(
+      { ...posts.find((post) => post.frontmatter.slug === slug)?.frontmatter },
+      slug,
+    );
     return;
   }
   if (filePath === HOME_FILE) {

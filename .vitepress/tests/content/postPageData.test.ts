@@ -111,6 +111,32 @@ describe("postPageData", () => {
     );
   });
 
+  it("gives a post page its updated date only when revised on a later day", async () => {
+    const revised = mockPosts.map((post) => ({
+      ...post,
+      frontmatter: {
+        ...post.frontmatter,
+        dateModified:
+          post.frontmatter.slug === "second-post"
+            ? "2025-03-05T10:00:00.000Z"
+            : post.frontmatter.date,
+      },
+    }));
+    loaderMock.load.mockResolvedValue(revised);
+    const { attachPostPageData } = await importModule();
+    const revisedPage = buildPageData("posts/[slug].md", {
+      slug: "second-post",
+    });
+    const untouchedPage = buildPageData("posts/[slug].md", {
+      slug: "first-post",
+    });
+    await attachPostPageData(revisedPage);
+    await attachPostPageData(untouchedPage);
+
+    expect(revisedPage.params?.postUpdated).toBe("2025-03-05T10:00:00.000Z");
+    expect(untouchedPage.params?.postUpdated).toBeNull();
+  });
+
   it("gives a post page its series", async () => {
     // Reverse of the newest-first list, so the series order can't fall out of
     // the input order by accident.

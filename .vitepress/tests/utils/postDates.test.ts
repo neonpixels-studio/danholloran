@@ -7,7 +7,7 @@ vi.mock("../../theme/utils/gitLastModified", () => ({
 import { join } from "path";
 import { POSTS_DIR } from "../../theme/utils/loadPublishedPosts";
 import { gitLastModified } from "../../theme/utils/gitLastModified";
-import { resolvePostDates } from "../../theme/utils/postDates";
+import { resolvePostDates, updatedDateFor } from "../../theme/utils/postDates";
 
 const mockGitLastModified = vi.mocked(gitLastModified);
 
@@ -98,5 +98,43 @@ describe("resolvePostDates", () => {
       published: "2024-03-01T00:00:00.000Z",
       modified: "2024-03-01T00:00:00.000Z",
     });
+  });
+});
+
+describe("updatedDateFor", () => {
+  it("is null when there is no modified date", () => {
+    expect(updatedDateFor({ date: "2024-03-01" }, "a")).toBeNull();
+  });
+
+  it("is null without a usable publish date", () => {
+    expect(updatedDateFor({ dateModified: "2024-06-15" }, "a")).toBeNull();
+  });
+
+  it("is null when the post was modified on its publish day", () => {
+    expect(
+      updatedDateFor(
+        {
+          date: "2024-03-01T08:00:00.000Z",
+          dateModified: "2024-03-01T20:00:00.000Z",
+        },
+        "a",
+      ),
+    ).toBeNull();
+  });
+
+  it("is null when the modified date is earlier than the publish date", () => {
+    expect(
+      updatedDateFor({ date: "2024-03-01", dateModified: "2024-01-01" }, "a"),
+    ).toBeNull();
+  });
+
+  it("returns the same modified value resolvePostDates gives for a later day", () => {
+    mockGitLastModified.mockReturnValue(new Date("2024-09-10T00:00:00.000Z"));
+    const data = { date: "2024-03-01" };
+
+    expect(updatedDateFor(data, "a")).toBe("2024-09-10T00:00:00.000Z");
+    expect(updatedDateFor(data, "a")).toBe(
+      resolvePostDates(data, "a")?.modified,
+    );
   });
 });

@@ -10,6 +10,7 @@ import PostView from "@views/PostView.vue";
 import PostAlertMessage from "@components/PostAlertMessage.vue";
 import PostLightbox from "@components/PostLightbox.vue";
 import PostSeriesNav from "@components/PostSeriesNav.vue";
+import PostUpdatedDate from "@components/PostUpdatedDate.vue";
 import PostTableOfContents from "@components/PostTableOfContents.vue";
 import { toFilterSlug } from "@utils/archive";
 import { findPostNeighbors } from "@utils/postViews";
@@ -413,5 +414,24 @@ describe("PostView", () => {
       props: postProps(mockPosts[0], mockPosts),
     });
     expect(wrapper.text()).toContain("January 1, 2025");
+  });
+
+  it("passes the updated date and validity flag to PostUpdatedDate", () => {
+    const wrapper = shallowMount(PostView, {
+      props: {
+        ...postProps(mockPosts[0], mockPosts),
+        updated: "2025-03-05T10:00:00.000Z",
+      },
+    });
+    const updatedDate = wrapper.findComponent(PostUpdatedDate);
+    expect(updatedDate.props("updated")).toBe("2025-03-05T10:00:00.000Z");
+    expect(updatedDate.props("dateIsValid")).toBe(true);
+  });
+
+  it("passes no updated date by default", () => {
+    const wrapper = shallowMount(PostView, {
+      props: postProps(mockPosts[0], mockPosts),
+    });
+    expect(wrapper.findComponent(PostUpdatedDate).props("updated")).toBeNull();
   });
 });

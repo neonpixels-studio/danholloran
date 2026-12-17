@@ -65,3 +65,25 @@ export function resolvePostDates(
   }
   return { published, modified };
 }
+
+const DAY_LENGTH = 10;
+
+function utcDay(iso: string): string {
+  return new Date(iso).toISOString().slice(0, DAY_LENGTH);
+}
+
+// The modified date PostView shows as "Updated <date>": the same value
+// resolvePostDates feeds JSON-LD dateModified and article:modified_time, but
+// only when it lands on a later UTC day than the publish date (the day
+// formatPostDate renders). Null otherwise, so a same-day touch-up or a post
+// with no usable dates shows nothing.
+export function updatedDateFor(
+  data: Record<string, unknown>,
+  slug: string,
+): string | null {
+  const dates = resolvePostDates(data, slug);
+  if (!dates || utcDay(dates.modified) <= utcDay(dates.published)) {
+    return null;
+  }
+  return dates.modified;
+}
