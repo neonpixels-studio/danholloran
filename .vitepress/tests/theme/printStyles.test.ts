@@ -98,6 +98,22 @@ describe("print styles", () => {
     expect(hideRule?.[2]).toMatch(/display:\s*none\s*!important/);
   });
 
+  it.each([
+    ".reveal",
+    ".reveal-left",
+    ".reveal-right",
+    ".stagger > *",
+    ".fade-in",
+    ".accent-line",
+  ])("forces %s fully visible and untransformed", (selector) => {
+    const revealRule = printCss.match(
+      /(?:^|\n)\s*([^{}\n][^{}]*)\{([^}]*opacity:\s*1\s*!important[^}]*)\}/,
+    );
+    const selectors = revealRule?.[1].split(",").map((entry) => entry.trim());
+    expect(selectors).toContain(selector);
+    expect(revealRule?.[2]).toMatch(/transform:\s*none\s*!important/);
+  });
+
   it("marks the newsletter section no-print so its margin does not print", () => {
     const source = readFileSync(NEWSLETTER_PATH, "utf8");
     expect(source).toMatch(/<section class="no-print\b/);
