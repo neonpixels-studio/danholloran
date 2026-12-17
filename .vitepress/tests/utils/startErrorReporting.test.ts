@@ -5,10 +5,11 @@ const initErrorReporting = vi.hoisted(() => vi.fn());
 
 vi.mock("@utils/errorReporting", () => ({ initErrorReporting }));
 
+import { SITE_URL } from "@utils/constants";
 import { startErrorReporting } from "@utils/startErrorReporting";
 
 const app = {} as App;
-const PRODUCTION_ORIGIN = "https://danholloran.me";
+const PRODUCTION_ORIGIN = SITE_URL;
 
 function setOrigin(origin: string) {
   vi.stubGlobal("location", new URL(origin));
