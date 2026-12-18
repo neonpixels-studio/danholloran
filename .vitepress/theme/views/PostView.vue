@@ -7,6 +7,7 @@ import PostAlertMessage from "@components/PostAlertMessage.vue";
 import PostLightbox from "@components/PostLightbox.vue";
 import PostSeriesNav from "@components/PostSeriesNav.vue";
 import PostTableOfContents from "@components/PostTableOfContents.vue";
+import PostUpdatedDate from "@components/PostUpdatedDate.vue";
 import ResponsiveImage from "@components/ResponsiveImage.vue";
 import StaticImage from "@components/StaticImage.vue";
 import {
@@ -29,6 +30,7 @@ const {
   nextPost = null,
   series = null,
   headers = [],
+  updated = null,
 } = defineProps<{
   post: Post;
   prevPost?: Post | null;
@@ -37,6 +39,9 @@ const {
   series?: PostSeries | null;
   // The page's h2 headers VitePress extracted (page.headers); see markdown.headers in config.ts.
   headers?: PostHeader[];
+  // ISO modified date from updatedDateFor at build time; null unless the post
+  // was revised on a later day than it was published.
+  updated?: string | null;
 }>();
 
 const lightbox = ref<{ src: string; alt: string } | null>(null);
@@ -129,6 +134,7 @@ function onArticleKeydown(event: KeyboardEvent) {
       <span class="text-fg-subtle font-mono text-[0.72rem]">{{
         formatPostDateFor(post, "long")
       }}</span>
+      <PostUpdatedDate :updated="updated" :date-is-valid="post.dateIsValid" />
       <span class="text-fg-subtle font-mono text-[0.72rem]">
         · {{ post.frontmatter.readTime }} min read
       </span>
