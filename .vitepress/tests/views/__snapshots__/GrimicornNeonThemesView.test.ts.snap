@@ -16,7 +16,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
       <div data-v-c47154f1="" class="reveal-right">
         <div data-v-c47154f1="" class="hex-text-75726b mb-3 font-mono text-[0.62rem] tracking-[0.1em] uppercase"> VS Code · syntax </div>
         <div data-v-c47154f1="" class="n-win">
-          <div data-v-c47154f1="" class="n-titlebar"><span data-v-c47154f1="" class="n-dot hex-bg-ff2d9b"></span><span data-v-c47154f1="" class="n-dot hex-bg-facc15"></span><span data-v-c47154f1="" class="n-dot hex-bg-a3e635"></span><span data-v-c47154f1="" class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]">theme.ts</span><span data-v-c47154f1="" class="hex-text-75726b ml-auto text-[11.5px]">Grimicorn Neon</span></div>
+          <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
           <div class="n-code" data-v-c47154f1="">
             <div class="n-line" data-v-c47154f1=""><span class="n-ln" data-v-c47154f1="">1</span><span class="n-src" data-v-c47154f1=""><span class="n-com" data-v-c47154f1="">// Grimicorn Neon — loud by default</span></span></div>
             <div class="n-line" data-v-c47154f1=""><span class="n-ln" data-v-c47154f1="">2</span><span class="n-src" data-v-c47154f1=""><span class="n-key" data-v-c47154f1="">import</span> { ref, computed } <span class="n-key" data-v-c47154f1="">from</span><span class="n-str" data-v-c47154f1="">'vue'</span></span></div>
@@ -65,7 +65,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
           <div data-v-c47154f1="">
             <div data-v-c47154f1="" class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> terminal · ANSI palette </div>
             <div data-v-c47154f1="" class="n-win">
-              <div data-v-c47154f1="" class="n-titlebar"><span data-v-c47154f1="" class="n-dot hex-bg-ff2d9b"></span><span data-v-c47154f1="" class="n-dot hex-bg-facc15"></span><span data-v-c47154f1="" class="n-dot hex-bg-a3e635"></span><span data-v-c47154f1="" class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]">grimicorn — zsh — 96×24</span></div>
+              <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
               <div class="n-term" data-v-c47154f1="">
                 <div data-v-c47154f1=""><span class="u" data-v-c47154f1="">grimicorn</span><span class="at" data-v-c47154f1="">@</span><span class="path" data-v-c47154f1="">dev</span><span class="pr" data-v-c47154f1="">~/code %</span> git status </div>
                 <div class="mut" data-v-c47154f1=""> On branch <span class="info" data-v-c47154f1="">main</span> · up to date with <span class="path" data-v-c47154f1="">origin/main</span></div>
@@ -84,7 +84,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
           <div data-v-c47154f1="">
             <div data-v-c47154f1="" class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> git diff · Git Tower </div>
             <div data-v-c47154f1="" class="n-win">
-              <div data-v-c47154f1="" class="n-titlebar"><span data-v-c47154f1="" class="n-dot hex-bg-ff2d9b"></span><span data-v-c47154f1="" class="n-dot hex-bg-facc15"></span><span data-v-c47154f1="" class="n-dot hex-bg-a3e635"></span><span data-v-c47154f1="" class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]">theme.ts — Tower</span></div>
+              <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
               <div class="n-diff" data-v-c47154f1="">
                 <div class="n-dhunk" data-v-c47154f1=""> @@ -11,8 +11,8 @@ export const grimicorn </div>
                 <div class="n-dline" data-v-c47154f1=""><span class="sg" data-v-c47154f1=""></span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;base: <span class="n-str" data-v-c47154f1="">'#1C1C20'</span>,</span></div>
@@ -101,7 +101,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
         <div data-v-c47154f1="">
           <div data-v-c47154f1="" class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> markdown · heading waterfall </div>
           <div data-v-c47154f1="" class="n-win">
-            <div data-v-c47154f1="" class="n-titlebar"><span data-v-c47154f1="" class="n-dot hex-bg-ff2d9b"></span><span data-v-c47154f1="" class="n-dot hex-bg-facc15"></span><span data-v-c47154f1="" class="n-dot hex-bg-a3e635"></span><span data-v-c47154f1="" class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]">notes.md — Obsidian</span></div>
+            <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
             <div class="n-md" data-v-c47154f1="">
               <div class="h1" data-v-c47154f1=""># Grimicorn Neon</div>
               <p data-v-c47154f1="">The grim reaper, plugged into the <i data-v-c47154f1="">mains</i>.</p>

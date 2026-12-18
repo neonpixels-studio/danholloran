@@ -4,18 +4,15 @@ import { useGrimicornToolDownloads } from "@composables/useGrimicornToolDownload
 import {
   NEON_HUES,
   NEON_BG,
-  NEON_RAINBOW,
   NEON_TOOLS,
   NEON_PALETTE_HREF,
   NEON_ZIP_HREF,
 } from "@data/grimicornNeonTheme";
+import GrimicornNeonTitlebar from "@components/GrimicornNeonTitlebar.vue";
 import { colorClass } from "@utils/themeColorClasses";
 import { GRIMICORN_TOOL_ICON_PATHS } from "@data/grimicornToolIcons";
 
 useRevealAnimations();
-
-// Pink, yellow, green: the first three rainbow stops, as the window dots.
-const TITLEBAR_DOT_COLORS = NEON_RAINBOW.slice(0, 3);
 
 const THEME_SLUG = "grimicorn-neon";
 const {
@@ -92,20 +89,14 @@ const {
             VS Code · syntax
           </div>
           <div class="n-win">
-            <div class="n-titlebar">
-              <span
-                v-for="dotColor in TITLEBAR_DOT_COLORS"
-                :key="dotColor"
-                class="n-dot"
-                :class="colorClass('bg', dotColor)"
-              ></span>
+            <GrimicornNeonTitlebar>
               <span class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]"
                 >theme.ts</span
               >
               <span class="hex-text-75726b ml-auto text-[11.5px]"
                 >Grimicorn Neon</span
               >
-            </div>
+            </GrimicornNeonTitlebar>
             <div class="n-code">
               <div class="n-line">
                 <span class="n-ln">1</span>
@@ -294,17 +285,11 @@ const {
                 terminal · ANSI palette
               </div>
               <div class="n-win">
-                <div class="n-titlebar">
-                  <span
-                    v-for="dotColor in TITLEBAR_DOT_COLORS"
-                    :key="dotColor"
-                    class="n-dot"
-                    :class="colorClass('bg', dotColor)"
-                  ></span>
+                <GrimicornNeonTitlebar>
                   <span class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]"
                     >grimicorn — zsh — 96×24</span
                   >
-                </div>
+                </GrimicornNeonTitlebar>
                 <div class="n-term">
                   <div>
                     <span class="u">grimicorn</span><span class="at">@</span
@@ -355,17 +340,11 @@ const {
                 git diff · Git Tower
               </div>
               <div class="n-win">
-                <div class="n-titlebar">
-                  <span
-                    v-for="dotColor in TITLEBAR_DOT_COLORS"
-                    :key="dotColor"
-                    class="n-dot"
-                    :class="colorClass('bg', dotColor)"
-                  ></span>
+                <GrimicornNeonTitlebar>
                   <span class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]"
                     >theme.ts — Tower</span
                   >
-                </div>
+                </GrimicornNeonTitlebar>
                 <div class="n-diff">
                   <div class="n-dhunk">
                     @@ -11,8 +11,8 @@ export const grimicorn
@@ -432,17 +411,11 @@ const {
               markdown · heading waterfall
             </div>
             <div class="n-win">
-              <div class="n-titlebar">
-                <span
-                  v-for="dotColor in TITLEBAR_DOT_COLORS"
-                  :key="dotColor"
-                  class="n-dot"
-                  :class="colorClass('bg', dotColor)"
-                ></span>
+              <GrimicornNeonTitlebar>
                 <span class="hex-text-a7a39c ml-[0.6rem] text-[11.5px]"
                   >notes.md — Obsidian</span
                 >
-              </div>
+              </GrimicornNeonTitlebar>
               <div class="n-md">
                 <div class="h1"># Grimicorn Neon</div>
                 <p>The grim reaper, plugged into the <i>mains</i>.</p>
@@ -755,20 +728,6 @@ const {
   background: #0a0a0b;
   font-family: var(--font-mono);
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
-}
-.n-titlebar {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 0.95rem;
-  background: #050506;
-  border-bottom: 1px solid #1c1c20;
-}
-.n-dot {
-  display: inline-block;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
 }
 .n-code {
   padding: 1.1rem 0;
