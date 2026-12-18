@@ -670,7 +670,11 @@ pre code {
   }
 
   .reveal,
-  .accent-line {
+  .reveal-left,
+  .reveal-right,
+  .stagger > *,
+  .accent-line,
+  .fade-in {
     opacity: 1 !important;
     transform: none !important;
   }

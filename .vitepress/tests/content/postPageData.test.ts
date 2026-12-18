@@ -1,7 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { PageData } from "vitepress";
 import { mockPosts } from "../__fixtures__/mockData";
+import { gitLastModified } from "../../theme/utils/gitLastModified";
 import { POSTS_GLOB } from "../../content/posts/transformPosts.ts";
+
+vi.mock("../../theme/utils/gitLastModified", () => ({
+  gitLastModified: vi.fn(() => null),
+}));
 
 type LoaderOptions = {
   includeSrc?: boolean;
@@ -109,6 +114,51 @@ describe("postPageData", () => {
     expect(pageData.params?.postNeighbors.nextPost.frontmatter.slug).toBe(
       "first-post",
     );
+  });
+
+  it("gives a post page its updated date only when revised on a later day", async () => {
+    const revised = mockPosts.map((post) => ({
+      ...post,
+      frontmatter: {
+        ...post.frontmatter,
+        dateModified:
+          post.frontmatter.slug === "second-post"
+            ? "2025-03-05T10:00:00.000Z"
+            : post.frontmatter.date,
+      },
+    }));
+    loaderMock.load.mockResolvedValue(revised);
+    const { attachPostPageData } = await importModule();
+    const revisedPage = buildPageData("posts/[slug].md", {
+      slug: "second-post",
+    });
+    const untouchedPage = buildPageData("posts/[slug].md", {
+      slug: "first-post",
+    });
+    await attachPostPageData(revisedPage);
+    await attachPostPageData(untouchedPage);
+
+    expect(revisedPage.params?.postUpdated).toBe("2025-03-05T10:00:00.000Z");
+    expect(untouchedPage.params?.postUpdated).toBeNull();
+  });
+
+  it("falls back to the git modified date for a post without dateModified", async () => {
+    vi.mocked(gitLastModified).mockReturnValueOnce(
+      new Date("2025-06-01T00:00:00.000Z"),
+    );
+    const { attachPostPageData } = await importModule();
+    const pageData = buildPageData("posts/[slug].md", { slug: "second-post" });
+    await attachPostPageData(pageData);
+
+    expect(pageData.params?.postUpdated).toBe("2025-06-01T00:00:00.000Z");
+  });
+
+  it("gives an unknown post slug a null updated date", async () => {
+    const { attachPostPageData } = await importModule();
+    const pageData = buildPageData("posts/[slug].md", { slug: "missing" });
+    await attachPostPageData(pageData);
+
+    expect(pageData.params?.postUpdated).toBeNull();
   });
 
   it("gives a post page its series", async () => {

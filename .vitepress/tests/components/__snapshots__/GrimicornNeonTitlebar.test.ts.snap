@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GrimicornNeonTitlebar > renders correctly 1`] = `"<div data-v-d6f8ca6e="" class="n-titlebar"><span data-v-d6f8ca6e="" class="n-dot hex-bg-ff2d9b"></span><span data-v-d6f8ca6e="" class="n-dot hex-bg-facc15"></span><span data-v-d6f8ca6e="" class="n-dot hex-bg-a3e635"></span><span class="label">theme.ts</span></div>"`;

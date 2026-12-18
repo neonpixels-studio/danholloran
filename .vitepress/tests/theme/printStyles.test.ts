@@ -44,8 +44,17 @@ function ruleBodyFor(css: string, selector: string): string {
   return rule[1];
 }
 
+function readRules(css: string): { selectors: string[]; body: string }[] {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((rule) => ({
+    selectors: rule[1].split(",").map((entry) => entry.trim()),
+    body: rule[2],
+  }));
+}
+
 describe("print styles", () => {
   const printCss = readPrintBlock();
+  const printRules = readRules(printCss);
 
   it("resets every dark color token to its light value under html.dark", () => {
     const resetBody = ruleBodyFor(printCss, "html,\n  html.dark");
@@ -96,6 +105,22 @@ describe("print styles", () => {
     const hideRule = printCss.match(/\.no-print,([^{]*)\{([^}]*)\}/);
     expect(hideRule?.[1]).toContain(selector);
     expect(hideRule?.[2]).toMatch(/display:\s*none\s*!important/);
+  });
+
+  it.each([
+    ".reveal",
+    ".reveal-left",
+    ".reveal-right",
+    ".stagger > *",
+    ".fade-in",
+    ".accent-line",
+  ])("forces %s fully visible and untransformed", (selector) => {
+    const revealBodies = printRules
+      .filter((rule) => rule.selectors.includes(selector))
+      .map((rule) => rule.body)
+      .join("\n");
+    expect(revealBodies).toMatch(/opacity:\s*1\s*!important/);
+    expect(revealBodies).toMatch(/transform:\s*none\s*!important/);
   });
 
   it("marks the newsletter section no-print so its margin does not print", () => {
