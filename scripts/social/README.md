@@ -1,8 +1,8 @@
 # Social cross-posting
 
-Once a day at 9:17 Pacific, `.github/workflows/social-cross-post.yml` announces newly live posts on Bluesky, X, and LinkedIn. LinkedIn only gets the `development` and `ai` topics. A [cron-job.org](https://cron-job.org) job starts it; see [Daily trigger](#daily-trigger).
+Three times a day, `.github/workflows/social-cross-post.yml` announces newly live posts on Bluesky, X, and LinkedIn. Each run announces at most one post per platform, oldest first, so a backlog goes out spaced apart. LinkedIn only gets the `development` and `ai` topics. A [cron-job.org](https://cron-job.org) job starts it; see [Trigger](#trigger).
 
-**Adding a platform's secrets turns it on.** The next daily run posts for real. A platform with none of its secrets set is skipped with a warning; one with only some of them set fails the run.
+**Adding a platform's secrets turns it on.** The next scheduled run posts for real. A platform with none of its secrets set is skipped with a warning; one with only some of them set fails the run.
 
 Add secrets under **Settings > Secrets and variables > Actions > New repository secret**, or with `gh secret set NAME`, which prompts for the value so it stays out of your shell history.
 
@@ -54,9 +54,9 @@ The token lasts about 60 days. When it expires, the run fails with "LinkedIn tok
 
 LinkedIn retires each API version after about a year. Once a year, update `LINKEDIN_VERSION` in `platforms/linkedin.mjs`.
 
-## Daily trigger
+## Trigger
 
-The workflow has no GitHub `schedule`: GitHub started this repo's scheduled runs 8 to 22 hours late, which could announce posts in the middle of the night. Instead, a job on [cron-job.org](https://cron-job.org) calls GitHub's workflow dispatch API every day. GitHub starts a dispatched run within seconds.
+The workflow has no GitHub `schedule`: GitHub started this repo's scheduled runs 8 to 22 hours late, which could announce posts in the middle of the night. Instead, a job on [cron-job.org](https://cron-job.org) calls GitHub's workflow dispatch API. GitHub starts a dispatched run within seconds.
 
 The job uses a fine-grained personal access token. Create it under **GitHub Settings > Developer settings > Fine-grained tokens** with:
 
@@ -68,7 +68,7 @@ The job uses a fine-grained personal access token. Create it under **GitHub Sett
 The cron-job.org job:
 
 - **URL:** `https://api.github.com/repos/neonpixels-studio/danholloran/actions/workflows/social-cross-post.yml/dispatches`
-- **Schedule:** daily at 9:17, time zone `America/Los_Angeles`
+- **Schedule:** three times a day, for example 9:17, 13:17, and 17:17, time zone `America/Los_Angeles`. The number of daily runs is the most posts each platform can announce in a day.
 - **Method:** `POST`
 - **Headers:** `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
 - **Body:** `{"ref":"main","inputs":{"dry_run":"false"}}`. Use `"true"` to test a change to the job.
@@ -79,7 +79,7 @@ GitHub answers `204` when it accepted the run. cron-job.org emails you when a ca
 
 ## Dry run
 
-Run the workflow by hand from the **Actions** tab. `dry_run` is on by default, and the run summary shows the exact text for each platform.
+Run the workflow by hand from the **Actions** tab. `dry_run` is on by default, and the run summary shows the exact text of the next announcement for each platform.
 
 To do the same locally, which needs no secrets:
 
@@ -97,9 +97,10 @@ SOCIAL_STATE_DIR=/tmp/social-state node scripts/social/run.mjs
 - **A save failed:** the run log shows the link of the last announcement. Add that slug to `posted.json` by hand before the next run, or it will be announced again.
 - **The save that failed was `x-token.json`:** nothing was posted to X, but the saved sign-in may be used up. Run the X auth helper again and update `X_TOKEN_KEY`.
 - **A create timed out:** the platform may still have accepted it. Check your feed, and add the slug by hand if it is there.
+- **A platform keeps rejecting the same post:** every run retries it, and newer posts wait behind it on that platform. Fix the cause, or skip the post.
 - **Skip a post on one platform:** add its slug under that platform with `{ "url": null, "postedAt": null }`.
 - **Announce something again:** remove its slug.
-- **Turning a platform on late:** it catches up on everything since December 10, 2026, oldest first, five a day.
+- **Turning a platform on late:** it catches up on everything since December 10, 2026, oldest first, one per run.
 
 A failed run opens or updates a `social-post-failure` issue assigned to `grimicorn`. The next successful run closes it.
 

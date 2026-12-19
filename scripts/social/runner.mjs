@@ -1,17 +1,9 @@
-import { setTimeout as delay } from "node:timers/promises";
-import { MAX_POSTS_PER_PLATFORM, PLATFORMS, RESULT } from "./config.mjs";
+import { PLATFORMS, RESULT } from "./config.mjs";
 import { recordPosted } from "./ledger.mjs";
 import { PAGE_STATUS, checkLivePage } from "./livePage.mjs";
 import { selectUnposted } from "./posts.mjs";
 import { StateSaveError } from "./stateBranch.mjs";
 import { buildText } from "./text.mjs";
-
-const MIN_DELAY_MS = 5_000;
-const MAX_DELAY_MS = 10_000;
-
-function pauseBetweenPosts() {
-  return delay(MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS));
-}
 
 // Each page is fetched once per run, even when several platforms announce it.
 function cachePageChecks(checkPage) {
@@ -45,18 +37,16 @@ async function prepareAnnouncement({ platform, post, checkPage, report }) {
   return { post, text, openGraph: page.openGraph };
 }
 
-// The cap counts prepared announcements, not candidates, so posts that are not
-// live yet cannot block the ones behind them.
-async function prepareAnnouncements({ candidates, ...options }) {
-  const announcements = [];
+// Each run announces one post per platform, so a backlog goes out spaced apart.
+// Posts that are not ready yet are passed over so they cannot block the rest.
+async function prepareNextAnnouncement({ candidates, ...options }) {
   for (const post of candidates) {
-    if (announcements.length === MAX_POSTS_PER_PLATFORM) {
-      break;
-    }
     const announcement = await prepareAnnouncement({ ...options, post });
-    announcements.push(...(announcement ? [announcement] : []));
+    if (announcement) {
+      return announcement;
+    }
   }
-  return announcements;
+  return null;
 }
 
 function hasCredentials({ platform, names, environment, report }) {
@@ -80,19 +70,23 @@ function hasCredentials({ platform, names, environment, report }) {
   return false;
 }
 
-function previewAnnouncements({ platform, announcements, report }) {
-  announcements.forEach(({ post, text }) => {
-    report.add({
-      platform,
-      slug: post.slug,
-      result: RESULT.DRY_RUN,
-      detail: post.url,
-      text,
-    });
+function previewAnnouncement({ platform, announcement, report }) {
+  const { post, text } = announcement;
+  report.add({
+    platform,
+    slug: post.slug,
+    result: RESULT.DRY_RUN,
+    detail: post.url,
+    text,
   });
 }
 
-async function publishOne({ platform, announcement, publish, session }) {
+async function publishAnnouncement({
+  platform,
+  announcement,
+  publish,
+  session,
+}) {
   const { slug } = announcement.post;
   let url;
   try {
@@ -114,21 +108,6 @@ async function publishOne({ platform, announcement, publish, session }) {
   session.state.save(session.ledger, `Record ${slug} on ${platform}`);
 }
 
-async function publishAnnouncements({
-  platform,
-  announcements,
-  publish,
-  session,
-  pause,
-}) {
-  for (const [index, announcement] of announcements.entries()) {
-    if (index > 0) {
-      await pause();
-    }
-    await publishOne({ platform, announcement, publish, session });
-  }
-}
-
 async function announceOnPlatform({
   platform,
   client,
@@ -138,7 +117,6 @@ async function announceOnPlatform({
   dryRun,
   session,
   checkPage,
-  pause,
 }) {
   const { report } = session;
   if (
@@ -152,7 +130,7 @@ async function announceOnPlatform({
   ) {
     return;
   }
-  const announcements = await prepareAnnouncements({
+  const announcement = await prepareNextAnnouncement({
     candidates: selectUnposted({
       posts,
       ledger: session.ledger,
@@ -163,24 +141,18 @@ async function announceOnPlatform({
     checkPage,
     report,
   });
-  if (dryRun) {
-    previewAnnouncements({ platform, announcements, report });
+  if (!announcement) {
     return;
   }
-  if (announcements.length === 0) {
+  if (dryRun) {
+    previewAnnouncement({ platform, announcement, report });
     return;
   }
   const publish = await client.connect({
     environment,
     state: session.state,
   });
-  await publishAnnouncements({
-    platform,
-    announcements,
-    publish,
-    session,
-    pause,
-  });
+  await publishAnnouncement({ platform, announcement, publish, session });
 }
 
 // A platform's own failure is reported and the next platform still runs. Losing
@@ -206,7 +178,6 @@ export async function runCrossPost({
   dryRun,
   now = Date.now(),
   checkPage = checkLivePage,
-  pause = pauseBetweenPosts,
 }) {
   const session = { ledger: state.read(), state, report };
   if (!dryRun) {
@@ -224,7 +195,6 @@ export async function runCrossPost({
       session,
       report,
       checkPage: cachedCheckPage,
-      pause,
     });
   }
 }
