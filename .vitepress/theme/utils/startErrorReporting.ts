@@ -1,7 +1,9 @@
 import type { App } from "vue";
+import { SITE_URL } from "./constants";
 
 const DEFAULT_ENVIRONMENT = "development";
 const IDLE_TIMEOUT_MS = 5000;
+const SITE_ORIGIN = new URL(SITE_URL).origin;
 
 type IdleCallback = (_callback: () => void, _options: object) => void;
 
@@ -47,10 +49,23 @@ async function loadAndInit(app: App) {
   }
 }
 
-// Production browser builds only. The returned promise settles after the SDK
-// has started or failed; callers must not await it before mounting the app.
+// allowUrls cannot drop a stackless error (a string promise rejection has no
+// script URL to match), so deploy previews, `vitepress preview`, and the
+// Lighthouse CI static server never start the SDK at all. Exact match on
+// purpose: allowUrls already limits stacked errors to SITE_URL, so another
+// origin would be dropped there too.
+function isProductionOrigin(): boolean {
+  return window.location.origin === SITE_ORIGIN;
+}
+
+// Production browser builds served from the production origin only. The
+// returned promise settles after the SDK has started or failed; callers must
+// not await it before mounting the app.
 export async function startErrorReporting(app: App): Promise<void> {
   if (import.meta.env.SSR || !import.meta.env.PROD) {
+    return;
+  }
+  if (!isProductionOrigin()) {
     return;
   }
   await whenPageInteractive();

@@ -19,7 +19,7 @@
 
 | Role | Dark Hex | Light Hex | Usage |
 |------|----------|-----------|-------|
-| **Blue** | `#2323FF` | `#2323FF` | Keywords, links, primary accent, badges |
+| **Blue** | `#7B7BFF` | `#7B7BFF` | Keywords, links, primary accent, badges |
 | **Purple** | `#A855F7` | `#A855F7` | Functions, CSS selectors, markdown italic |
 | **Green** | `#A3E635` | `#A3E635` | Strings, success states, cursor |
 | **Teal** | `#22D3EE` | `#22D3EE` | Constants, info, object properties, selection |
@@ -64,9 +64,9 @@ Background (activity)    #0A0A0B
 Background (line HL)     #26262B
 Foreground (primary)     #E7E5E4
 Foreground (muted)       #A7A39C
-Foreground (faint)       #75726B
+Foreground (faint)       #A7A39C
 
-Accent Blue              #2323FF   hsl(210°, 65%, 71%)
+Accent Blue              #7B7BFF   hsl(210°, 65%, 71%)
 Accent Purple            #A855F7
 Accent Green             #A3E635
 Accent Teal              #22D3EE
@@ -89,7 +89,7 @@ Background (line HL)     #26262B
 Foreground (primary)     #E7E5E4
 Foreground (muted/gray)  #1C1C20
 
-Accent Blue              #2323FF
+Accent Blue              #7B7BFF
 Accent Purple            #A855F7
 Accent Green             #A3E635
 Accent Teal              #22D3EE
@@ -104,8 +104,8 @@ Accent Pink               #FF2D9B
 | Token | Dark | Light | Notes |
 |-------|------|-------|-------|
 | Comments | `#A7A39C` italic | `#1C1C2088` italic | Muted gray |
-| Keywords / storage | `#2323FF` | `#2323FF` | Blue |
-| Operators | `#2323FF` | `#2323FF` | Blue |
+| Keywords / storage | `#7B7BFF` | `#7B7BFF` | Blue |
+| Operators | `#7B7BFF` | `#7B7BFF` | Blue |
 | Functions | `#A855F7` | `#A855F7` | Purple |
 | Strings | `#A3E635` | `#A3E635` | Green |
 | String escapes / template expr | `#22D3EE` | `#22D3EE` | Teal |
@@ -113,8 +113,8 @@ Accent Pink               #FF2D9B
 | Constants / Numbers | `#22D3EE` | `#22D3EE` | Teal |
 | Variables / Punctuation | `#E7E5E4` | `#E7E5E4` | Foreground |
 | Object properties | `#22D3EE` | `#22D3EE` | Teal |
-| HTML attributes | `#2323FF` | `#2323FF` | Blue |
-| CSS properties | `#2323FF` | `#2323FF` | Blue |
+| HTML attributes | `#7B7BFF` | `#7B7BFF` | Blue |
+| CSS properties | `#7B7BFF` | `#7B7BFF` | Blue |
 | CSS selectors (class/id) | `#A855F7` | `#A855F7` | Purple |
 | CSS values | `#A3E635` | `#A3E635` | Green |
 | Decorators | `#FACC15` italic | `#FACC15` italic | Yellow |
@@ -127,14 +127,14 @@ Accent Pink               #FF2D9B
 | Role | Dark | Light |
 |------|------|-------|
 | Cursor | `#A3E635` | `#A3E635` |
-| Active tab accent (top border) | `#2323FF` | `#2323FF` |
-| Badges / buttons | `#2323FF` bg / `#000000` fg | `#2323FF` bg / `#FFFFFF` fg |
+| Active tab accent (top border) | `#7B7BFF` | `#7B7BFF` |
+| Badges / buttons | `#7B7BFF` bg / `#000000` fg | `#7B7BFF` bg / `#FFFFFF` fg |
 | Button hover | `#5A5AFF` | `#5A5AFF` |
 | Git added | `#A3E635` | `#A3E635` |
 | Git modified | `#FACC15` | `#FACC15` |
 | Git deleted | `#FF2D9B` | `#FF2D9B` |
 | Git untracked | `#22D3EE` | `#22D3EE` |
-| Bracket pair 1 | `#2323FF` | `#2323FF` |
+| Bracket pair 1 | `#7B7BFF` | `#7B7BFF` |
 | Bracket pair 2 | `#A855F7` | `#A855F7` |
 | Bracket pair 3 | `#22D3EE` | `#22D3EE` |
 
@@ -145,7 +145,7 @@ Accent Pink               #FF2D9B
 Obsidian and any tool supporting per-level heading colors can use this waterfall (dark values shown):
 
 ```
-H1  #2323FF  (Blue)
+H1  #7B7BFF  (Blue)
 H2  #A855F7  (Purple)
 H3  #22D3EE  (Teal)
 H4  #A3E635  (Green)
@@ -165,7 +165,7 @@ Used for terminal emulators (iTerm2, macOS Terminal, etc.):
 | Red (1) | `#FF2D9B` | `#FF2D9B` |
 | Green (2) | `#A3E635` | `#A3E635` |
 | Yellow (3) | `#FACC15` | `#FACC15` |
-| Blue (4) | `#2323FF` | `#2323FF` |
+| Blue (4) | `#7B7BFF` | `#7B7BFF` |
 | Magenta (5) | `#A855F7` | `#A855F7` |
 | Cyan (6) | `#22D3EE` | `#22D3EE` |
 | White (7) | `#A7A39C` | `#1C1C20` |
@@ -173,7 +173,7 @@ Used for terminal emulators (iTerm2, macOS Terminal, etc.):
 | Bright Red (9) | `#FF2D9B` | `#FF2D9B` |
 | Bright Green (10) | `#A3E635` | `#A3E635` |
 | Bright Yellow (11) | `#FACC15` | `#FACC15` |
-| Bright Blue (12) | `#2323FF` | `#2323FF` |
+| Bright Blue (12) | `#7B7BFF` | `#7B7BFF` |
 | Bright Magenta (13) | `#A855F7` | `#A855F7` |
 | Bright Cyan (14) | `#22D3EE` | `#22D3EE` |
 | Bright White (15) | `#E7E5E4` | `#1C1C20` |
@@ -192,7 +192,7 @@ BACKGROUND_SECONDARY  = #131316 / #131316
 BACKGROUND_DEEP       = #0A0A0B / #0A0A0B
 FOREGROUND_PRIMARY    = #E7E5E4 / #E7E5E4
 FOREGROUND_MUTED      = #A7A39C / #1C1C20
-ACCENT_PRIMARY        = #2323FF / #2323FF   (Blue — main interactive accent)
+ACCENT_PRIMARY        = #7B7BFF / #7B7BFF   (Blue — main interactive accent)
 ACCENT_SECONDARY      = #A855F7 / #A855F7   (Purple — secondary accent)
 ACCENT_TERTIARY       = #22D3EE / #22D3EE   (Teal — info / tertiary)
 COLOR_SUCCESS         = #A3E635 / #A3E635   (Green)
@@ -200,7 +200,7 @@ COLOR_WARNING         = #FACC15 / #FACC15   (Yellow)
 COLOR_ERROR           = #FF2D9B / #FF2D9B   (Pink)
 COLOR_INFO            = #22D3EE / #22D3EE   (Teal)
 BORDER_DEFAULT        = #0A0A0B / #303036
-BORDER_FOCUS          = #2323FF / #2323FF
+BORDER_FOCUS          = #7B7BFF / #7B7BFF
 ```
 
 ---

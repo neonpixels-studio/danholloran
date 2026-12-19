@@ -1,6 +1,6 @@
 # Grimicorn Neon — Warp theme
 # Built from grimicorn-palette.md. Drop into ~/.warp/themes/
-accent: "#2323FF"
+accent: "#7B7BFF"
 background: "#131316"
 foreground: "#E7E5E4"
 details: darker
@@ -10,7 +10,7 @@ terminal_colors:
     red: "#FF2D9B"
     green: "#A3E635"
     yellow: "#FACC15"
-    blue: "#2323FF"
+    blue: "#7B7BFF"
     magenta: "#A855F7"
     cyan: "#22D3EE"
     white: "#A7A39C"
@@ -19,7 +19,7 @@ terminal_colors:
     red: "#FF2D9B"
     green: "#A3E635"
     yellow: "#FACC15"
-    blue: "#2323FF"
+    blue: "#7B7BFF"
     magenta: "#A855F7"
     cyan: "#22D3EE"
     white: "#E7E5E4"

@@ -7,7 +7,7 @@
    ─────────────────────────────────────────
    Dark BG      #1C1C20   Light BG    #1C1C20
    Dark FG      #E7E5E4   Light FG    #E7E5E4
-   Blue         #2323FF   (dark)  /   #2323FF  (light)  → keywords, links, accent
+   Blue         #7B7BFF   (dark)  /   #7B7BFF  (light)  → keywords, links, accent
    Purple       #A855F7   (dark)  /   #A855F7  (light)  → functions, tags
    Green        #A3E635   (dark)  /   #A3E635  (light)  → strings, success
    Teal         #22D3EE   (dark)  /   #22D3EE  (light)  → constants, info, selection
@@ -27,13 +27,13 @@
   --color-base-25:  #26262B;
   --color-base-30:  #303036;
   --color-base-35:  #3A3A40;
-  --color-base-40:  #75726B;
+  --color-base-40:  #A7A39C;
   --color-base-50:  #8A8A93;
   --color-base-60:  #A7A39C;
   --color-base-70:  #303036;
   --color-base-100: #E7E5E4;
 
-  /* ── Accent (blue) — HSL of #2323FF ── */
+  /* ── Accent (blue) — HSL of #7B7BFF ── */
   --accent-h: 210;
   --accent-s: 65%;
   --accent-l: 71%;
@@ -44,7 +44,7 @@
   --color-yellow:  #FACC15;
   --color-green:   #A3E635;
   --color-cyan:    #22D3EE;
-  --color-blue:    #2323FF;
+  --color-blue:    #7B7BFF;
   --color-purple:  #A855F7;
   --color-pink:    #A855F7;
 
@@ -57,7 +57,7 @@
   --background-modifier-active-hover: rgba(255,255,255,0.10);
   --background-modifier-border:  #0A0A0B;
   --background-modifier-border-hover: #1C1C20;
-  --background-modifier-border-focus: #2323FF;
+  --background-modifier-border-focus: #7B7BFF;
   --background-modifier-error:   rgba(221,151,135,0.18);
   --background-modifier-error-hover: rgba(221,151,135,0.28);
   --background-modifier-success: rgba(169,206,147,0.18);
@@ -67,20 +67,20 @@
   /* ── Text ── */
   --text-normal:   #E7E5E4;
   --text-muted:    #A7A39C;
-  --text-faint:    #75726B;
+  --text-faint:    #A7A39C;
   --text-on-accent: #000000;
   --text-error:    #FF2D9B;
   --text-warning:  #FACC15;
   --text-success:  #A3E635;
   --text-selection: rgba(128,193,202,0.28);
-  --text-accent:   #2323FF;
+  --text-accent:   #7B7BFF;
   --text-accent-hover: #5A5AFF;
   --text-highlight-bg: rgba(218,218,147,0.25);
 
   /* ── Interactive ── */
   --interactive-normal:   #131316;
   --interactive-hover:    #1C1C20;
-  --interactive-accent:   #2323FF;
+  --interactive-accent:   #7B7BFF;
   --interactive-accent-hsl: 210, 65%, 71%;
   --interactive-accent-hover: #5A5AFF;
   --interactive-success:  #A3E635;
@@ -99,14 +99,14 @@
   --nav-item-color-hover:        #E7E5E4;
   --nav-item-color-active:       #E7E5E4;
   --nav-item-color-selected:     #E7E5E4;
-  --nav-item-color-highlighted:  #2323FF;
+  --nav-item-color-highlighted:  #7B7BFF;
   --nav-item-background-hover:   rgba(255,255,255,0.06);
   --nav-item-background-active:  rgba(128,193,202,0.18);
   --nav-item-background-selected: rgba(128,193,202,0.18);
   --nav-heading-color:           #E7E5E4;
   --nav-indentation-guide-color: rgba(191,191,191,0.2);
   --nav-collapse-icon-color:          #A7A39C;
-  --nav-collapse-icon-color-collapsed: #75726B;
+  --nav-collapse-icon-color-collapsed: #A7A39C;
 
   /* ── Tabs ── */
   --tab-background-active:       #1C1C20;
@@ -114,11 +114,11 @@
   --tab-text-color-active:       #E7E5E4;
   --tab-text-color-focused:      #E7E5E4;
   --tab-text-color-focused-active: #E7E5E4;
-  --tab-text-color-focused-highlighted: #2323FF;
+  --tab-text-color-focused-highlighted: #7B7BFF;
   --tab-text-color-focused-active-current: #E7E5E4;
 
   /* ── Headings ── */
-  --h1-color: #2323FF;
+  --h1-color: #7B7BFF;
   --h2-color: #A855F7;
   --h3-color: #22D3EE;
   --h4-color: #A3E635;
@@ -131,8 +131,8 @@
   --code-comment:         #A7A39C;
   --code-function:        #A855F7;
   --code-important:       #FF2D9B;
-  --code-keyword:         #2323FF;
-  --code-operator:        #2323FF;
+  --code-keyword:         #7B7BFF;
+  --code-operator:        #7B7BFF;
   --code-property:        #22D3EE;
   --code-punctuation:     #E7E5E4;
   --code-string:          #A3E635;
@@ -144,7 +144,7 @@
   --code-inline-color:      #A3E635;
 
   /* ── Links ── */
-  --link-color:          #2323FF;
+  --link-color:          #7B7BFF;
   --link-color-hover:    #5A5AFF;
   --link-unresolved-color: #A7A39C;
   --link-unresolved-opacity: 0.6;
@@ -167,7 +167,7 @@
   /* ── Blockquote ── */
   --blockquote-color:        #A7A39C;
   --blockquote-background:   rgba(131,175,229,0.06);
-  --blockquote-border-color: #2323FF;
+  --blockquote-border-color: #7B7BFF;
   --blockquote-border-thickness: 3px;
 
   /* ── Callouts ── */
@@ -185,10 +185,10 @@
   --callout-quote:    var(--color-base-60);
 
   /* ── Checkboxes ── */
-  --checkbox-color:             #2323FF;
+  --checkbox-color:             #7B7BFF;
   --checkbox-color-hover:       #5A5AFF;
   --checkbox-border-color:      #A7A39C;
-  --checkbox-border-color-hover: #2323FF;
+  --checkbox-border-color-hover: #7B7BFF;
   --checkbox-marker-color:      #000000;
   --checklist-done-color:       #A7A39C;
   --checklist-done-decoration:  line-through;
@@ -201,10 +201,10 @@
 
   /* ── Graph ── */
   --graph-node:           #A7A39C;
-  --graph-node-focused:   #2323FF;
+  --graph-node-focused:   #7B7BFF;
   --graph-node-tag:       #A855F7;
   --graph-node-attachment: #FACC15;
-  --graph-node-unresolved: #75726B;
+  --graph-node-unresolved: #A7A39C;
   --graph-line:           rgba(191,191,191,0.2);
   --graph-arrow:          rgba(131,175,229,0.6);
 
@@ -255,7 +255,7 @@
   --color-base-70:  #0A0A0B;
   --color-base-100: #E7E5E4;
 
-  /* ── Accent (blue) — HSL of #2323FF ── */
+  /* ── Accent (blue) — HSL of #7B7BFF ── */
   --accent-h: 214;
   --accent-s: 56%;
   --accent-l: 54%;
@@ -266,7 +266,7 @@
   --color-yellow:  #FACC15;
   --color-green:   #A3E635;
   --color-cyan:    #22D3EE;
-  --color-blue:    #2323FF;
+  --color-blue:    #7B7BFF;
   --color-purple:  #A855F7;
   --color-pink:    #A855F7;
 
@@ -279,7 +279,7 @@
   --background-modifier-active-hover: rgba(0,0,0,0.09);
   --background-modifier-border:  #303036;
   --background-modifier-border-hover: #A7A39C;
-  --background-modifier-border-focus: #2323FF;
+  --background-modifier-border-focus: #7B7BFF;
   --background-modifier-error:   rgba(196,96,78,0.12);
   --background-modifier-error-hover: rgba(196,96,78,0.2);
   --background-modifier-success: rgba(46,125,50,0.12);
@@ -295,16 +295,16 @@
   --text-warning:  #FACC15;
   --text-success:  #A3E635;
   --text-selection: rgba(128,193,202,0.35);
-  --text-accent:   #2323FF;
-  --text-accent-hover: #2323FF;
+  --text-accent:   #7B7BFF;
+  --text-accent-hover: #7B7BFF;
   --text-highlight-bg: rgba(218,218,147,0.45);
 
   /* ── Interactive ── */
   --interactive-normal:   #131316;
   --interactive-hover:    #0A0A0B;
-  --interactive-accent:   #2323FF;
+  --interactive-accent:   #7B7BFF;
   --interactive-accent-hsl: 214, 56%, 54%;
-  --interactive-accent-hover: #2323FF;
+  --interactive-accent-hover: #7B7BFF;
   --interactive-success:  #A3E635;
 
   /* ── Scrollbar ── */
@@ -321,7 +321,7 @@
   --nav-item-color-hover:        #E7E5E4;
   --nav-item-color-active:       #E7E5E4;
   --nav-item-color-selected:     #E7E5E4;
-  --nav-item-color-highlighted:  #2323FF;
+  --nav-item-color-highlighted:  #7B7BFF;
   --nav-item-background-hover:   rgba(0,0,0,0.05);
   --nav-item-background-active:  rgba(74,128,200,0.12);
   --nav-item-background-selected: rgba(74,128,200,0.12);
@@ -336,11 +336,11 @@
   --tab-text-color-active:       #E7E5E4;
   --tab-text-color-focused:      #E7E5E4;
   --tab-text-color-focused-active: #E7E5E4;
-  --tab-text-color-focused-highlighted: #2323FF;
+  --tab-text-color-focused-highlighted: #7B7BFF;
   --tab-text-color-focused-active-current: #E7E5E4;
 
   /* ── Headings ── */
-  --h1-color: #2323FF;
+  --h1-color: #7B7BFF;
   --h2-color: #A855F7;
   --h3-color: #22D3EE;
   --h4-color: #A3E635;
@@ -353,8 +353,8 @@
   --code-comment:         #1C1C2099;
   --code-function:        #A855F7;
   --code-important:       #FF2D9B;
-  --code-keyword:         #2323FF;
-  --code-operator:        #2323FF;
+  --code-keyword:         #7B7BFF;
+  --code-operator:        #7B7BFF;
   --code-property:        #22D3EE;
   --code-punctuation:     #E7E5E4;
   --code-string:          #A3E635;
@@ -366,8 +366,8 @@
   --code-inline-color:      #A3E635;
 
   /* ── Links ── */
-  --link-color:           #2323FF;
-  --link-color-hover:     #2323FF;
+  --link-color:           #7B7BFF;
+  --link-color-hover:     #7B7BFF;
   --link-unresolved-color: #888888;
   --link-unresolved-opacity: 0.7;
   --link-unresolved-decoration-color: rgba(136,136,136,0.4);
@@ -389,7 +389,7 @@
   /* ── Blockquote ── */
   --blockquote-color:        #1C1C20;
   --blockquote-background:   rgba(74,128,200,0.05);
-  --blockquote-border-color: #2323FF;
+  --blockquote-border-color: #7B7BFF;
   --blockquote-border-thickness: 3px;
 
   /* ── Callouts ── */
@@ -407,10 +407,10 @@
   --callout-quote:    var(--color-base-60);
 
   /* ── Checkboxes ── */
-  --checkbox-color:              #2323FF;
-  --checkbox-color-hover:        #2323FF;
+  --checkbox-color:              #7B7BFF;
+  --checkbox-color-hover:        #7B7BFF;
   --checkbox-border-color:       #A7A39C;
-  --checkbox-border-color-hover: #2323FF;
+  --checkbox-border-color-hover: #7B7BFF;
   --checkbox-marker-color:       #FFFFFF;
   --checklist-done-color:        #A7A39C;
   --checklist-done-decoration:   line-through;
@@ -423,7 +423,7 @@
 
   /* ── Graph ── */
   --graph-node:            #A7A39C;
-  --graph-node-focused:    #2323FF;
+  --graph-node-focused:    #7B7BFF;
   --graph-node-tag:        #A855F7;
   --graph-node-attachment: #FACC15;
   --graph-node-unresolved: #303036;

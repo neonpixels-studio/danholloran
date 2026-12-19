@@ -19,9 +19,22 @@ describe("GrimicornNeonThemesView", () => {
     expect(wrapper.html()).toMatchSnapshot();
   });
 
+  it("renders each window label inside the shared titlebar", () => {
+    const wrapper = mount(GrimicornNeonThemesView);
+
+    const labels = wrapper.findAll(".n-titlebar").map((bar) => bar.text());
+
+    expect(labels).toEqual([
+      "theme.tsGrimicorn Neon",
+      "grimicorn — zsh — 96×24",
+      "theme.ts — Tower",
+      "notes.md — Obsidian",
+    ]);
+  });
+
   it("shows the neon blue hex and is always dark", () => {
     const wrapper = mount(GrimicornNeonThemesView);
-    expect(wrapper.text()).toContain("#2323FF");
+    expect(wrapper.text()).toContain("#7B7BFF");
   });
 
   it("links 'download all' to the prebuilt neon zip bundle", () => {

@@ -15,7 +15,6 @@ const TEMPLATE_COLORS = [
   // Grimicorn Neon text, borders, and glow
   "#e7e5e4",
   "#a7a39c",
-  "#75726b",
   "#1c1c20",
   "#22d3ee",
 ];

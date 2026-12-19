@@ -5,7 +5,7 @@ import type { GrimicornNeonHue, GrimicornTool } from "@typedefs";
  * pulled from grimicorn.dev, on a near-black base.
  */
 export const NEON_HUES: GrimicornNeonHue[] = [
-  { role: "Blue", hex: "#2323FF", usage: "Keywords · links · primary accent" },
+  { role: "Blue", hex: "#7B7BFF", usage: "Keywords · links · primary accent" },
   {
     role: "Purple",
     hex: "#A855F7",
@@ -35,7 +35,7 @@ export const NEON_RAINBOW = [
   "#FACC15",
   "#A3E635",
   "#22D3EE",
-  "#2323FF",
+  "#7B7BFF",
   "#A855F7",
 ];
 

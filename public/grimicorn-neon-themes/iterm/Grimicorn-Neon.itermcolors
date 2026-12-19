@@ -63,9 +63,9 @@
 		<key>Color Space</key>
 		<string>sRGB</string>
 		<key>Green Component</key>
-		<real>0.13725490196078433</real>
+		<real>0.4823529411764706</real>
 		<key>Red Component</key>
-		<real>0.13725490196078433</real>
+		<real>0.4823529411764706</real>
 	</dict>
 	<key>Ansi 13 Color</key>
 	<dict>
@@ -141,9 +141,9 @@
 		<key>Color Space</key>
 		<string>sRGB</string>
 		<key>Green Component</key>
-		<real>0.13725490196078433</real>
+		<real>0.4823529411764706</real>
 		<key>Red Component</key>
-		<real>0.13725490196078433</real>
+		<real>0.4823529411764706</real>
 	</dict>
 	<key>Ansi 5 Color</key>
 	<dict>

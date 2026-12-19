@@ -9,19 +9,19 @@
     <option name="CARET_ROW_COLOR" value="26262B" />
     <option name="GUTTER_BACKGROUND" value="131316" />
     <option name="INDENT_GUIDE" value="26262B" />
-    <option name="SELECTED_INDENT_GUIDE" value="2323FF" />
-    <option name="LINE_NUMBERS_COLOR" value="75726B" />
+    <option name="SELECTED_INDENT_GUIDE" value="7B7BFF" />
+    <option name="LINE_NUMBERS_COLOR" value="A7A39C" />
     <option name="LINE_NUMBER_ON_CARET_ROW_COLOR" value="A7A39C" />
     <option name="RIGHT_MARGIN_COLOR" value="26262B" />
     <option name="SELECTION_BACKGROUND" value="26262B" />
     <option name="SELECTION_FOREGROUND" value="E7E5E4" />
-    <option name="WHITESPACES" value="75726B" />
+    <option name="WHITESPACES" value="A7A39C" />
     <option name="CONSOLE_BACKGROUND_KEY" value="131316" />
     <option name="CONSOLE_BLACK_OUTPUT" value="0A0A0B" />
     <option name="CONSOLE_RED_OUTPUT" value="FF2D9B" />
     <option name="CONSOLE_GREEN_OUTPUT" value="A3E635" />
     <option name="CONSOLE_YELLOW_OUTPUT" value="FACC15" />
-    <option name="CONSOLE_BLUE_OUTPUT" value="2323FF" />
+    <option name="CONSOLE_BLUE_OUTPUT" value="7B7BFF" />
     <option name="CONSOLE_MAGENTA_OUTPUT" value="A855F7" />
     <option name="CONSOLE_CYAN_OUTPUT" value="22D3EE" />
     <option name="CONSOLE_GRAY_OUTPUT" value="A7A39C" />
@@ -29,7 +29,7 @@
     <option name="CONSOLE_RED_BRIGHT_OUTPUT" value="FF2D9B" />
     <option name="CONSOLE_GREEN_BRIGHT_OUTPUT" value="A3E635" />
     <option name="CONSOLE_YELLOW_BRIGHT_OUTPUT" value="FACC15" />
-    <option name="CONSOLE_BLUE_BRIGHT_OUTPUT" value="2323FF" />
+    <option name="CONSOLE_BLUE_BRIGHT_OUTPUT" value="7B7BFF" />
     <option name="CONSOLE_MAGENTA_BRIGHT_OUTPUT" value="A855F7" />
     <option name="CONSOLE_CYAN_BRIGHT_OUTPUT" value="22D3EE" />
     <option name="CONSOLE_WHITE_OUTPUT" value="E7E5E4" />
@@ -43,12 +43,12 @@
     </option>
     <option name="DEFAULT_KEYWORD">
       <value>
-        <option name="FOREGROUND" value="2323FF" />
+        <option name="FOREGROUND" value="7B7BFF" />
       </value>
     </option>
     <option name="DEFAULT_OPERATION_SIGN">
       <value>
-        <option name="FOREGROUND" value="2323FF" />
+        <option name="FOREGROUND" value="7B7BFF" />
       </value>
     </option>
     <option name="DEFAULT_STRING">
@@ -152,7 +152,7 @@
     </option>
     <option name="DEFAULT_ATTRIBUTE">
       <value>
-        <option name="FOREGROUND" value="2323FF" />
+        <option name="FOREGROUND" value="7B7BFF" />
       </value>
     </option>
     <option name="DEFAULT_BRACES">
