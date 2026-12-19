@@ -36,7 +36,7 @@
 			<key>scope</key><string>keyword, keyword.control, keyword.operator.new, storage.type, storage.modifier</string>
 			<key>settings</key>
 			<dict>
-				<key>foreground</key><string>#2323FF</string>
+				<key>foreground</key><string>#7B7BFF</string>
 			</dict>
 		</dict>
 		<dict>
@@ -44,7 +44,7 @@
 			<key>scope</key><string>keyword.operator, punctuation.separator</string>
 			<key>settings</key>
 			<dict>
-				<key>foreground</key><string>#2323FF</string>
+				<key>foreground</key><string>#7B7BFF</string>
 			</dict>
 		</dict>
 		<dict>
@@ -116,7 +116,7 @@
 			<key>scope</key><string>entity.other.attribute-name</string>
 			<key>settings</key>
 			<dict>
-				<key>foreground</key><string>#2323FF</string>
+				<key>foreground</key><string>#7B7BFF</string>
 			</dict>
 		</dict>
 		<dict>
@@ -124,7 +124,7 @@
 			<key>scope</key><string>support.type.property-name.css</string>
 			<key>settings</key>
 			<dict>
-				<key>foreground</key><string>#2323FF</string>
+				<key>foreground</key><string>#7B7BFF</string>
 			</dict>
 		</dict>
 		<dict>
@@ -148,7 +148,7 @@
 			<key>scope</key><string>markup.heading</string>
 			<key>settings</key>
 			<dict>
-				<key>foreground</key><string>#2323FF</string>
+				<key>foreground</key><string>#7B7BFF</string>
 			<key>fontStyle</key>
 			<string>bold</string>
 			</dict>

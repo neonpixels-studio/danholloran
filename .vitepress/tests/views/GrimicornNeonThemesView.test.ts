@@ -34,7 +34,7 @@ describe("GrimicornNeonThemesView", () => {
 
   it("shows the neon blue hex and is always dark", () => {
     const wrapper = mount(GrimicornNeonThemesView);
-    expect(wrapper.text()).toContain("#2323FF");
+    expect(wrapper.text()).toContain("#7B7BFF");
   });
 
   it("links 'download all' to the prebuilt neon zip bundle", () => {
