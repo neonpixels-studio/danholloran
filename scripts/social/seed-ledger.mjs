@@ -69,7 +69,12 @@ const directory = mkdtempSync(join(tmpdir(), "social-state-"));
 writeLedger(join(directory, LEDGER_FILE), ledger);
 
 PLATFORMS.forEach((platform) => {
-  const unposted = selectUnposted({ posts, ledger, platform, now: Date.now() });
+  const unposted = selectUnposted({
+    posts,
+    ledger,
+    platforms: [platform],
+    now: Date.now(),
+  });
   console.log(
     `${platform}: ${Object.keys(logs[platform]).length} from the log, ${Object.keys(ledger[platform]).length} recorded in total`,
   );

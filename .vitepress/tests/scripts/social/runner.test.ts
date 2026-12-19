@@ -48,6 +48,24 @@ function setup(overrides: Record<string, unknown> = {}) {
   return { run, clients, state, report, options, resultsFor };
 }
 
+// Keeps the saved ledger between runs, like the state branch does.
+function setupRuns(overrides: Record<string, unknown>) {
+  const context = setup(overrides);
+  let ledger: ReturnType<typeof emptyLedger> = emptyLedger();
+  context.state.read.mockImplementation(() => ledger);
+  context.state.save.mockImplementation((saved) => {
+    ledger = saved;
+  });
+  const announcedOn = () =>
+    Object.fromEntries(
+      Object.entries(ledger).map(([platform, entries]) => [
+        platform,
+        Object.keys(entries),
+      ]),
+    );
+  return { ...context, announcedOn };
+}
+
 const numberedPosts = (count: number) =>
   Array.from({ length: count }, (_, index) =>
     makePost(`item-${index}`, {
@@ -141,23 +159,82 @@ describe("runCrossPost", () => {
     expect(clients.bluesky.connect).not.toHaveBeenCalled();
   });
 
-  it("announces one post per platform each run, oldest first", async () => {
-    const { run, clients, state } = setup({ posts: numberedPosts(3) });
-    let ledger = emptyLedger();
-    state.read.mockImplementation(() => ledger);
-    state.save.mockImplementation((saved) => {
-      ledger = saved;
+  it("announces one post everywhere each run, oldest first", async () => {
+    const { run, announcedOn } = setupRuns({ posts: numberedPosts(3) });
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0"],
+      x: ["item-0"],
+      linkedin: ["item-0"],
     });
-    const announcedOn = (platform: string) =>
-      clients[platform].publish.mock.calls.map(([{ post }]) => post.slug);
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1"],
+      x: ["item-0", "item-1"],
+      linkedin: ["item-0", "item-1"],
+    });
+  });
 
-    await run();
-    PLATFORMS.forEach((platform) => {
-      expect(announcedOn(platform)).toEqual(["item-0"]);
+  it("leaves a platform out of the run when the post's topic is not for it", async () => {
+    const [first, second] = numberedPosts(2);
+    const { run, announcedOn } = setupRuns({
+      posts: [{ ...first, topic: "finance" }, second],
     });
     await run();
-    PLATFORMS.forEach((platform) => {
-      expect(announcedOn(platform)).toEqual(["item-0", "item-1"]);
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0"],
+      x: ["item-0"],
+      linkedin: [],
+    });
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1"],
+      x: ["item-0", "item-1"],
+      linkedin: ["item-1"],
+    });
+  });
+
+  it("retries a post only where it failed before moving on", async () => {
+    const { run, clients, announcedOn } = setupRuns({
+      posts: numberedPosts(2),
+    });
+    clients.x.publish.mockRejectedValueOnce(new Error("HTTP 500"));
+    await run();
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0"],
+      x: ["item-0"],
+      linkedin: ["item-0"],
+    });
+  });
+
+  it("does not let a platform that keeps failing hold up the others", async () => {
+    const { run, clients, announcedOn } = setupRuns({
+      posts: numberedPosts(3),
+    });
+    clients.linkedin.connect.mockRejectedValue(new Error("token expired"));
+    await run();
+    await run();
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1", "item-2"],
+      x: ["item-0", "item-1", "item-2"],
+      linkedin: [],
+    });
+    expect(clients.linkedin.connect).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not wait for a platform that has no secrets", async () => {
+    const { run, announcedOn } = setupRuns({
+      posts: numberedPosts(2),
+      environment: { BLUESKY_KEY: "1", X_KEY: "1" },
+    });
+    await run();
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1"],
+      x: ["item-0", "item-1"],
+      linkedin: [],
     });
   });
 
@@ -192,8 +269,11 @@ describe("runCrossPost", () => {
     });
     await run();
     expect(clients.x.publish).not.toHaveBeenCalled();
-    expect(report.rows).toHaveLength(3);
-    expect(report.rows[0]).toMatchObject({ result: "warning" });
+    expect(report.rows).toHaveLength(1);
+    expect(report.rows[0]).toMatchObject({
+      platform: "all",
+      result: "warning",
+    });
     expect(report.rows[0].detail).toContain("HTTP 503");
     expect(report.hasFailures()).toBe(false);
   });

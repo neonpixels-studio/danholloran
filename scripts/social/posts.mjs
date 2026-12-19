@@ -45,12 +45,21 @@ function acceptsTopic(platform, topic) {
   return !topics || topics.includes(topic);
 }
 
-// Eligible posts this platform has not announced yet, oldest first.
-export function selectUnposted({ posts, ledger, platform, now }) {
+export function isUnposted({ post, ledger, platform }) {
+  return (
+    acceptsTopic(platform, post.topic) &&
+    !Object.hasOwn(ledger[platform], post.slug)
+  );
+}
+
+// Eligible posts that at least one of these platforms still has to announce,
+// oldest first.
+export function selectUnposted({ posts, ledger, platforms, now }) {
   return posts
     .filter((post) => isEligible(post, now))
-    .filter((post) => acceptsTopic(platform, post.topic))
-    .filter((post) => !Object.hasOwn(ledger[platform], post.slug))
+    .filter((post) =>
+      platforms.some((platform) => isUnposted({ post, ledger, platform })),
+    )
     .sort(
       (left, right) =>
         left.publishTime - right.publishTime ||
