@@ -3,6 +3,12 @@
   publish = ".vitepress/dist"
   ignore = "bash netlify-ignore.sh"
 
+[build.environment]
+  # The VitePress build keeps about 2 GB live at peak, which is Node's default
+  # heap limit on Netlify, so it aborted with exit code 134 (out of memory).
+  # Applies to every deploy context.
+  NODE_OPTIONS = "--max-old-space-size=4096"
+
 [context.production]
   # Same as [build], but the final step decrypts .env.production with
   # DOTENV_PRIVATE_KEY_PRODUCTION (Netlify env, Production context only). Deploy
