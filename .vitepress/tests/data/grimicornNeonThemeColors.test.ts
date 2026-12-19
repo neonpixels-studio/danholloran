@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
-import { NEON_HUES } from "@data/grimicornNeonTheme";
+import { NEON_BG, NEON_HUES, NEON_RAINBOW } from "@data/grimicornNeonTheme";
 
 /**
  * The Neon theme was moved onto the accessible on-dark colors. These are the
@@ -70,6 +70,18 @@ describe("Grimicorn Neon shipped theme colors", () => {
     expect(containsHex("#2323FF", "2323FF")).toBe(true);
     expect(containsHex("2323FF33-13BB-4284-84F4-5202C08494A2", "2323FF")).toBe(
       false,
+    );
+  });
+
+  it("keeps retired colors out of the page palette data", () => {
+    const pageColors = [
+      ...NEON_HUES.map((hue) => hue.hex),
+      ...NEON_BG,
+      ...NEON_RAINBOW,
+    ].map((hex) => hex.replace("#", "").toUpperCase());
+
+    expect(pageColors.filter((hex) => RETIRED_COLORS.includes(hex))).toEqual(
+      [],
     );
   });
 
