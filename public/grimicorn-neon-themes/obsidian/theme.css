@@ -296,7 +296,7 @@
   --text-success:  #A3E635;
   --text-selection: rgba(128,193,202,0.35);
   --text-accent:   #7B7BFF;
-  --text-accent-hover: #7B7BFF;
+  --text-accent-hover: #9C9CFF;
   --text-highlight-bg: rgba(218,218,147,0.45);
 
   /* ── Interactive ── */
@@ -304,7 +304,7 @@
   --interactive-hover:    #0A0A0B;
   --interactive-accent:   #7B7BFF;
   --interactive-accent-hsl: 240, 100%, 74%;
-  --interactive-accent-hover: #7B7BFF;
+  --interactive-accent-hover: #9C9CFF;
   --interactive-success:  #A3E635;
 
   /* ── Scrollbar ── */
@@ -367,7 +367,7 @@
 
   /* ── Links ── */
   --link-color:           #7B7BFF;
-  --link-color-hover:     #7B7BFF;
+  --link-color-hover:     #9C9CFF;
   --link-unresolved-color: #888888;
   --link-unresolved-opacity: 0.7;
   --link-unresolved-decoration-color: rgba(136,136,136,0.4);
@@ -408,7 +408,7 @@
 
   /* ── Checkboxes ── */
   --checkbox-color:              #7B7BFF;
-  --checkbox-color-hover:        #7B7BFF;
+  --checkbox-color-hover:        #9C9CFF;
   --checkbox-border-color:       #A7A39C;
   --checkbox-border-color-hover: #7B7BFF;
   --checkbox-marker-color:       #000000;

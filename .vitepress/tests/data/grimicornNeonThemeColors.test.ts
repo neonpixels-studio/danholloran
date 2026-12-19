@@ -17,6 +17,14 @@ const BINARY_EXTENSIONS = new Set([".zip"]);
 // keyword blue (now 7B7BFF), faint gray (now A7A39C), hover blue (now 9C9CFF)
 const RETIRED_COLORS = ["2323FF", "75726B", "5A5AFF"];
 const NEON_BLUE = "#7B7BFF";
+// iTerm, Terminal and Prompt store colors as decimal components, not hex
+const RETIRED_COMPONENTS = ["0.13725490196", "0.137254902"];
+const NEW_BLUE_COMPONENTS = ["0.48235294117", "0.482352941"];
+const COMPONENT_THEME_FILES = [
+  "iterm/Grimicorn-Neon.itermcolors",
+  "prompt/Grimicorn-Neon.promptTheme",
+  "terminal/Grimicorn-Neon.terminal",
+];
 
 function listFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -28,6 +36,20 @@ function listFiles(directory: string): string[] {
 function containsHex(content: string, hex: string): boolean {
   // Lookarounds skip longer hex runs such as the 2323FF33-... UUID in the Tower theme
   return new RegExp(`(?<![0-9a-f])${hex}(?![0-9a-f])`, "i").test(content);
+}
+
+// Terminal and Prompt wrap their component strings in base64 <data> blocks
+function readWithDecodedData(file: string): string {
+  const content = readFileSync(file, "utf8");
+  const decodedBlocks = [...content.matchAll(/<data>([^<]*)<\/data>/g)].map(
+    (block) =>
+      Buffer.from(block[1].replace(/\s/g, ""), "base64").toString("latin1"),
+  );
+  return [content, ...decodedBlocks].join("\n");
+}
+
+function containsAny(content: string, needles: string[]): boolean {
+  return needles.some((needle) => content.includes(needle));
 }
 
 describe("Grimicorn Neon shipped theme colors", () => {
@@ -56,4 +78,11 @@ describe("Grimicorn Neon shipped theme colors", () => {
       expect(lingering).toEqual([]);
     },
   );
+
+  it.each(COMPONENT_THEME_FILES)("%s stores the accessible blue", (name) => {
+    const content = readWithDecodedData(join(NEON_THEME_DIR, name));
+
+    expect(containsAny(content, NEW_BLUE_COMPONENTS)).toBe(true);
+    expect(containsAny(content, RETIRED_COMPONENTS)).toBe(false);
+  });
 });
