@@ -1,63 +1,11 @@
-import { setTimeout as delay } from "node:timers/promises";
-import { MAX_POSTS_PER_PLATFORM, PLATFORMS, RESULT } from "./config.mjs";
+import { PLATFORMS, RESULT } from "./config.mjs";
 import { recordPosted } from "./ledger.mjs";
 import { PAGE_STATUS, checkLivePage } from "./livePage.mjs";
-import { selectUnposted } from "./posts.mjs";
+import { isUnposted, selectUnposted } from "./posts.mjs";
 import { StateSaveError } from "./stateBranch.mjs";
 import { buildText } from "./text.mjs";
 
-const MIN_DELAY_MS = 5_000;
-const MAX_DELAY_MS = 10_000;
-
-function pauseBetweenPosts() {
-  return delay(MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS));
-}
-
-// Each page is fetched once per run, even when several platforms announce it.
-function cachePageChecks(checkPage) {
-  const checks = new Map();
-  return (url) => {
-    if (!checks.has(url)) {
-      checks.set(url, checkPage(url));
-    }
-    return checks.get(url);
-  };
-}
-
-// Returns what to announce, or null when the post has to wait for a later run.
-async function prepareAnnouncement({ platform, post, checkPage, report }) {
-  const warn = (detail) =>
-    report.add({ platform, slug: post.slug, result: RESULT.WARNING, detail });
-
-  const page = await checkPage(post.url);
-  if (page.status === PAGE_STATUS.NOT_LIVE) {
-    return null;
-  }
-  if (page.status === PAGE_STATUS.ERROR) {
-    warn(`Live check failed (${page.reason}); retrying next run.`);
-    return null;
-  }
-  const text = buildText(platform, post);
-  if (!text) {
-    warn("Title and description are missing or use a banned word.");
-    return null;
-  }
-  return { post, text, openGraph: page.openGraph };
-}
-
-// The cap counts prepared announcements, not candidates, so posts that are not
-// live yet cannot block the ones behind them.
-async function prepareAnnouncements({ candidates, ...options }) {
-  const announcements = [];
-  for (const post of candidates) {
-    if (announcements.length === MAX_POSTS_PER_PLATFORM) {
-      break;
-    }
-    const announcement = await prepareAnnouncement({ ...options, post });
-    announcements.push(...(announcement ? [announcement] : []));
-  }
-  return announcements;
-}
+const ALL_PLATFORMS = "all";
 
 function hasCredentials({ platform, names, environment, report }) {
   const missing = names.filter((name) => !environment[name]);
@@ -80,32 +28,28 @@ function hasCredentials({ platform, names, environment, report }) {
   return false;
 }
 
-function previewAnnouncements({ platform, announcements, report }) {
-  announcements.forEach(({ post, text }) => {
+// Returns the page's Open Graph tags, or null when the post has to wait for a
+// later run.
+async function readLivePage({ post, checkPage, report }) {
+  const page = await checkPage(post.url);
+  if (page.status === PAGE_STATUS.ERROR) {
     report.add({
-      platform,
+      platform: ALL_PLATFORMS,
       slug: post.slug,
-      result: RESULT.DRY_RUN,
-      detail: post.url,
-      text,
+      result: RESULT.WARNING,
+      detail: `Live check failed (${page.reason}); retrying next run.`,
     });
-  });
+  }
+  return page.status === PAGE_STATUS.LIVE ? page.openGraph : null;
 }
 
-async function publishOne({ platform, announcement, publish, session }) {
+async function publishAnnouncement({ platform, announcement, session }) {
   const { slug } = announcement.post;
-  let url;
-  try {
-    url = await publish(announcement);
-  } catch (error) {
-    session.report.add({
-      platform,
-      slug,
-      result: RESULT.FAILED,
-      detail: error.message,
-    });
-    return;
-  }
+  const publish = await session.clients[platform].connect({
+    environment: session.environment,
+    state: session.state,
+  });
+  const url = await publish(announcement);
   session.report.add({ platform, slug, result: RESULT.POSTED, detail: url });
   session.ledger = recordPosted(session.ledger, platform, slug, {
     url,
@@ -114,89 +58,102 @@ async function publishOne({ platform, announcement, publish, session }) {
   session.state.save(session.ledger, `Record ${slug} on ${platform}`);
 }
 
-async function publishAnnouncements({
-  platform,
-  announcements,
-  publish,
-  session,
-  pause,
-}) {
-  for (const [index, announcement] of announcements.entries()) {
-    if (index > 0) {
-      await pause();
-    }
-    await publishOne({ platform, announcement, publish, session });
-  }
-}
-
-async function announceOnPlatform({
-  platform,
-  client,
-  posts,
-  now,
-  environment,
-  dryRun,
-  session,
-  checkPage,
-  pause,
-}) {
+// Returns whether the post was announced, or would be in a dry run.
+async function announceOnPlatform({ platform, post, openGraph, session }) {
   const { report } = session;
-  if (
-    !dryRun &&
-    !hasCredentials({
+  const text = buildText(platform, post);
+  if (!text) {
+    report.add({
       platform,
-      names: client.credentials,
-      environment,
-      report,
-    })
-  ) {
-    return;
+      slug: post.slug,
+      result: RESULT.WARNING,
+      detail: "Title and description are missing or use a banned word.",
+    });
+    return false;
   }
-  const announcements = await prepareAnnouncements({
-    candidates: selectUnposted({
-      posts,
-      ledger: session.ledger,
+  if (session.dryRun) {
+    report.add({
       platform,
-      now,
-    }),
-    platform,
-    checkPage,
-    report,
-  });
-  if (dryRun) {
-    previewAnnouncements({ platform, announcements, report });
-    return;
+      slug: post.slug,
+      result: RESULT.DRY_RUN,
+      detail: post.url,
+      text,
+    });
+    return true;
   }
-  if (announcements.length === 0) {
-    return;
-  }
-  const publish = await client.connect({
-    environment,
-    state: session.state,
-  });
-  await publishAnnouncements({
+  await publishAnnouncement({
     platform,
-    announcements,
-    publish,
+    announcement: { post, text, openGraph },
     session,
-    pause,
   });
+  return true;
 }
 
-// A platform's own failure is reported and the next platform still runs. Losing
-// the ability to save state is different: carrying on would announce posts that
-// the next run announces again, so that error stops everything.
-async function announceOrReport({ platform, report, ...options }) {
+// A platform that fails is left out for the rest of the run, and the others
+// carry on. Losing the ability to save state is different: carrying on would
+// announce posts that the next run announces again, so that error stops
+// everything.
+async function announceOrReport({ platform, post, openGraph, session }) {
   try {
-    await announceOnPlatform({ platform, ...options });
+    return await announceOnPlatform({ platform, post, openGraph, session });
   } catch (error) {
     if (error instanceof StateSaveError) {
       throw error;
     }
-    report.add({ platform, result: RESULT.FAILED, detail: error.message });
+    session.report.add({
+      platform,
+      slug: post.slug,
+      result: RESULT.FAILED,
+      detail: error.message,
+    });
+    session.platforms = session.platforms.filter((name) => name !== platform);
+    return false;
   }
 }
 
+// Returns whether any platform announced the post.
+async function announcePost({ post, checkPage, session }) {
+  const { ledger, report } = session;
+  const platforms = session.platforms.filter((platform) =>
+    isUnposted({ post, ledger, platform }),
+  );
+  if (platforms.length === 0) {
+    return false;
+  }
+  const openGraph = await readLivePage({ post, checkPage, report });
+  if (!openGraph) {
+    return false;
+  }
+  let announced = false;
+  for (const platform of platforms) {
+    const succeeded = await announceOrReport({
+      platform,
+      post,
+      openGraph,
+      session,
+    });
+    announced ||= succeeded;
+  }
+  return announced;
+}
+
+function selectPlatforms({ clients, environment, dryRun, report }) {
+  if (dryRun) {
+    return PLATFORMS;
+  }
+  return PLATFORMS.filter((platform) =>
+    hasCredentials({
+      platform,
+      names: clients[platform].credentials,
+      environment,
+      report,
+    }),
+  );
+}
+
+// Each run announces one post, on every platform that still needs it, so no feed
+// gets several in a row. A post that nothing could announce is passed over, so
+// one broken platform cannot hold up the others.
 export async function runCrossPost({
   posts,
   state,
@@ -206,25 +163,24 @@ export async function runCrossPost({
   dryRun,
   now = Date.now(),
   checkPage = checkLivePage,
-  pause = pauseBetweenPosts,
 }) {
-  const session = { ledger: state.read(), state, report };
+  const ledger = state.read();
   if (!dryRun) {
     state.assertWritable();
   }
-  const cachedCheckPage = cachePageChecks(checkPage);
-  for (const platform of PLATFORMS) {
-    await announceOrReport({
-      platform,
-      client: clients[platform],
-      posts,
-      now,
-      environment,
-      dryRun,
-      session,
-      report,
-      checkPage: cachedCheckPage,
-      pause,
-    });
+  const platforms = selectPlatforms({ clients, environment, dryRun, report });
+  const session = {
+    ledger,
+    platforms,
+    state,
+    clients,
+    report,
+    environment,
+    dryRun,
+  };
+  for (const post of selectUnposted({ posts, ledger, platforms, now })) {
+    if (await announcePost({ post, checkPage, session })) {
+      return;
+    }
   }
 }

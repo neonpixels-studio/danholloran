@@ -19,9 +19,6 @@ export const PLATFORM_TOPICS = {
   [PLATFORM.LINKEDIN]: ["development", "ai"],
 };
 
-// A wrong or missing ledger entry can announce at most this many per platform.
-export const MAX_POSTS_PER_PLATFORM = 5;
-
 export const RESULT = {
   POSTED: "posted",
   DRY_RUN: "dry run",

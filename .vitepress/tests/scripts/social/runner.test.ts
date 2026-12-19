@@ -30,7 +30,6 @@ function setup(overrides: Record<string, unknown> = {}) {
     save: vi.fn(),
   };
   const report = createReport(() => {});
-  const pause = vi.fn(async () => {});
   const options = {
     posts: [makePost("a")],
     state,
@@ -40,14 +39,31 @@ function setup(overrides: Record<string, unknown> = {}) {
     dryRun: false,
     now: NOW,
     checkPage: vi.fn(async (): Promise<unknown> => LIVE),
-    pause,
     ...overrides,
   };
   const run = () =>
     runCrossPost(options as unknown as Parameters<typeof runCrossPost>[0]);
   const resultsFor = (platform: string) =>
     report.rows.filter((row) => row.platform === platform);
-  return { run, clients, state, report, pause, options, resultsFor };
+  return { run, clients, state, report, options, resultsFor };
+}
+
+// Keeps the saved ledger between runs, like the state branch does.
+function setupRuns(overrides: Record<string, unknown>) {
+  const context = setup(overrides);
+  let ledger: ReturnType<typeof emptyLedger> = emptyLedger();
+  context.state.read.mockImplementation(() => ledger);
+  context.state.save.mockImplementation((saved) => {
+    ledger = saved;
+  });
+  const announcedOn = () =>
+    Object.fromEntries(
+      Object.entries(ledger).map(([platform, entries]) => [
+        platform,
+        Object.keys(entries),
+      ]),
+    );
+  return { ...context, announcedOn };
 }
 
 const numberedPosts = (count: number) =>
@@ -109,13 +125,14 @@ describe("runCrossPost", () => {
     expect(report.hasFailures()).toBe(true);
   });
 
-  it("does not record a post the platform rejected", async () => {
+  it("does not record or skip past a post the platform rejected", async () => {
     const { run, clients, state } = setup({ posts: numberedPosts(2) });
     clients.bluesky.publish.mockRejectedValueOnce(new Error("HTTP 500"));
     await run();
     const lastLedger = state.save.mock.calls.at(-1)?.[0];
-    expect(Object.keys(lastLedger.bluesky)).toEqual(["item-1"]);
-    expect(Object.keys(lastLedger.x)).toEqual(["item-0", "item-1"]);
+    expect(clients.bluesky.publish).toHaveBeenCalledTimes(1);
+    expect(Object.keys(lastLedger.bluesky)).toEqual([]);
+    expect(Object.keys(lastLedger.x)).toEqual(["item-0"]);
   });
 
   it("stops everything when state cannot be saved", async () => {
@@ -142,17 +159,94 @@ describe("runCrossPost", () => {
     expect(clients.bluesky.connect).not.toHaveBeenCalled();
   });
 
-  it("caps each platform at five, oldest first, pausing between posts", async () => {
-    const { run, clients, pause } = setup({ posts: numberedPosts(7) });
+  it("announces one post everywhere each run, oldest first", async () => {
+    const { run, announcedOn } = setupRuns({ posts: numberedPosts(3) });
     await run();
-    const announced = clients.x.publish.mock.calls.map(
-      ([{ post }]) => post.slug,
-    );
-    expect(announced).toEqual([0, 1, 2, 3, 4].map((index) => `item-${index}`));
-    expect(pause).toHaveBeenCalledTimes(PLATFORMS.length * 4);
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0"],
+      x: ["item-0"],
+      linkedin: ["item-0"],
+    });
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1"],
+      x: ["item-0", "item-1"],
+      linkedin: ["item-0", "item-1"],
+    });
   });
 
-  it("skips a 404 silently without letting it use up the cap", async () => {
+  it("leaves a platform out of the run when the post's topic is not for it", async () => {
+    const [first, second] = numberedPosts(2);
+    const { run, announcedOn } = setupRuns({
+      posts: [{ ...first, topic: "finance" }, second],
+    });
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0"],
+      x: ["item-0"],
+      linkedin: [],
+    });
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1"],
+      x: ["item-0", "item-1"],
+      linkedin: ["item-1"],
+    });
+  });
+
+  it("retries a post only where it failed before moving on", async () => {
+    const { run, clients, announcedOn } = setupRuns({
+      posts: numberedPosts(2),
+    });
+    clients.x.publish.mockRejectedValueOnce(new Error("HTTP 500"));
+    await run();
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0"],
+      x: ["item-0"],
+      linkedin: ["item-0"],
+    });
+  });
+
+  it("does not let a platform that keeps failing hold up the others", async () => {
+    const { run, clients, announcedOn } = setupRuns({
+      posts: numberedPosts(3),
+    });
+    clients.linkedin.connect.mockRejectedValue(new Error("token expired"));
+    await run();
+    await run();
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1", "item-2"],
+      x: ["item-0", "item-1", "item-2"],
+      linkedin: [],
+    });
+    expect(clients.linkedin.connect).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not wait for a platform that has no secrets", async () => {
+    const { run, announcedOn } = setupRuns({
+      posts: numberedPosts(2),
+      environment: { BLUESKY_KEY: "1", X_KEY: "1" },
+    });
+    await run();
+    await run();
+    expect(announcedOn()).toEqual({
+      bluesky: ["item-0", "item-1"],
+      x: ["item-0", "item-1"],
+      linkedin: [],
+    });
+  });
+
+  it("previews only the next post in a dry run", async () => {
+    const { run, report } = setup({ posts: numberedPosts(3), dryRun: true });
+    await run();
+    expect(report.rows.map(({ slug }) => slug)).toEqual(
+      PLATFORMS.map(() => "item-0"),
+    );
+  });
+
+  it("silently passes over a 404 to the next live post", async () => {
     const offline = new Set(["item-0", "item-1"]);
     const checkPage = vi.fn(async (url: string) =>
       offline.has(url.split("/").at(-1) ?? "") ? { status: "not live" } : LIVE,
@@ -162,9 +256,11 @@ describe("runCrossPost", () => {
       checkPage,
     });
     await run();
-    expect(clients.x.publish).toHaveBeenCalledTimes(5);
-    expect(report.rows.every(({ result }) => result === "posted")).toBe(true);
-    expect(checkPage).toHaveBeenCalledTimes(7);
+    expect(report.rows.map(({ slug, result }) => [slug, result])).toEqual(
+      PLATFORMS.map(() => ["item-2", "posted"]),
+    );
+    expect(clients.x.publish).toHaveBeenCalledTimes(1);
+    expect(checkPage).toHaveBeenCalledTimes(3);
   });
 
   it("warns without failing when the live check errors", async () => {
@@ -173,8 +269,11 @@ describe("runCrossPost", () => {
     });
     await run();
     expect(clients.x.publish).not.toHaveBeenCalled();
-    expect(report.rows).toHaveLength(3);
-    expect(report.rows[0]).toMatchObject({ result: "warning" });
+    expect(report.rows).toHaveLength(1);
+    expect(report.rows[0]).toMatchObject({
+      platform: "all",
+      result: "warning",
+    });
     expect(report.rows[0].detail).toContain("HTTP 503");
     expect(report.hasFailures()).toBe(false);
   });

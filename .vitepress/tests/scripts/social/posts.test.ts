@@ -37,7 +37,7 @@ describe("selectUnposted", () => {
     const selected = selectUnposted({
       posts,
       ledger: emptyLedger(),
-      platform: "x",
+      platforms: ["x"],
       now: NOW,
     });
     expect(slugs(selected)).toEqual(["older", "newer"]);
@@ -49,10 +49,23 @@ describe("selectUnposted", () => {
       x: { a: { url: null, postedAt: null } },
     };
     const options = { posts: [makePost("a")], ledger, now: NOW };
-    expect(selectUnposted({ ...options, platform: "x" })).toEqual([]);
-    expect(slugs(selectUnposted({ ...options, platform: "bluesky" }))).toEqual([
-      "a",
-    ]);
+    expect(selectUnposted({ ...options, platforms: ["x"] })).toEqual([]);
+    expect(
+      slugs(selectUnposted({ ...options, platforms: ["bluesky"] })),
+    ).toEqual(["a"]);
+  });
+
+  it("keeps a post until every given platform has announced it", () => {
+    const entry = { url: null, postedAt: null };
+    const ledger = { ...emptyLedger(), x: { a: entry } };
+    const options = {
+      posts: [makePost("a")],
+      platforms: ["x", "bluesky"],
+      now: NOW,
+    };
+    expect(slugs(selectUnposted({ ...options, ledger }))).toEqual(["a"]);
+    const finished = { ...ledger, bluesky: { a: entry } };
+    expect(selectUnposted({ ...options, ledger: finished })).toEqual([]);
   });
 
   it("limits LinkedIn to development and ai", () => {
@@ -63,9 +76,11 @@ describe("selectUnposted", () => {
       now: NOW,
     };
     expect(
-      slugs(selectUnposted({ ...options, platform: "linkedin" })).sort(),
+      slugs(selectUnposted({ ...options, platforms: ["linkedin"] })).sort(),
     ).toEqual(["ai", "development"]);
-    expect(selectUnposted({ ...options, platform: "x" })).toHaveLength(5);
-    expect(selectUnposted({ ...options, platform: "bluesky" })).toHaveLength(5);
+    expect(selectUnposted({ ...options, platforms: ["x"] })).toHaveLength(5);
+    expect(selectUnposted({ ...options, platforms: ["bluesky"] })).toHaveLength(
+      5,
+    );
   });
 });
