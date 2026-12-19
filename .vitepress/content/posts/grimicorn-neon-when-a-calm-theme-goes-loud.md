@@ -16,7 +16,7 @@ What makes the pair interesting from an engineering angle is how little had to c
 
 Both themes share the exact same role map. Blue is keywords, links, and the primary accent. Green is strings, success, and the cursor. Yellow is types, decorators, and warnings. The accent hierarchy is still blue → purple → teal, and the semantic anchors still hold: green means good, the error color means wrong.
 
-What changes is only the values bound to those roles. Calm Grimicorn's blue is a soft `#83AFE5`; Neon's is an electric `#2323FF`. Calm green is a sage `#A9CE93`; Neon green is an acid `#A3E635`. The error role even swaps identity, from a gentle salmon to a hot `#FF2D9B` pink. Lay the two palettes side by side and the structure is identical — only the saturation and brightness move:
+What changes is only the values bound to those roles. Calm Grimicorn's blue is a soft `#83AFE5`; Neon's is an electric `#7B7BFF`. Calm green is a sage `#A9CE93`; Neon green is an acid `#A3E635`. The error role even swaps identity, from a gentle salmon to a hot `#FF2D9B` pink. Lay the two palettes side by side and the structure is identical — only the saturation and brightness move:
 
 ```ts
 // same eight roles, two personalities
@@ -27,7 +27,7 @@ const calm = {
   base: "#253039",
 };
 const neon = {
-  blue: "#2323FF",
+  blue: "#7B7BFF",
   green: "#A3E635",
   error: "#FF2D9B",
   base: "#0A0A0B",

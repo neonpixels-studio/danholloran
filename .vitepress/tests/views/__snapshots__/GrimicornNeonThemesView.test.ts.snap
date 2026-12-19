@@ -14,7 +14,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
         <div class="reveal flex flex-wrap items-center gap-3" data-v-c47154f1=""><a href="#neon-tools" class="n-btn n-btn-rainbow hex-rainbow-gradient" data-v-c47154f1=""> grab the theme ↓ </a><a href="/themes/grimicorn" class="n-btn n-btn-ghost" data-v-c47154f1=""> back to calm → </a></div>
       </div><!-- live editor preview -->
       <div data-v-c47154f1="" class="reveal-right">
-        <div data-v-c47154f1="" class="hex-text-75726b mb-3 font-mono text-[0.62rem] tracking-[0.1em] uppercase"> VS Code · syntax </div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c mb-3 font-mono text-[0.62rem] tracking-[0.1em] uppercase"> VS Code · syntax </div>
         <div data-v-c47154f1="" class="n-win">
           <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
           <div class="n-code" data-v-c47154f1="">
@@ -41,14 +41,14 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
         <h2 class="reveal text-fluid-section hex-text-e7e5e4 mb-2 font-mono leading-none font-bold" data-v-c47154f1=""> Eight hues, fully charged </h2>
         <p class="reveal hex-text-a7a39c max-w-[460px] font-mono text-[0.72rem] leading-[1.7]" data-v-c47154f1=""> Click any swatch to copy its hex. </p>
       </div>
-      <div data-v-c47154f1="" class="stagger grid grid-cols-4 gap-4 max-md:grid-cols-2"><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-2323ff hex-glow-2323ff"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Blue</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-2323ff">#2323FF</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Keywords · links · primary accent</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-a855f7 hex-glow-a855f7"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Purple</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a855f7">#A855F7</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Functions · selectors · secondary</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-a3e635 hex-glow-a3e635"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Green</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a3e635">#A3E635</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Strings · success · cursor</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-22d3ee hex-glow-22d3ee"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Teal</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-22d3ee">#22D3EE</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Constants · info · properties</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-facc15 hex-glow-facc15"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Yellow</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-facc15">#FACC15</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Types · decorators · warnings</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-ff2d9b hex-glow-ff2d9b"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Pink</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-ff2d9b">#FF2D9B</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Errors · invalid · deletions</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-a7a39c hex-glow-a7a39c"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Gray</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a7a39c">#A7A39C</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Comments · muted · inactive</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-0a0a0b hex-glow-0a0a0b"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Black</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-0a0a0b">#0A0A0B</span><span data-v-c47154f1="" class="hex-text-75726b mt-1 font-mono text-[0.58rem] leading-[1.5]">Deepest background · ANSI black</span></button></div><!-- background scale -->
+      <div data-v-c47154f1="" class="stagger grid grid-cols-4 gap-4 max-md:grid-cols-2"><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-7b7bff hex-glow-7b7bff"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Blue</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-7b7bff">#7B7BFF</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Keywords · links · primary accent</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-a855f7 hex-glow-a855f7"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Purple</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a855f7">#A855F7</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Functions · selectors · secondary</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-a3e635 hex-glow-a3e635"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Green</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a3e635">#A3E635</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Strings · success · cursor</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-22d3ee hex-glow-22d3ee"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Teal</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-22d3ee">#22D3EE</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Constants · info · properties</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-facc15 hex-glow-facc15"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Yellow</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-facc15">#FACC15</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Types · decorators · warnings</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-ff2d9b hex-glow-ff2d9b"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Pink</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-ff2d9b">#FF2D9B</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Errors · invalid · deletions</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-a7a39c hex-glow-a7a39c"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Gray</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a7a39c">#A7A39C</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Comments · muted · inactive</span></button><button data-v-c47154f1="" class="n-swatch group flex flex-col rounded-[6px] border p-4 text-left hex-border-1c1c20"><span data-v-c47154f1="" class="n-chip mb-3 h-12 w-full rounded-[4px] hex-bg-0a0a0b hex-glow-0a0a0b"></span><span data-v-c47154f1="" class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">Black</span><span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-0a0a0b">#0A0A0B</span><span data-v-c47154f1="" class="hex-text-a7a39c mt-1 font-mono text-[0.58rem] leading-[1.5]">Deepest background · ANSI black</span></button></div><!-- background scale -->
       <div data-v-c47154f1="" class="reveal hex-border-1c1c20 mt-8 flex overflow-hidden rounded-[6px] border">
-        <div data-v-c47154f1="" class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-050506">#050506</div>
-        <div data-v-c47154f1="" class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-0a0a0b">#0A0A0B</div>
-        <div data-v-c47154f1="" class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-131316">#131316</div>
-        <div data-v-c47154f1="" class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-1c1c20">#1C1C20</div>
-        <div data-v-c47154f1="" class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-26262b">#26262B</div>
-        <div data-v-c47154f1="" class="hex-text-75726b flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-303036">#303036</div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-050506">#050506</div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-0a0a0b">#0A0A0B</div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-131316">#131316</div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-1c1c20">#1C1C20</div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-26262b">#26262B</div>
+        <div data-v-c47154f1="" class="hex-text-a7a39c flex h-12 flex-1 items-center justify-center font-mono text-[0.55rem] hex-bg-303036">#303036</div>
       </div>
     </div>
   </section><!-- PREVIEW -->
@@ -63,7 +63,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
         <div data-v-c47154f1="" class="flex flex-col gap-6">
           <!-- terminal -->
           <div data-v-c47154f1="">
-            <div data-v-c47154f1="" class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> terminal · ANSI palette </div>
+            <div data-v-c47154f1="" class="hex-text-a7a39c mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> terminal · ANSI palette </div>
             <div data-v-c47154f1="" class="n-win">
               <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
               <div class="n-term" data-v-c47154f1="">
@@ -82,14 +82,14 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
             </div>
           </div><!-- git diff (Git Tower) -->
           <div data-v-c47154f1="">
-            <div data-v-c47154f1="" class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> git diff · Git Tower </div>
+            <div data-v-c47154f1="" class="hex-text-a7a39c mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> git diff · Git Tower </div>
             <div data-v-c47154f1="" class="n-win">
               <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
               <div class="n-diff" data-v-c47154f1="">
                 <div class="n-dhunk" data-v-c47154f1=""> @@ -11,8 +11,8 @@ export const grimicorn </div>
                 <div class="n-dline" data-v-c47154f1=""><span class="sg" data-v-c47154f1=""></span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;base: <span class="n-str" data-v-c47154f1="">'#1C1C20'</span>,</span></div>
                 <div class="n-dline del" data-v-c47154f1=""><span class="sg" data-v-c47154f1="">-</span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;accent: <span class="n-str" data-v-c47154f1="">'#5C6BC0'</span>,</span></div>
-                <div class="n-dline add" data-v-c47154f1=""><span class="sg" data-v-c47154f1="">+</span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;accent: <span class="n-str" data-v-c47154f1="">'#2323FF'</span>,</span></div>
+                <div class="n-dline add" data-v-c47154f1=""><span class="sg" data-v-c47154f1="">+</span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;accent: <span class="n-str" data-v-c47154f1="">'#7B7BFF'</span>,</span></div>
                 <div class="n-dline" data-v-c47154f1=""><span class="sg" data-v-c47154f1=""></span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;cursor: <span class="n-str" data-v-c47154f1="">'#A3E635'</span>,</span></div>
                 <div class="n-dline del" data-v-c47154f1=""><span class="sg" data-v-c47154f1="">-</span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;comment: <span class="n-str" data-v-c47154f1="">'#888888'</span>,</span></div>
                 <div class="n-dline add" data-v-c47154f1=""><span class="sg" data-v-c47154f1="">+</span><span class="dc" data-v-c47154f1="">&nbsp;&nbsp;comment: <span class="n-str" data-v-c47154f1="">'#A7A39C'</span>,</span></div>
@@ -99,7 +99,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
           </div>
         </div><!-- markdown -->
         <div data-v-c47154f1="">
-          <div data-v-c47154f1="" class="hex-text-75726b mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> markdown · heading waterfall </div>
+          <div data-v-c47154f1="" class="hex-text-a7a39c mb-2.5 font-mono text-[0.6rem] tracking-[0.1em] uppercase"> markdown · heading waterfall </div>
           <div data-v-c47154f1="" class="n-win">
             <grimicorn-neon-titlebar-stub data-v-c47154f1=""></grimicorn-neon-titlebar-stub>
             <div class="n-md" data-v-c47154f1="">
@@ -145,7 +145,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Drop the JSON into <code>~/.claude/themes/</code>, then select Grimicorn Neon from the theme menu.</p><a data-v-c47154f1="" href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -160,7 +160,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Drop it in <code>~/.config/ghostty/themes/</code> and set <code>theme = grimicorn-neon</code>, or include it with <code>config-file = …</code>.</p><a data-v-c47154f1="" href="https://ghostty.org/docs/config/reference#theme" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -175,7 +175,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Double-click the <code>.towertheme</code> to install, then pick it in Tower → Settings → Git Config / Appearance.</p><a data-v-c47154f1="" href="https://www.git-tower.com/help/guides/integration/syntax-highlighting/mac" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -192,7 +192,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> manifest.json</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Place both files in <code>.obsidian/themes/Grimicorn Neon/</code>, then Settings → Appearance → <em>Grimicorn Neon</em>.</p><a data-v-c47154f1="" href="https://help.obsidian.md/themes" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -207,7 +207,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Double-click the <code>.promptTheme</code> to import (or Settings → Themes → ⚙︎ → <em>Import</em>), then pick Grimicorn Neon from the theme list.</p><a data-v-c47154f1="" href="https://help.panic.com/prompt/prompt-themes/" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -222,7 +222,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Drop the file into a folder with a package.json under <code>~/.vscode/extensions/grimicorn-neon/</code>, reload, then pick Grimicorn Neon in <code>⌘K ⌘T</code>.</p><a data-v-c47154f1="" href="https://code.visualstudio.com/docs/configure/themes" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -239,7 +239,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Load it like any VS Code theme — a folder with a package.json in Antigravity's extensions directory — then pick Grimicorn Neon.</p><a data-v-c47154f1="" href="https://antigravity.google/" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -256,7 +256,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Drop the file into a folder with a package.json under <code>~/.cursor/extensions/grimicorn-neon/</code>, reload, then pick Grimicorn Neon in <code>⌘K ⌘T</code>.</p><a data-v-c47154f1="" href="https://docs.cursor.com/" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -273,7 +273,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Devin's workspace runs a VS Code editor — load it as a VS Code color theme, then select Grimicorn Neon.</p><a data-v-c47154f1="" href="https://docs.devin.ai/" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -290,7 +290,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Settings → Profiles → Colors → <em>Color Presets…</em> → <em>Import</em>, then select the preset.</p><a data-v-c47154f1="" href="https://iterm2.com/documentation-preferences-profiles-colors.html" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -307,7 +307,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Settings → Editor → Color Scheme → ⚙︎ → <em>Import Scheme…</em>, choose the <code>.icls</code>, then select Grimicorn Neon.</p><a data-v-c47154f1="" href="https://www.jetbrains.com/help/idea/configuring-colors-and-fonts.html" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -324,7 +324,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Double-click the file (or Settings → Profiles → ⚙︎ → <em>Import</em>), then set as default.</p><a data-v-c47154f1="" href="https://support.apple.com/guide/terminal/change-profiles-color-trml1067/mac" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -341,7 +341,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Parse the <code>.tmTheme</code> with a plist reader and pass the object to Shiki's <code>theme</code> option (VitePress, Astro, etc.).</p><a data-v-c47154f1="" href="https://shiki.style/guide/load-theme" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -358,7 +358,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Add <code>source-file ~/path/grimicorn-neon-tmux.conf</code> to your <code>.tmux.conf</code>, then reload with <code>tmux source-file ~/.tmux.conf</code>.</p><a data-v-c47154f1="" href="https://man.openbsd.org/tmux#STYLES" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -375,7 +375,7 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
                 <path data-v-c47154f1="" d="M6 1v7M6 8L3.5 5.5M6 8l2.5-2.5M2 10.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
               </svg> Neon</a></div>
           <details data-v-c47154f1="" class="mt-auto">
-            <summary data-v-c47154f1="" class="n-summary hex-text-75726b cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
+            <summary data-v-c47154f1="" class="n-summary hex-text-a7a39c cursor-pointer font-mono text-[0.6rem]"><span data-v-c47154f1="" class="n-chevron inline-block">▸</span> install </summary>
             <p data-v-c47154f1="" class="hex-text-a7a39c mt-2 font-mono text-[0.62rem] leading-[1.7]">Copy the file into <code>~/.warp/themes/</code>, then Settings → Appearance → Themes → <em>Grimicorn Neon</em>.</p><a data-v-c47154f1="" href="https://docs.warp.dev/terminal/appearance/custom-themes" target="_blank" rel="noopener" class="n-link mt-2 inline-block font-mono text-[0.6rem]">docs →</a>
           </details>
         </div>
@@ -387,6 +387,6 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
 
 exports[`GrimicornNeonThemesView > swatch copy feedback styling > applies the copy-failed styling hook after a rejected copy 1`] = `"<span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-a855f7 copy-failed-flash">couldn't copy</span>"`;
 
-exports[`GrimicornNeonThemesView > swatch copy feedback styling > has no flash classes while idle 1`] = `"<span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-2323ff">#2323FF</span>"`;
+exports[`GrimicornNeonThemesView > swatch copy feedback styling > has no flash classes while idle 1`] = `"<span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-7b7bff">#7B7BFF</span>"`;
 
-exports[`GrimicornNeonThemesView > swatch copy feedback styling > shows the copied label without the failure hook after a successful copy 1`] = `"<span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-2323ff">copied!</span>"`;
+exports[`GrimicornNeonThemesView > swatch copy feedback styling > shows the copied label without the failure hook after a successful copy 1`] = `"<span data-v-c47154f1="" class="copy-hex font-mono text-[0.62rem] hex-text-7b7bff">copied!</span>"`;

@@ -6,7 +6,11 @@
         "http://localhost/",
         "http://localhost/posts/",
         "http://localhost/posts/laravel-and-websockets.html",
-        "http://localhost/resume.html"
+        "http://localhost/resume.html",
+        "http://localhost/privacy.html",
+        "http://localhost/themes/grimicorn.html",
+        "http://localhost/themes/grimicorn-neon.html",
+        "http://localhost/404.html"
       ]
     },
     "assert": {

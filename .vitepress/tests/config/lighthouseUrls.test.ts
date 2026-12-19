@@ -13,6 +13,17 @@ const HTML_EXTENSION = ".html";
 const POSTS_PATH_PREFIX = "posts/";
 const POST_URL_PREFIX = `${LIGHTHOUSE_ORIGIN}/${POSTS_PATH_PREFIX}`;
 const CODE_HEAVY_POST_SLUG = "laravel-and-websockets";
+const PRIVACY_PAGE = "privacy";
+const GRIMICORN_THEME_PAGES = ["themes/grimicorn", "themes/grimicorn-neon"];
+// VitePress generates the 404 page from its theme's NotFoundView, so it has
+// no markdown source; the static server serves dist/404.html with a 200 here.
+const NOT_FOUND_PAGE = "404";
+const GENERATED_PAGES = [NOT_FOUND_PAGE];
+const NEWLY_AUDITED_PAGES = [
+  PRIVACY_PAGE,
+  ...GRIMICORN_THEME_PAGES,
+  NOT_FOUND_PAGE,
+];
 // Counts opening and closing fence lines, so two per code block.
 const CODE_FENCE = /^(```|~~~)/gm;
 const FENCES_PER_CODE_BLOCK = 2;
@@ -78,9 +89,18 @@ describe(".lighthouserc.json collect.url", () => {
     expect(unresolvable).toEqual([]);
   });
 
-  it("backs every non-post page URL with a root-level markdown source", () => {
+  it("audits the privacy page, both Grimicorn theme pages and the 404 page", () => {
+    const urls = readAuditedUrls();
+    NEWLY_AUDITED_PAGES.forEach((page) => {
+      expect(urls).toContain(pageUrl(page));
+    });
+  });
+
+  it("backs every non-post page URL with a markdown source", () => {
     const pagePaths = readAuditedPagePaths().filter(
-      (pagePath) => !pagePath.startsWith(POSTS_PATH_PREFIX),
+      (pagePath) =>
+        !pagePath.startsWith(POSTS_PATH_PREFIX) &&
+        !GENERATED_PAGES.includes(pagePath),
     );
     expect(pagePaths.length).toBeGreaterThan(0);
     pagePaths.forEach((pagePath) => {
@@ -135,6 +155,17 @@ function readAssertMatrix(): AssertMatrixEntry[] {
   const matrix = readLighthouseConfig()?.ci?.assert?.assertMatrix;
   expect(Array.isArray(matrix), "assertMatrix must be an array").toBe(true);
   return matrix;
+}
+
+function accessibilityMinScoresFor(
+  matrix: AssertMatrixEntry[],
+  url: string,
+): { level: string; minScore: unknown }[] {
+  return matrix
+    .filter((entry) => new RegExp(entry.matchingUrlPattern).test(url))
+    .map((entry) => entry.assertions["categories:accessibility"])
+    .filter(Boolean)
+    .map((gate) => ({ level: gate[0], minScore: gate[1]?.minScore }));
 }
 
 function readImageBudget(): AssertMatrixEntry {
@@ -244,6 +275,17 @@ describe(".lighthouserc.json home page image sizing", () => {
 describe(".lighthouserc.json category thresholds", () => {
   it("does not mix top-level assertions with assertMatrix", () => {
     expect(readLighthouseConfig()?.ci?.assert?.assertions).toBeUndefined();
+  });
+
+  it("never lowers the accessibility gate for the newly audited pages", () => {
+    const matrix = readAssertMatrix();
+    NEWLY_AUDITED_PAGES.map(pageUrl).forEach((url) => {
+      const minScores = accessibilityMinScoresFor(matrix, url);
+      expect(minScores.length, url).toBeGreaterThan(0);
+      expect(minScores, url).toEqual(
+        minScores.map(() => ({ level: "error", minScore: 1 })),
+      );
+    });
   });
 
   it("keeps the category score assertions on every audited page", () => {

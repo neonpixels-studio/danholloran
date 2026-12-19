@@ -2,8 +2,8 @@
   "name": "Grimicorn Neon",
   "base": "dark",
   "overrides": {
-    "claude": "#2323FF",
-    "claudeShimmer": "#5A5AFF",
+    "claude": "#7B7BFF",
+    "claudeShimmer": "#9C9CFF",
     "text": "#E7E5E4",
     "inverseText": "#000000",
     "inactive": "#A7A39C",
@@ -21,7 +21,7 @@
     "planMode": "#FACC15",
     "autoAccept": "#A3E635",
     "bashBorder": "#A855F7",
-    "ide": "#2323FF",
+    "ide": "#7B7BFF",
     "fastMode": "#22D3EE",
 
     "diffAdded": "#16240A",
@@ -36,9 +36,9 @@
     "memoryBackgroundColor": "#131316",
     "selectionBg": "#22D3EE44",
 
-    "rate_limit_fill": "#2323FF",
+    "rate_limit_fill": "#7B7BFF",
     "rate_limit_empty": "#131316",
     "briefLabelYou": "#22D3EE",
-    "briefLabelClaude": "#2323FF"
+    "briefLabelClaude": "#7B7BFF"
   }
 }
