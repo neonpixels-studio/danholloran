@@ -76,7 +76,7 @@
     "dropdown.border": "#A7A39C33",
     "button.background": "#7B7BFF",
     "button.foreground": "#000000",
-    "button.hoverBackground": "#5A5AFF",
+    "button.hoverBackground": "#9C9CFF",
     "list.activeSelectionBackground": "#22D3EE33",
     "list.activeSelectionForeground": "#E7E5E4",
     "list.hoverBackground": "#26262B",

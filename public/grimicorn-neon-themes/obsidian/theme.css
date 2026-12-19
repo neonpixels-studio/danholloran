@@ -34,9 +34,9 @@
   --color-base-100: #E7E5E4;
 
   /* ── Accent (blue) — HSL of #7B7BFF ── */
-  --accent-h: 210;
-  --accent-s: 65%;
-  --accent-l: 71%;
+  --accent-h: 240;
+  --accent-s: 100%;
+  --accent-l: 74%;
 
   /* ── Semantic colors ── */
   --color-red:     #FF2D9B;
@@ -74,15 +74,15 @@
   --text-success:  #A3E635;
   --text-selection: rgba(128,193,202,0.28);
   --text-accent:   #7B7BFF;
-  --text-accent-hover: #5A5AFF;
+  --text-accent-hover: #9C9CFF;
   --text-highlight-bg: rgba(218,218,147,0.25);
 
   /* ── Interactive ── */
   --interactive-normal:   #131316;
   --interactive-hover:    #1C1C20;
   --interactive-accent:   #7B7BFF;
-  --interactive-accent-hsl: 210, 65%, 71%;
-  --interactive-accent-hover: #5A5AFF;
+  --interactive-accent-hsl: 240, 100%, 74%;
+  --interactive-accent-hover: #9C9CFF;
   --interactive-success:  #A3E635;
 
   /* ── Scrollbar ── */
@@ -145,7 +145,7 @@
 
   /* ── Links ── */
   --link-color:          #7B7BFF;
-  --link-color-hover:    #5A5AFF;
+  --link-color-hover:    #9C9CFF;
   --link-unresolved-color: #A7A39C;
   --link-unresolved-opacity: 0.6;
   --link-unresolved-decoration-color: rgba(191,191,191,0.4);
@@ -186,7 +186,7 @@
 
   /* ── Checkboxes ── */
   --checkbox-color:             #7B7BFF;
-  --checkbox-color-hover:       #5A5AFF;
+  --checkbox-color-hover:       #9C9CFF;
   --checkbox-border-color:      #A7A39C;
   --checkbox-border-color-hover: #7B7BFF;
   --checkbox-marker-color:      #000000;
@@ -256,9 +256,9 @@
   --color-base-100: #E7E5E4;
 
   /* ── Accent (blue) — HSL of #7B7BFF ── */
-  --accent-h: 214;
-  --accent-s: 56%;
-  --accent-l: 54%;
+  --accent-h: 240;
+  --accent-s: 100%;
+  --accent-l: 74%;
 
   /* ── Semantic colors ── */
   --color-red:     #FF2D9B;
@@ -290,7 +290,7 @@
   --text-normal:   #E7E5E4;
   --text-muted:    #1C1C20;
   --text-faint:    #888888;
-  --text-on-accent: #FFFFFF;
+  --text-on-accent: #000000;
   --text-error:    #FF2D9B;
   --text-warning:  #FACC15;
   --text-success:  #A3E635;
@@ -303,7 +303,7 @@
   --interactive-normal:   #131316;
   --interactive-hover:    #0A0A0B;
   --interactive-accent:   #7B7BFF;
-  --interactive-accent-hsl: 214, 56%, 54%;
+  --interactive-accent-hsl: 240, 100%, 74%;
   --interactive-accent-hover: #7B7BFF;
   --interactive-success:  #A3E635;
 
@@ -411,7 +411,7 @@
   --checkbox-color-hover:        #7B7BFF;
   --checkbox-border-color:       #A7A39C;
   --checkbox-border-color-hover: #7B7BFF;
-  --checkbox-marker-color:       #FFFFFF;
+  --checkbox-marker-color:       #000000;
   --checklist-done-color:        #A7A39C;
   --checklist-done-decoration:   line-through;
 

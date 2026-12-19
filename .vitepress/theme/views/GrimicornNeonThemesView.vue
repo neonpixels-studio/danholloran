@@ -989,7 +989,7 @@ const {
   border-radius: 2px;
   padding: 1px 6px;
   background: rgba(168, 85, 247, 0.18);
-  color: #a855f7;
+  color: #c084fc;
   font-family: var(--font-mono);
   font-size: 0.54rem;
   letter-spacing: 0.08em;

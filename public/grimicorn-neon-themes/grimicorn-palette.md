@@ -66,7 +66,7 @@ Foreground (primary)     #E7E5E4
 Foreground (muted)       #A7A39C
 Foreground (faint)       #A7A39C
 
-Accent Blue              #7B7BFF   hsl(210°, 65%, 71%)
+Accent Blue              #7B7BFF   hsl(240°, 100%, 74%)
 Accent Purple            #A855F7
 Accent Green             #A3E635
 Accent Teal              #22D3EE
@@ -128,8 +128,8 @@ Accent Pink               #FF2D9B
 |------|------|-------|
 | Cursor | `#A3E635` | `#A3E635` |
 | Active tab accent (top border) | `#7B7BFF` | `#7B7BFF` |
-| Badges / buttons | `#7B7BFF` bg / `#000000` fg | `#7B7BFF` bg / `#FFFFFF` fg |
-| Button hover | `#5A5AFF` | `#5A5AFF` |
+| Badges / buttons | `#7B7BFF` bg / `#000000` fg | `#7B7BFF` bg / `#000000` fg |
+| Button hover | `#9C9CFF` | `#9C9CFF` |
 | Git added | `#A3E635` | `#A3E635` |
 | Git modified | `#FACC15` | `#FACC15` |
 | Git deleted | `#FF2D9B` | `#FF2D9B` |
