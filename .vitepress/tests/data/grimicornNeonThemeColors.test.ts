@@ -34,8 +34,12 @@ function listFiles(directory: string): string[] {
 }
 
 function containsHex(content: string, hex: string): boolean {
-  // Lookarounds skip longer hex runs such as the 2323FF33-... UUID in the Tower theme
-  return new RegExp(`(?<![0-9a-f])${hex}(?![0-9a-f])`, "i").test(content);
+  // An optional alpha pair catches 8-digit hex such as 2323FF33; the trailing
+  // hyphen guard skips the 2323FF33-... UUID in the Tower theme
+  return new RegExp(
+    `(?<![0-9a-f])${hex}(?:[0-9a-f]{2})?(?![0-9a-f-])`,
+    "i",
+  ).test(content);
 }
 
 // Terminal and Prompt wrap their component strings in base64 <data> blocks
@@ -59,6 +63,14 @@ describe("Grimicorn Neon shipped theme colors", () => {
 
   it("finds the theme files to check", () => {
     expect(textFiles.length).toBeGreaterThan(10);
+  });
+
+  it("matches retired colors with alpha but not the Tower UUID", () => {
+    expect(containsHex("#2323FF33", "2323FF")).toBe(true);
+    expect(containsHex("#2323FF", "2323FF")).toBe(true);
+    expect(containsHex("2323FF33-13BB-4284-84F4-5202C08494A2", "2323FF")).toBe(
+      false,
+    );
   });
 
   it("uses the accessible blue for the Blue swatch", () => {
