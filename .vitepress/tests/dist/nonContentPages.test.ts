@@ -24,11 +24,13 @@ const POST_ROUTE_PREFIX = "posts/";
 const NON_CONTENT_NAME = /(^|\/)(readme|claude|agents|changelog)$|^scripts\//i;
 const NOTES_FILE_NAME = /(^|\/)_[^/]*$/;
 
+const FREE_FORM_ROUTE = /^posts\/(tag|topic)\//;
+
 function isNonContentUrl(page: string): boolean {
   if (NOTES_FILE_NAME.test(page)) {
     return true;
   }
-  return !page.startsWith(POST_ROUTE_PREFIX) && NON_CONTENT_NAME.test(page);
+  return !FREE_FORM_ROUTE.test(page) && NON_CONTENT_NAME.test(page);
 }
 
 function listHtmlPages(directory: string): string[] {
@@ -45,8 +47,9 @@ function listHtmlPages(directory: string): string[] {
 
 function sitemapPaths(): string[] {
   const sitemap = readFileSync(join(DIST_DIRECTORY, "sitemap.xml"), "utf8");
-  return [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
-    match[1].replace(SITE_URL_PREFIX, "").replace(/\/$/, ""),
+  return [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) =>
+      match[1].replace(SITE_URL_PREFIX, "").replace(/\/$/, "") || "index",
   );
 }
 
@@ -70,10 +73,17 @@ describe("built pages are only intended content", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("flags non-content names but not free-form tag routes", () => {
+    expect(isNonContentUrl("posts/README")).toBe(true);
+    expect(isNonContentUrl("posts/_notes")).toBe(true);
+    expect(isNonContentUrl("docs/AGENTS")).toBe(true);
+    expect(isNonContentUrl("posts/tag/agents")).toBe(false);
+  });
+
   it("lists every intended static page in the sitemap", () => {
     const listed = sitemapPaths();
     const expectedListed = INTENDED_STATIC_PAGES.filter(
-      (page) => page !== "404" && page !== "index",
+      (page) => page !== "404",
     );
 
     expect(listed).toEqual(expect.arrayContaining(expectedListed));
