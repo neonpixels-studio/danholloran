@@ -224,8 +224,9 @@ export default defineConfig({
     "scripts/**",
     "**/README.md",
     "**/CLAUDE.md",
+    "**/AGENTS.md",
     "**/CHANGELOG.md",
-    "_*.md",
+    "**/_*.md",
   ],
   head: [
     // Must precede VitePress's appended #check-dark-mode script (see

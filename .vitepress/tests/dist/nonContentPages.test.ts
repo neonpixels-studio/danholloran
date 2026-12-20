@@ -17,7 +17,8 @@ const INTENDED_STATIC_PAGES = [
   "themes/grimicorn-neon",
 ];
 const POST_ROUTE_PREFIX = "posts/";
-const NON_CONTENT_URL = /(^|\/)(readme|claude|changelog)$|^scripts\/|^_/i;
+const NON_CONTENT_URL =
+  /(^|\/)(readme|claude|agents|changelog)$|^scripts\/|(^|\/)_[^/]*$/i;
 
 function listHtmlPages(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
