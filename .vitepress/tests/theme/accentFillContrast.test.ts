@@ -1,10 +1,8 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
-const STYLE_PATH = fileURLToPath(
-  new URL("../../theme/style.css", import.meta.url),
-);
+const STYLE_PATH = resolve(process.cwd(), ".vitepress/theme/style.css");
 const AA_MINIMUM = 4.5;
 const WHITE = "#ffffff";
 
@@ -54,6 +52,7 @@ function contrast(foreground: string, background: string): number {
 
 const modes = {
   light: readTokens(/@theme\s*\{([^}]*)\}/),
+  print: readTokens(/@media print[\s\S]*?html,\s*html\.dark\s*\{([^}]*)\}/),
   dark: readTokens(/Dark mode token overrides \*\/\s*html\.dark\s*\{([^}]*)\}/),
 };
 
