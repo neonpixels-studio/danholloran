@@ -151,7 +151,7 @@ const formError = computed(() => status.value === "error");
             <button
               type="submit"
               :disabled="formSubmitting"
-              class="btn-base bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex items-center gap-2 border-2 text-white hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+              class="btn-base bg-accent-fill border-accent-fill hover:bg-accent-fill-hover hover:border-accent-fill-hover inline-flex items-center gap-2 border-2 text-white hover:-translate-y-px disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>send message</span>
               <svg

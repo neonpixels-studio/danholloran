@@ -58,6 +58,10 @@
   --color-fg-subtle: #6a6a66;
   --color-accent: #9b1dff;
   --color-accent-hover: #8a14e6;
+  /* Fill behind white text. Equal to the accent in light mode; dark mode needs
+     a deeper purple because white on the dark accent is only 4.12:1. */
+  --color-accent-fill: #9b1dff;
+  --color-accent-fill-hover: #8a14e6;
   /* Accent text on an accent-dim chip: the plain accent only hits 4.4:1 on
      that tinted fill, so chips use this deeper purple to clear AA (4.5:1). */
   --color-on-accent-dim: #8410e0;
@@ -149,6 +153,8 @@ html.dark {
   --color-fg-subtle: #868680;
   --color-accent: #ad46ff;
   --color-accent-hover: #be6bff;
+  --color-accent-fill: #a03af0;
+  --color-accent-fill-hover: #8f26e0;
   --color-on-accent-dim: #c17dff;
   --color-accent-dim: rgba(173, 70, 255, 0.18);
   --color-line: rgba(255, 255, 255, 0.1);
@@ -625,6 +631,8 @@ pre code {
     --color-fg-subtle: #6a6a66;
     --color-accent: #9b1dff;
     --color-accent-hover: #8a14e6;
+    --color-accent-fill: #9b1dff;
+    --color-accent-fill-hover: #8a14e6;
     --color-on-accent-dim: #8410e0;
     --color-accent-dim: rgba(173, 70, 255, 0.1);
     --color-line: rgba(17, 17, 16, 0.1);
