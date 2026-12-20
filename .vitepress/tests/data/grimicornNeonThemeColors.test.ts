@@ -13,6 +13,8 @@ const NEON_THEME_DIR = resolve(
   "public",
   "grimicorn-neon-themes",
 );
+const CALM_THEME_DIR = resolve(process.cwd(), "public", "grimicorn-themes");
+const CALM_TOWER_THEME_FILE = "gittower/Grimicorn-Dark.towertheme";
 const BINARY_EXTENSIONS = new Set([".zip"]);
 // keyword blue (now 7B7BFF), faint gray (now A7A39C), hover blue (now 9C9CFF)
 const RETIRED_COLORS = ["2323FF", "75726B", "5A5AFF"];
@@ -53,8 +55,21 @@ function readWithDecodedData(file: string): string {
   return [content, ...decodedBlocks].join("\n");
 }
 
-function readTowerTheme(directory: string, file: string) {
+function readTowerTheme(
+  directory: string,
+  file: string,
+): Record<string, unknown> {
   return JSON.parse(readFileSync(join(directory, file), "utf8"));
+}
+
+// Dotted paths catch damage inside nested objects (hexValue, font.name) too
+function keyPaths(value: unknown, prefix = ""): string[] {
+  if (typeof value !== "object" || value === null) {
+    return [prefix];
+  }
+  return Object.entries(value).flatMap(([key, child]) =>
+    keyPaths(child, prefix ? `${prefix}.${key}` : key),
+  );
 }
 
 function containsAny(content: string, needles: string[]): boolean {
@@ -116,16 +131,11 @@ describe("Grimicorn Neon shipped theme colors", () => {
   });
 
   describe("Git Tower theme", () => {
-    const calmTheme = readTowerTheme(
-      resolve(process.cwd(), "public", "grimicorn-themes"),
-      "gittower/Grimicorn-Dark.towertheme",
-    );
+    const calmTheme = readTowerTheme(CALM_THEME_DIR, CALM_TOWER_THEME_FILE);
     const neonTheme = readTowerTheme(NEON_THEME_DIR, TOWER_THEME_FILE);
 
     it("has the same keys as the calm dark theme", () => {
-      expect(Object.keys(neonTheme).sort()).toEqual(
-        Object.keys(calmTheme).sort(),
-      );
+      expect(keyPaths(neonTheme).sort()).toEqual(keyPaths(calmTheme).sort());
     });
 
     it("is named Grimicorn Neon", () => {
