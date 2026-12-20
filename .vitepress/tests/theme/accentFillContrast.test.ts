@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
 
-const STYLE_PATH = resolve(process.cwd(), ".vitepress/theme/style.css");
+const STYLE_PATH = fileURLToPath(
+  new URL("../../theme/style.css", import.meta.url),
+);
 const AA_MINIMUM = 4.5;
 const WHITE = "#ffffff";
 
@@ -20,12 +22,23 @@ function readTokens(blockPattern: RegExp): Record<string, string> {
   );
 }
 
+function token(tokens: Record<string, string>, name: string): string {
+  const value = tokens[name];
+  if (!value) {
+    throw new Error(`style.css is missing --${name}`);
+  }
+  return value;
+}
+
 function channelLuminance(channel: number): number {
   const value = channel / 255;
   return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 }
 
 function luminance(hex: string): number {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+    throw new Error(`Expected a 6 digit hex color, got "${hex}"`);
+  }
   const [red, green, blue] = [1, 3, 5].map((start) =>
     channelLuminance(parseInt(hex.slice(start, start + 2), 16)),
   );
@@ -46,14 +59,14 @@ const modes = {
 
 describe.each(Object.entries(modes))("%s mode accent fill", (_mode, tokens) => {
   it("keeps white text on the fill at AA", () => {
-    expect(contrast(WHITE, tokens["color-accent-fill"])).toBeGreaterThanOrEqual(
-      AA_MINIMUM,
-    );
+    expect(
+      contrast(WHITE, token(tokens, "color-accent-fill")),
+    ).toBeGreaterThanOrEqual(AA_MINIMUM);
   });
 
   it("keeps white text on the hover fill at AA", () => {
     expect(
-      contrast(WHITE, tokens["color-accent-fill-hover"]),
+      contrast(WHITE, token(tokens, "color-accent-fill-hover")),
     ).toBeGreaterThanOrEqual(AA_MINIMUM);
   });
 });
