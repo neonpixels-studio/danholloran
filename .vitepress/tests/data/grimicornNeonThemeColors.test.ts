@@ -20,6 +20,7 @@ const NEON_BLUE = "#7B7BFF";
 // iTerm, Terminal and Prompt store colors as decimal components, not hex
 const RETIRED_COMPONENTS = ["0.13725490196", "0.137254902"];
 const NEW_BLUE_COMPONENTS = ["0.48235294117", "0.482352941"];
+const TOWER_THEME_FILE = "gittower/Grimicorn-Neon.towertheme";
 const COMPONENT_THEME_FILES = [
   "iterm/Grimicorn-Neon.itermcolors",
   "prompt/Grimicorn-Neon.promptTheme",
@@ -50,6 +51,10 @@ function readWithDecodedData(file: string): string {
       Buffer.from(block[1].replace(/\s/g, ""), "base64").toString("latin1"),
   );
   return [content, ...decodedBlocks].join("\n");
+}
+
+function readTowerTheme(directory: string, file: string) {
+  return JSON.parse(readFileSync(join(directory, file), "utf8"));
 }
 
 function containsAny(content: string, needles: string[]): boolean {
@@ -108,5 +113,23 @@ describe("Grimicorn Neon shipped theme colors", () => {
 
     expect(containsAny(content, NEW_BLUE_COMPONENTS)).toBe(true);
     expect(containsAny(content, RETIRED_COMPONENTS)).toBe(false);
+  });
+
+  describe("Git Tower theme", () => {
+    const calmTheme = readTowerTheme(
+      resolve(process.cwd(), "public", "grimicorn-themes"),
+      "gittower/Grimicorn-Dark.towertheme",
+    );
+    const neonTheme = readTowerTheme(NEON_THEME_DIR, TOWER_THEME_FILE);
+
+    it("has the same keys as the calm dark theme", () => {
+      expect(Object.keys(neonTheme).sort()).toEqual(
+        Object.keys(calmTheme).sort(),
+      );
+    });
+
+    it("is named Grimicorn Neon", () => {
+      expect(neonTheme.name).toBe("Grimicorn Neon");
+    });
   });
 });
