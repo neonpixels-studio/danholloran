@@ -11,14 +11,25 @@ const SITE_URL_PREFIX = "https://danholloran.me/";
 const INTENDED_STATIC_PAGES = [
   "404",
   "index",
+  "posts",
   "privacy",
   "resume",
   "themes/grimicorn",
   "themes/grimicorn-neon",
 ];
 const POST_ROUTE_PREFIX = "posts/";
-const NON_CONTENT_URL =
-  /(^|\/)(readme|claude|agents|changelog)$|^scripts\/|(^|\/)_[^/]*$/i;
+// Post tag and topic URLs are free-form words ("posts/tag/agents"), so the
+// file-name check only applies outside the posts routes; a stray underscore
+// notes file is rejected everywhere.
+const NON_CONTENT_NAME = /(^|\/)(readme|claude|agents|changelog)$|^scripts\//i;
+const NOTES_FILE_NAME = /(^|\/)_[^/]*$/;
+
+function isNonContentUrl(page: string): boolean {
+  if (NOTES_FILE_NAME.test(page)) {
+    return true;
+  }
+  return !page.startsWith(POST_ROUTE_PREFIX) && NON_CONTENT_NAME.test(page);
+}
 
 function listHtmlPages(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -44,8 +55,7 @@ describe("built pages are only intended content", () => {
     const unexpected = listHtmlPages(DIST_DIRECTORY).filter(
       (page) =>
         !page.startsWith(POST_ROUTE_PREFIX) &&
-        !INTENDED_STATIC_PAGES.includes(page) &&
-        page !== "posts",
+        !INTENDED_STATIC_PAGES.includes(page),
     );
 
     expect(unexpected).toEqual([]);
@@ -55,7 +65,7 @@ describe("built pages are only intended content", () => {
     const offenders = [
       ...listHtmlPages(DIST_DIRECTORY),
       ...sitemapPaths(),
-    ].filter((page) => NON_CONTENT_URL.test(page));
+    ].filter(isNonContentUrl);
 
     expect(offenders).toEqual([]);
   });
