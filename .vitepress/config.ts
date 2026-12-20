@@ -215,9 +215,18 @@ export default defineConfig({
     await writeSecurityHeaders(siteConfig.outDir, process.env.CONTEXT);
   },
   cleanUrls: true,
-  // Static assets under public/ are served as-is; keep their markdown
-  // (e.g. the downloadable grimicorn-palette.md) out of page routing.
-  srcExclude: ["public/**"],
+  // srcDir is the repo root, so every .md in it becomes a page. Keep markdown
+  // that is not site content out of routing: static assets under public/ (e.g.
+  // the downloadable grimicorn-palette.md), tooling under scripts/, and any
+  // README or agent notes file, wherever it lives.
+  srcExclude: [
+    "public/**",
+    "scripts/**",
+    "**/README.md",
+    "**/CLAUDE.md",
+    "**/CHANGELOG.md",
+    "_*.md",
+  ],
   head: [
     // Must precede VitePress's appended #check-dark-mode script (see
     // themeStorageSanitizer.ts); user head entries are emitted first.
