@@ -112,4 +112,27 @@ describe("ResponsiveImage", () => {
     expect(withSources.find("img").attributes("alt")).toBe("");
     expect(withoutSources.find("img").attributes("alt")).toBe("");
   });
+
+  it("gives the <img> explicit width/height, which caller attrs override", () => {
+    const props = {
+      src: "/images/posts/some-post.jpg",
+      variant: "thumb" as const,
+      sizes: "100vw",
+    };
+    const withSources = mount(ResponsiveImage, {
+      props: { ...props, version: VERSION },
+    }).find("img");
+    const withoutSources = mount(ResponsiveImage, { props }).find("img");
+    const overridden = mount(ResponsiveImage, {
+      props,
+      attrs: { width: "50", height: "25" },
+    }).find("img");
+
+    expect(withSources.attributes("width")).toBe("1200");
+    expect(withSources.attributes("height")).toBe("630");
+    expect(withoutSources.attributes("width")).toBe("1200");
+    expect(withoutSources.attributes("height")).toBe("630");
+    expect(overridden.attributes("width")).toBe("50");
+    expect(overridden.attributes("height")).toBe("25");
+  });
 });
