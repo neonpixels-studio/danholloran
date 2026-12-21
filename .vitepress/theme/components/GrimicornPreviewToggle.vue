@@ -57,7 +57,7 @@ defineEmits<{ "update:modelValue": ["dark" | "light"] }>();
   color: var(--color-fg);
 }
 .gc-toggle-btn.is-active {
-  background: var(--color-accent);
+  background: var(--color-accent-fill);
   color: #fff;
 }
 .gc-swatch-dot {

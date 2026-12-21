@@ -117,7 +117,7 @@ function openSearch() {
       <div class="reveal td-360 mb-14 flex flex-wrap justify-center gap-3">
         <a
           href="/"
-          class="bg-accent border-accent inline-flex items-center gap-2 rounded-xs border-2 px-5 py-3 font-mono text-[0.78rem] tracking-[0.02em] text-white no-underline transition-all hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(173,70,255,0.25)]"
+          class="bg-accent-fill border-accent-fill inline-flex items-center gap-2 rounded-xs border-2 px-5 py-3 font-mono text-[0.78rem] tracking-[0.02em] text-white no-underline transition-all hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(173,70,255,0.25)]"
         >
           <svg
             aria-hidden="true"

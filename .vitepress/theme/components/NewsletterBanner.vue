@@ -92,7 +92,7 @@ const message = computed(() => {
             v-if="!isSubscribedAddress"
             type="submit"
             :disabled="status === 'loading'"
-            class="border-accent bg-accent hover:bg-accent-hover hover:border-accent-hover inline-flex h-11 cursor-pointer items-center justify-center rounded-xs border-2 px-[1.4rem] font-mono text-[0.78rem] tracking-[0.02em] whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+            class="border-accent-fill bg-accent-fill hover:bg-accent-fill-hover hover:border-accent-fill-hover inline-flex h-11 cursor-pointer items-center justify-center rounded-xs border-2 px-[1.4rem] font-mono text-[0.78rem] tracking-[0.02em] whitespace-nowrap text-white transition-all duration-200 hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
           >
             {{ status === "loading" ? "…" : "Subscribe" }}
           </button>

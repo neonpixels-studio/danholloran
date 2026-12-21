@@ -114,7 +114,7 @@ function bgLabelColor(index: number): string {
           <div class="reveal flex flex-wrap items-center gap-3">
             <a
               href="#tools"
-              class="btn-base bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover border-2 text-white hover:-translate-y-px"
+              class="btn-base bg-accent-fill border-accent-fill hover:bg-accent-fill-hover hover:border-accent-fill-hover border-2 text-white hover:-translate-y-px"
             >
               browse &amp; download ↓
             </a>
@@ -623,7 +623,7 @@ function bgLabelColor(index: number): string {
             <a
               :href="ZIP_HREF"
               download
-              class="btn-base bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover inline-flex items-center gap-2 border-2 text-white hover:-translate-y-px"
+              class="btn-base bg-accent-fill border-accent-fill hover:bg-accent-fill-hover hover:border-accent-fill-hover inline-flex items-center gap-2 border-2 text-white hover:-translate-y-px"
               @click="
                 trackDownload('bundle', { asset: 'grimicorn-themes.zip' })
               "

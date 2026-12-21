@@ -58,7 +58,7 @@ onUnmounted(() => window.removeEventListener("scroll", onScroll));
         <div class="reveal in flex flex-wrap gap-3">
           <a
             href="/posts/"
-            class="btn-base bg-accent border-accent hover:bg-accent-hover hover:border-accent-hover border-2 text-white hover:-translate-y-px"
+            class="btn-base bg-accent-fill border-accent-fill hover:bg-accent-fill-hover hover:border-accent-fill-hover border-2 text-white hover:-translate-y-px"
           >
             read the blog
           </a>

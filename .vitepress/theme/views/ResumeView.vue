@@ -33,7 +33,7 @@ useRevealAnimations();
         <a
           target="_blank"
           rel="noopener"
-          class="group text-accent border-accent/40 hover:bg-accent hover:border-accent inline-flex items-center gap-2 rounded-xs border px-3 py-2 font-mono text-[0.72rem] tracking-[0.02em] no-underline transition-all hover:text-white"
+          class="group text-accent border-accent/40 hover:bg-accent-fill hover:border-accent-fill inline-flex items-center gap-2 rounded-xs border px-3 py-2 font-mono text-[0.72rem] tracking-[0.02em] no-underline transition-all hover:text-white"
           href="/dan_holloran_resume.pdf"
         >
           <svg
