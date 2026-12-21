@@ -281,6 +281,8 @@ function bgLabelColor(index: number): string {
                   src="/images/grimicorn-mascot.png"
                   alt="Grimicorn — a skeletal rainbow unicorn"
                   class="h-full w-full object-cover"
+                  width="320"
+                  height="320"
                   loading="lazy"
                 />
               </div>

@@ -6,8 +6,9 @@
 // srcset/naming scheme and eligibility check, and generateImageVariants.ts
 // for how the variant files are produced (and why a failed generation run
 // fails the whole build rather than shipping a gap).
-import { computed } from "vue";
+import { computed, useAttrs } from "vue";
 import {
+  POST_IMAGE_SIZE,
   resolveResponsiveImageSources,
   type ImageVariant,
 } from "@utils/responsiveImage";
@@ -40,16 +41,20 @@ const sources = computed(() =>
     ? null
     : resolveResponsiveImageSources(src, variant, version),
 );
+
+// Caller-supplied width/height win over the post image defaults.
+const attrs = useAttrs();
+const imageAttributes = computed(() => ({ ...POST_IMAGE_SIZE, ...attrs }));
 </script>
 
 <template>
   <picture v-if="sources">
     <source :srcset="sources.avifSrcset" type="image/avif" :sizes="sizes" />
     <source :srcset="sources.webpSrcset" type="image/webp" :sizes="sizes" />
-    <img :src="sources.fallbackSrc" alt="" v-bind="$attrs" />
+    <img :src="sources.fallbackSrc" alt="" v-bind="imageAttributes" />
   </picture>
   <!-- No generated variants for this src (see isVariantEligible) — render
        the original image directly rather than a <picture> pointing at urls
        nobody produced. -->
-  <img v-else :src="src" alt="" v-bind="$attrs" />
+  <img v-else :src="src" alt="" v-bind="imageAttributes" />
 </template>

@@ -13,6 +13,13 @@
 // generateImageVariants.ts), so hero tops out there rather than upscaling.
 export type ImageVariant = "thumb" | "hero";
 
+// Default intrinsic size declared on a post cover's <img>: most covers are
+// 1200x630. CSS (`w-full h-full object-cover`) still decides the painted size,
+// and a loaded image's own aspect ratio wins over this one, so covers with
+// other shapes are not distorted. Lighthouse 13 no longer accepts a CSS
+// percentage height as an explicit size.
+export const POST_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+
 export type ImageFormat = "avif" | "webp";
 
 export const IMAGE_FORMATS: readonly ImageFormat[] = ["avif", "webp"];
