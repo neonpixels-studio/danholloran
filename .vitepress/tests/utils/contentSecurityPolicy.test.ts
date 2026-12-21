@@ -1,8 +1,8 @@
+import { SENTRY_DSN } from "@utils/errorReporting";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { writeHeadersFile } from "@neon-pixels/security/netlify";
 import {
   CSP_DIRECTIVES,
-  CSP_REPORT_ENDPOINT,
   EXTRA_DENIED_FEATURES,
   cspReportEndpoint,
   writeSecurityHeaders,
@@ -14,6 +14,9 @@ vi.mock("@neon-pixels/security/netlify", () => ({
 
 const writeHeadersFileMock = vi.mocked(writeHeadersFile);
 
+const DSN_URL = new URL(SENTRY_DSN);
+const EXPECTED_ENDPOINT_BASE = `${DSN_URL.origin}/api/${DSN_URL.pathname.slice(1)}/security/?sentry_key=${DSN_URL.username}`;
+
 describe("cspReportEndpoint", () => {
   it.each([
     ["production", "production"],
@@ -22,13 +25,32 @@ describe("cspReportEndpoint", () => {
     [undefined, "development"],
   ])("tags the %s context as %s", (context, environment) => {
     expect(cspReportEndpoint(context)).toBe(
-      `${CSP_REPORT_ENDPOINT}&sentry_environment=${environment}`,
+      `${EXPECTED_ENDPOINT_BASE}&sentry_environment=${environment}`,
     );
   });
 
   it("targets the security endpoint of this site's Sentry project", () => {
-    expect(CSP_REPORT_ENDPOINT).toMatch(
-      /^https:\/\/o4511543514497024\.ingest\.us\.sentry\.io\/api\/4512493571735552\/security\/\?sentry_key=[0-9a-f]+$/,
+    expect(cspReportEndpoint("production")).toMatch(
+      /^https:\/\/o4511543514497024\.ingest\.us\.sentry\.io\/api\/4512493571735552\/security\/\?sentry_key=[0-9a-f]+&sentry_environment=production$/,
+    );
+  });
+});
+
+describe("cspReportEndpoint without a usable DSN", () => {
+  afterEach(() => {
+    vi.doUnmock("@neon-pixels/security");
+    vi.resetModules();
+  });
+
+  it("throws instead of building a policy with no report URL", async () => {
+    vi.resetModules();
+    vi.doMock("@neon-pixels/security", () => ({
+      sentryReportEndpointFromDsn: () => undefined,
+    }));
+    const isolated = await import("@utils/contentSecurityPolicy");
+
+    expect(() => isolated.cspReportEndpoint("production")).toThrow(
+      /SENTRY_DSN must be set/,
     );
   });
 });

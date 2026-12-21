@@ -18,7 +18,6 @@ type SharedCall = {
   file: string;
   job: string;
   uses: string;
-  scriptsVersion: unknown;
   withInputs: Record<string, unknown> | undefined;
   lines: string[];
 };
@@ -34,7 +33,6 @@ function readSharedCallsFromFile(file: string): SharedCall[] {
         file,
         job,
         uses,
-        scriptsVersion: definition.with?.["scripts-version"],
         withInputs: definition.with,
         lines: source.split("\n").filter((line) => line.includes(uses)),
       };
@@ -83,17 +81,40 @@ describe("shared @neon-pixels/packages workflows", () => {
     expect(readInstalledScriptsVersion()).toMatch(EXACT_VERSION_PATTERN);
   });
 
-  it("runs every scripts-version input at the installed version", () => {
-    const installed = readInstalledScriptsVersion();
+  it("passes scripts-version to at least two shared workflows", () => {
     const withScripts = calls.filter(
-      (call) => call.scriptsVersion !== undefined,
+      (call) => call.withInputs?.["scripts-version"] !== undefined,
     );
     expect(withScripts.length).toBeGreaterThanOrEqual(2);
-    withScripts.forEach((call) => {
-      expect(String(call.scriptsVersion), `${call.file} ${call.job}`).toBe(
-        installed,
-      );
-    });
+  });
+
+  it("checks scripts-version inputs against the installed version in CI", () => {
+    const ci = parse(
+      readFileSync(join(WORKFLOWS_DIRECTORY, "ci.yml"), "utf8"),
+    ) as {
+      jobs: Record<
+        string,
+        {
+          if?: string;
+          "continue-on-error"?: boolean;
+          steps: {
+            run?: string;
+            if?: string;
+            "continue-on-error"?: boolean;
+          }[];
+        }
+      >;
+    };
+    const ciJob = ci.jobs.ci;
+    expect(ciJob, "ci.yml must define a ci job").toBeDefined();
+    const checkStep = ciJob.steps.find(
+      (step) => step.run === "npx --no-install np-check-scripts-version",
+    );
+    expect(checkStep).toBeDefined();
+    expect(checkStep?.if).toBeUndefined();
+    expect(checkStep?.["continue-on-error"]).toBeFalsy();
+    expect(ciJob.if).toBeUndefined();
+    expect(ciJob["continue-on-error"]).toBeFalsy();
   });
 
   it("audits dev dependencies in the dependency audit", () => {

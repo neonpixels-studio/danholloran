@@ -1,12 +1,11 @@
+import { sentryReportEndpointFromDsn } from "@neon-pixels/security";
 import { writeHeadersFile } from "@neon-pixels/security/netlify";
 import { resolveSentryEnvironment } from "@neon-pixels/sentry";
 import { SENTRY_DSN } from "./errorReporting";
 
 // Derived from the DSN (a public value) so a rotated key or moved project
-// cannot leave reports going to a dead endpoint. Assumes a sentry.io style
-// DSN (no path prefix before the project id).
+// cannot leave reports going to a dead endpoint.
 const SENTRY_DSN_URL = new URL(SENTRY_DSN);
-export const CSP_REPORT_ENDPOINT = `${SENTRY_DSN_URL.origin}/api/${SENTRY_DSN_URL.pathname.slice(1)}/security/?sentry_key=${SENTRY_DSN_URL.username}`;
 
 // Sources on top of the writer's built-in first-party policy, which already
 // covers default-src, object-src, base-uri, form-action, and frame-ancestors.
@@ -35,7 +34,11 @@ export const CSP_DIRECTIVES = {
 
 export function cspReportEndpoint(netlifyContext: string | undefined): string {
   const environment = resolveSentryEnvironment({ netlifyContext });
-  return `${CSP_REPORT_ENDPOINT}&sentry_environment=${environment}`;
+  const endpoint = sentryReportEndpointFromDsn(SENTRY_DSN, { environment });
+  if (!endpoint) {
+    throw new Error("SENTRY_DSN must be set to build the CSP report URL");
+  }
+  return endpoint;
 }
 
 // Features public/_headers denied before the writer took over Permissions-Policy;
