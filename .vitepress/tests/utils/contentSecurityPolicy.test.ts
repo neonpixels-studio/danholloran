@@ -1,3 +1,4 @@
+import { SENTRY_DSN } from "@utils/errorReporting";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { writeHeadersFile } from "@neon-pixels/security/netlify";
 import {
@@ -13,10 +14,8 @@ vi.mock("@neon-pixels/security/netlify", () => ({
 
 const writeHeadersFileMock = vi.mocked(writeHeadersFile);
 
-const PRODUCTION_ENDPOINT_BASE = cspReportEndpoint("production").replace(
-  /&sentry_environment=production$/,
-  "",
-);
+const DSN_URL = new URL(SENTRY_DSN);
+const PRODUCTION_ENDPOINT_BASE = `${DSN_URL.origin}/api/${DSN_URL.pathname.slice(1)}/security/?sentry_key=${DSN_URL.username}`;
 
 describe("cspReportEndpoint", () => {
   it.each([

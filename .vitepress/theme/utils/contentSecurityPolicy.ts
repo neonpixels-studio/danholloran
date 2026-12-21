@@ -36,7 +36,7 @@ export function cspReportEndpoint(netlifyContext: string | undefined): string {
   const environment = resolveSentryEnvironment({ netlifyContext });
   const endpoint = sentryReportEndpointFromDsn(SENTRY_DSN, { environment });
   if (!endpoint) {
-    throw new TypeError("SENTRY_DSN must be set to build the CSP report URL");
+    throw new Error("SENTRY_DSN must be set to build the CSP report URL");
   }
   return endpoint;
 }

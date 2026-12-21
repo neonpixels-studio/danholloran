@@ -92,7 +92,9 @@ describe("shared @neon-pixels/packages workflows", () => {
     const ci = parse(
       readFileSync(join(WORKFLOWS_DIRECTORY, "ci.yml"), "utf8"),
     ) as { jobs: Record<string, { steps: { run?: string; if?: string }[] }> };
-    const checkStep = ci.jobs.ci.steps.find(
+    const ciJob = ci.jobs.ci;
+    expect(ciJob, "ci.yml must define a ci job").toBeDefined();
+    const checkStep = ciJob.steps.find(
       (step) => step.run === "npx --no-install np-check-scripts-version",
     );
     expect(checkStep).toBeDefined();
