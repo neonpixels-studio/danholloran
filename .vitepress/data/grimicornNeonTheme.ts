@@ -31,7 +31,7 @@ export function neonLabelHex(hue: GrimicornNeonHue): string {
 
 /** True when the swatch label is drawn in a color other than the hue itself. */
 export function hasLabelOverride(hue: GrimicornNeonHue): boolean {
-  return neonLabelHex(hue) !== hue.hex;
+  return neonLabelHex(hue).toLowerCase() !== hue.hex.toLowerCase();
 }
 
 /** Near-black background scale, deepest to raised. */

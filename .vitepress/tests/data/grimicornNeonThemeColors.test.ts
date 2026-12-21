@@ -6,6 +6,7 @@ import {
   NEON_HUES,
   NEON_RAINBOW,
   neonLabelHex,
+  hasLabelOverride,
 } from "@data/grimicornNeonTheme";
 
 /**
@@ -172,7 +173,9 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 describe("Grimicorn Neon swatch label contrast", () => {
-  it("measures black on black as 1:1", () => {
+  it("matches the WCAG reference ratios", () => {
+    expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 1);
+    expect(contrastRatio("#767676", "#FFFFFF")).toBeCloseTo(4.54, 2);
     expect(contrastRatio(SWATCH_CARD_HEX, SWATCH_CARD_HEX)).toBeCloseTo(1);
   });
 
@@ -186,13 +189,11 @@ describe("Grimicorn Neon swatch label contrast", () => {
     const black = NEON_HUES.find((hue) => hue.role === "Black");
 
     expect(black).toBeDefined();
-    expect(neonLabelHex(black!).toLowerCase()).not.toBe(
-      black!.hex.toLowerCase(),
-    );
+    expect(hasLabelOverride(black!)).toBe(true);
   });
 
   it("leaves other swatch labels in their own color", () => {
-    const changed = NEON_HUES.filter((hue) => neonLabelHex(hue) !== hue.hex);
+    const changed = NEON_HUES.filter(hasLabelOverride);
 
     expect(changed.map((hue) => hue.role)).toEqual(["Black"]);
   });
