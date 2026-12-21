@@ -225,7 +225,7 @@ const {
                 colorClass('bg', hue.hex),
                 colorClass('glow', hue.hex),
                 hue.labelHex
-                  ? ['border', colorClass('border', hue.labelHex)]
+                  ? ['border', colorClass('border', neonLabelHex(hue))]
                   : '',
               ]"
             ></span>

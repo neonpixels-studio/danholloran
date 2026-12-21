@@ -40,7 +40,8 @@ export const THEME_COLOR_HEXES: string[] = [
   ...HUES.flatMap((hue) => [hue.dark, hue.light]),
   ...BG_DARK,
   ...BG_LIGHT,
-  ...NEON_HUES.flatMap((hue) => [hue.hex, neonLabelHex(hue)]),
+  ...NEON_HUES.map((hue) => hue.hex),
+  ...NEON_HUES.flatMap((hue) => (hue.labelHex ? [neonLabelHex(hue)] : [])),
   ...NEON_BG,
   ...NEON_RAINBOW,
 ];

@@ -149,12 +149,12 @@ describe("Grimicorn Neon shipped theme colors", () => {
   });
 });
 
-const SWATCH_CARD_HEX = "#0A0A0B";
+const SWATCH_CARD_HEX = NEON_BG[1];
 const MIN_TEXT_CONTRAST = 4.5;
 
 function channelLuminance(channel: number): number {
   const scaled = channel / 255;
-  return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+  return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
 }
 
 function luminance(hex: string): number {
@@ -188,8 +188,9 @@ describe("Grimicorn Neon swatch label contrast", () => {
   it("does not draw the Black label in its own color", () => {
     const black = NEON_HUES.find((hue) => hue.role === "Black");
 
-    expect(black && neonLabelHex(black).toLowerCase()).not.toBe(
-      black?.hex.toLowerCase(),
+    expect(black).toBeDefined();
+    expect(neonLabelHex(black!).toLowerCase()).not.toBe(
+      black!.hex.toLowerCase(),
     );
   });
 
