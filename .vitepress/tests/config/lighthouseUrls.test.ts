@@ -143,7 +143,7 @@ const CATEGORY_MIN_SCORES: Record<string, number> = {
   "categories:performance": 0.85,
   "categories:accessibility": 1,
   "categories:best-practices": 0.95,
-  "categories:seo": 0.85,
+  "categories:seo": 1,
 };
 // Measured 345-375 KB on the audited pages (Nov 2026); the cap leaves headroom
 // for CI variance and catches large regressions (several unoptimized images).
