@@ -42,7 +42,7 @@
             "categories:seo": [
               "error",
               {
-                "minScore": 0.85,
+                "minScore": 1,
                 "aggregationMethod": "median-run"
               }
             ]
