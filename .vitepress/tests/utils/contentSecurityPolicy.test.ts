@@ -13,6 +13,11 @@ vi.mock("@neon-pixels/security/netlify", () => ({
 
 const writeHeadersFileMock = vi.mocked(writeHeadersFile);
 
+const PRODUCTION_ENDPOINT_BASE = cspReportEndpoint("production").replace(
+  /&sentry_environment=production$/,
+  "",
+);
+
 describe("cspReportEndpoint", () => {
   it.each([
     ["production", "production"],
@@ -20,14 +25,33 @@ describe("cspReportEndpoint", () => {
     ["branch-deploy", "preview"],
     [undefined, "development"],
   ])("tags the %s context as %s", (context, environment) => {
-    expect(cspReportEndpoint(context)).toMatch(
-      new RegExp(`&sentry_environment=${environment}$`),
+    expect(cspReportEndpoint(context)).toBe(
+      `${PRODUCTION_ENDPOINT_BASE}&sentry_environment=${environment}`,
     );
   });
 
   it("targets the security endpoint of this site's Sentry project", () => {
     expect(cspReportEndpoint("production")).toMatch(
       /^https:\/\/o4511543514497024\.ingest\.us\.sentry\.io\/api\/4512493571735552\/security\/\?sentry_key=[0-9a-f]+&sentry_environment=production$/,
+    );
+  });
+});
+
+describe("cspReportEndpoint without a usable DSN", () => {
+  afterEach(() => {
+    vi.doUnmock("@neon-pixels/security");
+    vi.resetModules();
+  });
+
+  it("throws instead of building a policy with no report URL", async () => {
+    vi.resetModules();
+    vi.doMock("@neon-pixels/security", () => ({
+      sentryReportEndpointFromDsn: () => undefined,
+    }));
+    const isolated = await import("@utils/contentSecurityPolicy");
+
+    expect(() => isolated.cspReportEndpoint("production")).toThrow(
+      /SENTRY_DSN must be set/,
     );
   });
 });

@@ -81,9 +81,22 @@ describe("shared @neon-pixels/packages workflows", () => {
     expect(readInstalledScriptsVersion()).toMatch(EXACT_VERSION_PATTERN);
   });
 
+  it("passes scripts-version to at least two shared workflows", () => {
+    const withScripts = calls.filter(
+      (call) => call.withInputs?.["scripts-version"] !== undefined,
+    );
+    expect(withScripts.length).toBeGreaterThanOrEqual(2);
+  });
+
   it("checks scripts-version inputs against the installed version in CI", () => {
-    const ci = readFileSync(join(WORKFLOWS_DIRECTORY, "ci.yml"), "utf8");
-    expect(ci).toContain("npx --no-install np-check-scripts-version");
+    const ci = parse(
+      readFileSync(join(WORKFLOWS_DIRECTORY, "ci.yml"), "utf8"),
+    ) as { jobs: Record<string, { steps: { run?: string; if?: string }[] }> };
+    const checkStep = ci.jobs.ci.steps.find(
+      (step) => step.run === "npx --no-install np-check-scripts-version",
+    );
+    expect(checkStep).toBeDefined();
+    expect(checkStep?.if).toBeUndefined();
   });
 
   it("audits dev dependencies in the dependency audit", () => {
