@@ -4,17 +4,29 @@ import { useGrimicornToolDownloads } from "@composables/useGrimicornToolDownload
 import {
   NEON_HUES,
   NEON_BG,
+  neonLabelHex,
+  hasLabelOverride,
   NEON_TOOLS,
   NEON_PALETTE_HREF,
   NEON_ZIP_HREF,
 } from "@data/grimicornNeonTheme";
 import GrimicornNeonTitlebar from "@components/GrimicornNeonTitlebar.vue";
 import { colorClass } from "@utils/themeColorClasses";
+import type { GrimicornNeonHue } from "@typedefs";
 import { GRIMICORN_TOOL_ICON_PATHS } from "@data/grimicornToolIcons";
 
 useRevealAnimations();
 
 const THEME_SLUG = "grimicorn-neon";
+
+function chipClasses(hue: GrimicornNeonHue): string[] {
+  const base = [colorClass("bg", hue.hex), colorClass("glow", hue.hex)];
+  if (!hasLabelOverride(hue)) {
+    return base;
+  }
+  return [...base, "border", colorClass("border", neonLabelHex(hue))];
+}
+
 const {
   trackDownload,
   trackToolDownload,
@@ -220,7 +232,7 @@ const {
           >
             <span
               class="n-chip mb-3 h-12 w-full rounded-[4px]"
-              :class="[colorClass('bg', hue.hex), colorClass('glow', hue.hex)]"
+              :class="chipClasses(hue)"
             ></span>
             <span class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">{{
               hue.role
@@ -228,7 +240,7 @@ const {
             <span
               class="copy-hex font-mono text-[0.62rem]"
               :class="[
-                colorClass('text', hue.hex),
+                colorClass('text', neonLabelHex(hue)),
                 { 'copy-failed-flash': isCopyFailed(index) },
               ]"
             >

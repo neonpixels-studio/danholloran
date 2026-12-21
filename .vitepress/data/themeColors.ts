@@ -1,5 +1,11 @@
 import { HUES, BG_DARK, BG_LIGHT } from "./grimicornTheme";
-import { NEON_HUES, NEON_BG, NEON_RAINBOW } from "./grimicornNeonTheme";
+import {
+  NEON_HUES,
+  NEON_BG,
+  NEON_RAINBOW,
+  neonLabelHex,
+  hasLabelOverride,
+} from "./grimicornNeonTheme";
 
 export const TRAFFIC_LIGHT_COLORS = ["#dd9787", "#dada93", "#a9ce93"] as const;
 
@@ -36,6 +42,9 @@ export const THEME_COLOR_HEXES: string[] = [
   ...BG_DARK,
   ...BG_LIGHT,
   ...NEON_HUES.map((hue) => hue.hex),
+  ...NEON_HUES.flatMap((hue) =>
+    hasLabelOverride(hue) ? [neonLabelHex(hue)] : [],
+  ),
   ...NEON_BG,
   ...NEON_RAINBOW,
 ];

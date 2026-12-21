@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
-import { NEON_BG, NEON_HUES, NEON_RAINBOW } from "@data/grimicornNeonTheme";
+import {
+  NEON_BG,
+  NEON_HUES,
+  NEON_RAINBOW,
+  neonLabelHex,
+  hasLabelOverride,
+} from "@data/grimicornNeonTheme";
 
 /**
  * The Neon theme was moved onto the accessible on-dark colors. These are the
@@ -141,5 +147,54 @@ describe("Grimicorn Neon shipped theme colors", () => {
     it("is named Grimicorn Neon", () => {
       expect(neonTheme.name).toBe("Grimicorn Neon");
     });
+  });
+});
+
+const SWATCH_CARD_HEX = NEON_BG[1];
+const MIN_TEXT_CONTRAST = 4.5;
+
+function channelLuminance(channel: number): number {
+  const scaled = channel / 255;
+  return scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex: string): number {
+  const [red, green, blue] = [1, 3, 5].map((start) =>
+    channelLuminance(parseInt(hex.slice(start, start + 2), 16)),
+  );
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const [lighter, darker] = [luminance(foreground), luminance(background)].sort(
+    (first, second) => second - first,
+  );
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe("Grimicorn Neon swatch label contrast", () => {
+  it("matches the WCAG reference ratios", () => {
+    expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21, 1);
+    expect(contrastRatio("#767676", "#FFFFFF")).toBeCloseTo(4.54, 2);
+    expect(contrastRatio(SWATCH_CARD_HEX, SWATCH_CARD_HEX)).toBeCloseTo(1);
+  });
+
+  it.each(NEON_HUES)("$role label is at least 4.5:1 on the card", (hue) => {
+    expect(
+      contrastRatio(neonLabelHex(hue), SWATCH_CARD_HEX),
+    ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+
+  it("does not draw the Black label in its own color", () => {
+    const black = NEON_HUES.find((hue) => hue.role === "Black");
+
+    expect(black).toBeDefined();
+    expect(hasLabelOverride(black!)).toBe(true);
+  });
+
+  it("leaves other swatch labels in their own color", () => {
+    const changed = NEON_HUES.filter(hasLabelOverride);
+
+    expect(changed.map((hue) => hue.role)).toEqual(["Black"]);
   });
 });
