@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { writeHeadersFile } from "@neon-pixels/security/netlify";
 import {
   CSP_DIRECTIVES,
-  CSP_REPORT_ENDPOINT,
   EXTRA_DENIED_FEATURES,
   cspReportEndpoint,
   writeSecurityHeaders,
@@ -21,14 +20,14 @@ describe("cspReportEndpoint", () => {
     ["branch-deploy", "preview"],
     [undefined, "development"],
   ])("tags the %s context as %s", (context, environment) => {
-    expect(cspReportEndpoint(context)).toBe(
-      `${CSP_REPORT_ENDPOINT}&sentry_environment=${environment}`,
+    expect(cspReportEndpoint(context)).toMatch(
+      new RegExp(`&sentry_environment=${environment}$`),
     );
   });
 
   it("targets the security endpoint of this site's Sentry project", () => {
-    expect(CSP_REPORT_ENDPOINT).toMatch(
-      /^https:\/\/o4511543514497024\.ingest\.us\.sentry\.io\/api\/4512493571735552\/security\/\?sentry_key=[0-9a-f]+$/,
+    expect(cspReportEndpoint("production")).toMatch(
+      /^https:\/\/o4511543514497024\.ingest\.us\.sentry\.io\/api\/4512493571735552\/security\/\?sentry_key=[0-9a-f]+&sentry_environment=production$/,
     );
   });
 });
