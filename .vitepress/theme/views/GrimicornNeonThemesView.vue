@@ -54,23 +54,23 @@ const {
       >
         <div>
           <div
-            class="reveal hex-text-a7a39c mb-7 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.1em] uppercase"
+            class="reveal in hex-text-a7a39c mb-7 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.1em] uppercase"
           >
             <span class="n-rave-dot"></span>
             rave mode: always on
           </div>
           <h1
-            class="reveal n-rainbow hex-rainbow-gradient text-fluid-neon-title tracking-tightest mb-4 font-mono leading-[0.92] font-bold"
+            class="reveal in n-rainbow hex-rainbow-gradient text-fluid-neon-title tracking-tightest mb-4 font-mono leading-[0.92] font-bold"
           >
             Grimicorn Neon
           </h1>
           <p
-            class="reveal hex-text-22d3ee mb-6 font-mono text-[0.9rem] [text-shadow:0_0_18px_rgba(34,211,238,0.5)]"
+            class="reveal in hex-text-22d3ee mb-6 font-mono text-[0.9rem] [text-shadow:0_0_18px_rgba(34,211,238,0.5)]"
           >
             // the grim reaper × unicorn, plugged into the mains
           </p>
           <p
-            class="reveal hex-text-a7a39c mb-8 max-w-[520px] text-[1.02rem] leading-[1.75]"
+            class="reveal in hex-text-a7a39c mb-8 max-w-[520px] text-[1.02rem] leading-[1.75]"
           >
             Same hue roles as
             <a class="n-link" href="/themes/grimicorn">calm Grimicorn</a>,
@@ -80,7 +80,7 @@ const {
             >. Saturated, glowing accents on a near-black base — dark-only, loud
             by design.
           </p>
-          <div class="reveal flex flex-wrap items-center gap-3">
+          <div class="reveal in flex flex-wrap items-center gap-3">
             <a
               href="#neon-tools"
               class="n-btn n-btn-rainbow hex-rainbow-gradient"

@@ -122,4 +122,20 @@ describe("GrimicornNeonThemesView", () => {
       expect(label.html()).toMatchSnapshot();
     });
   });
+
+  // The hero copy is the LCP element. Rendering it already revealed keeps
+  // it visible in the static HTML instead of waiting on hydration.
+  it("renders the hero copy revealed and leaves later sections to scroll", () => {
+    const wrapper = mount(GrimicornNeonThemesView);
+    const [hero, ...laterSections] = wrapper.findAll("section");
+    const heroReveals = hero.findAll(".reveal");
+    const laterReveals = laterSections.flatMap((section) =>
+      section.findAll(".reveal"),
+    );
+
+    expect(heroReveals.length).toBeGreaterThan(0);
+    expect(heroReveals.every((element) => element.classes("in"))).toBe(true);
+    expect(laterReveals.length).toBeGreaterThan(0);
+    expect(laterReveals.some((element) => element.classes("in"))).toBe(false);
+  });
 });

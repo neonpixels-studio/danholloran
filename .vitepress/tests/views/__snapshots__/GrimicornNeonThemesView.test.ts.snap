@@ -7,11 +7,11 @@ exports[`GrimicornNeonThemesView > renders correctly 1`] = `
     <div data-v-c47154f1="" class="n-hero-glow" aria-hidden="true"></div>
     <div data-v-c47154f1="" class="relative z-10 mx-auto grid max-w-[1180px] grid-cols-[0.92fr_1.08fr] items-center gap-14 max-lg:grid-cols-1 max-lg:gap-10">
       <div data-v-c47154f1="">
-        <div class="reveal hex-text-a7a39c mb-7 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.1em] uppercase" data-v-c47154f1=""><span class="n-rave-dot" data-v-c47154f1=""></span> rave mode: always on </div>
-        <h1 class="reveal n-rainbow hex-rainbow-gradient text-fluid-neon-title tracking-tightest mb-4 font-mono leading-[0.92] font-bold" data-v-c47154f1=""> Grimicorn Neon </h1>
-        <p class="reveal hex-text-22d3ee mb-6 font-mono text-[0.9rem] [text-shadow:0_0_18px_rgba(34,211,238,0.5)]" data-v-c47154f1=""> // the grim reaper × unicorn, plugged into the mains </p>
-        <p class="reveal hex-text-a7a39c mb-8 max-w-[520px] text-[1.02rem] leading-[1.75]" data-v-c47154f1=""> Same hue roles as <a class="n-link" href="/themes/grimicorn" data-v-c47154f1="">calm Grimicorn</a>, cranked to electric values pulled from <a class="n-link" href="https://grimicorn.dev" target="_blank" data-v-c47154f1="">grimicorn.dev</a>. Saturated, glowing accents on a near-black base — dark-only, loud by design. </p>
-        <div class="reveal flex flex-wrap items-center gap-3" data-v-c47154f1=""><a href="#neon-tools" class="n-btn n-btn-rainbow hex-rainbow-gradient" data-v-c47154f1=""> grab the theme ↓ </a><a href="/themes/grimicorn" class="n-btn n-btn-ghost" data-v-c47154f1=""> back to calm → </a></div>
+        <div class="reveal in hex-text-a7a39c mb-7 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.1em] uppercase" data-v-c47154f1=""><span class="n-rave-dot" data-v-c47154f1=""></span> rave mode: always on </div>
+        <h1 class="reveal in n-rainbow hex-rainbow-gradient text-fluid-neon-title tracking-tightest mb-4 font-mono leading-[0.92] font-bold" data-v-c47154f1=""> Grimicorn Neon </h1>
+        <p class="reveal in hex-text-22d3ee mb-6 font-mono text-[0.9rem] [text-shadow:0_0_18px_rgba(34,211,238,0.5)]" data-v-c47154f1=""> // the grim reaper × unicorn, plugged into the mains </p>
+        <p class="reveal in hex-text-a7a39c mb-8 max-w-[520px] text-[1.02rem] leading-[1.75]" data-v-c47154f1=""> Same hue roles as <a class="n-link" href="/themes/grimicorn" data-v-c47154f1="">calm Grimicorn</a>, cranked to electric values pulled from <a class="n-link" href="https://grimicorn.dev" target="_blank" data-v-c47154f1="">grimicorn.dev</a>. Saturated, glowing accents on a near-black base — dark-only, loud by design. </p>
+        <div class="reveal in flex flex-wrap items-center gap-3" data-v-c47154f1=""><a href="#neon-tools" class="n-btn n-btn-rainbow hex-rainbow-gradient" data-v-c47154f1=""> grab the theme ↓ </a><a href="/themes/grimicorn" class="n-btn n-btn-ghost" data-v-c47154f1=""> back to calm → </a></div>
       </div><!-- live editor preview -->
       <div data-v-c47154f1="" class="reveal-right">
         <div data-v-c47154f1="" class="hex-text-a7a39c mb-3 font-mono text-[0.62rem] tracking-[0.1em] uppercase"> VS Code · syntax </div>
