@@ -13,6 +13,8 @@ const NEON_THEME_DIR = resolve(
   "public",
   "grimicorn-neon-themes",
 );
+const CALM_THEME_DIR = resolve(process.cwd(), "public", "grimicorn-themes");
+const CALM_TOWER_THEME_FILE = "gittower/Grimicorn-Dark.towertheme";
 const BINARY_EXTENSIONS = new Set([".zip"]);
 // keyword blue (now 7B7BFF), faint gray (now A7A39C), hover blue (now 9C9CFF)
 const RETIRED_COLORS = ["2323FF", "75726B", "5A5AFF"];
@@ -20,6 +22,7 @@ const NEON_BLUE = "#7B7BFF";
 // iTerm, Terminal and Prompt store colors as decimal components, not hex
 const RETIRED_COMPONENTS = ["0.13725490196", "0.137254902"];
 const NEW_BLUE_COMPONENTS = ["0.48235294117", "0.482352941"];
+const TOWER_THEME_FILE = "gittower/Grimicorn-Neon.towertheme";
 const COMPONENT_THEME_FILES = [
   "iterm/Grimicorn-Neon.itermcolors",
   "prompt/Grimicorn-Neon.promptTheme",
@@ -50,6 +53,23 @@ function readWithDecodedData(file: string): string {
       Buffer.from(block[1].replace(/\s/g, ""), "base64").toString("latin1"),
   );
   return [content, ...decodedBlocks].join("\n");
+}
+
+function readTowerTheme(
+  directory: string,
+  file: string,
+): Record<string, unknown> {
+  return JSON.parse(readFileSync(join(directory, file), "utf8"));
+}
+
+// Dotted paths catch damage inside nested objects (hexValue, font.name) too
+function keyPaths(value: unknown, prefix = ""): string[] {
+  if (typeof value !== "object" || value === null) {
+    return [prefix];
+  }
+  return Object.entries(value).flatMap(([key, child]) =>
+    keyPaths(child, prefix ? `${prefix}.${key}` : key),
+  );
 }
 
 function containsAny(content: string, needles: string[]): boolean {
@@ -108,5 +128,18 @@ describe("Grimicorn Neon shipped theme colors", () => {
 
     expect(containsAny(content, NEW_BLUE_COMPONENTS)).toBe(true);
     expect(containsAny(content, RETIRED_COMPONENTS)).toBe(false);
+  });
+
+  describe("Git Tower theme", () => {
+    const calmTheme = readTowerTheme(CALM_THEME_DIR, CALM_TOWER_THEME_FILE);
+    const neonTheme = readTowerTheme(NEON_THEME_DIR, TOWER_THEME_FILE);
+
+    it("has the same keys as the calm dark theme", () => {
+      expect(keyPaths(neonTheme).sort()).toEqual(keyPaths(calmTheme).sort());
+    });
+
+    it("is named Grimicorn Neon", () => {
+      expect(neonTheme.name).toBe("Grimicorn Neon");
+    });
   });
 });
