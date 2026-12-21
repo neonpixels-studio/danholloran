@@ -51,9 +51,9 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.0.2",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-eslint-parser": "^10.5.1",
-    "vue-tsc": "^3.4.1",
+    "vue-tsc": "^3.4.3",
     "xml-js": "^1.6.11"
   },
   "dependencies": {
