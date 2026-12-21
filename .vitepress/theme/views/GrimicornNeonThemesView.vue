@@ -4,6 +4,7 @@ import { useGrimicornToolDownloads } from "@composables/useGrimicornToolDownload
 import {
   NEON_HUES,
   NEON_BG,
+  neonLabelHex,
   NEON_TOOLS,
   NEON_PALETTE_HREF,
   NEON_ZIP_HREF,
@@ -220,7 +221,13 @@ const {
           >
             <span
               class="n-chip mb-3 h-12 w-full rounded-[4px]"
-              :class="[colorClass('bg', hue.hex), colorClass('glow', hue.hex)]"
+              :class="[
+                colorClass('bg', hue.hex),
+                colorClass('glow', hue.hex),
+                hue.labelHex
+                  ? ['border', colorClass('border', hue.labelHex)]
+                  : '',
+              ]"
             ></span>
             <span class="hex-text-e7e5e4 font-mono text-[0.82rem] font-bold">{{
               hue.role
@@ -228,7 +235,7 @@ const {
             <span
               class="copy-hex font-mono text-[0.62rem]"
               :class="[
-                colorClass('text', hue.hex),
+                colorClass('text', neonLabelHex(hue)),
                 { 'copy-failed-flash': isCopyFailed(index) },
               ]"
             >

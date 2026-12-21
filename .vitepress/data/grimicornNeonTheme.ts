@@ -16,8 +16,18 @@ export const NEON_HUES: GrimicornNeonHue[] = [
   { role: "Yellow", hex: "#FACC15", usage: "Types · decorators · warnings" },
   { role: "Pink", hex: "#FF2D9B", usage: "Errors · invalid · deletions" },
   { role: "Gray", hex: "#A7A39C", usage: "Comments · muted · inactive" },
-  { role: "Black", hex: "#0A0A0B", usage: "Deepest background · ANSI black" },
+  {
+    role: "Black",
+    hex: "#0A0A0B",
+    usage: "Deepest background · ANSI black",
+    labelHex: "#A7A39C",
+  },
 ];
+
+/** The color a swatch's hex label (and its chip outline) is drawn in. */
+export function neonLabelHex(hue: GrimicornNeonHue): string {
+  return hue.labelHex ?? hue.hex;
+}
 
 /** Near-black background scale, deepest to raised. */
 export const NEON_BG = [

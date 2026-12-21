@@ -10,6 +10,8 @@ export interface GrimicornNeonHue {
   role: string;
   hex: string;
   usage: string;
+  /** Readable label color for a hue too dark to read on the swatch card. */
+  labelHex?: string;
 }
 
 export type GrimicornToolKind =
