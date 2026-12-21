@@ -91,7 +91,20 @@ describe("shared @neon-pixels/packages workflows", () => {
   it("checks scripts-version inputs against the installed version in CI", () => {
     const ci = parse(
       readFileSync(join(WORKFLOWS_DIRECTORY, "ci.yml"), "utf8"),
-    ) as { jobs: Record<string, { steps: { run?: string; if?: string }[] }> };
+    ) as {
+      jobs: Record<
+        string,
+        {
+          if?: string;
+          "continue-on-error"?: boolean;
+          steps: {
+            run?: string;
+            if?: string;
+            "continue-on-error"?: boolean;
+          }[];
+        }
+      >;
+    };
     const ciJob = ci.jobs.ci;
     expect(ciJob, "ci.yml must define a ci job").toBeDefined();
     const checkStep = ciJob.steps.find(
@@ -99,6 +112,9 @@ describe("shared @neon-pixels/packages workflows", () => {
     );
     expect(checkStep).toBeDefined();
     expect(checkStep?.if).toBeUndefined();
+    expect(checkStep?.["continue-on-error"]).toBeFalsy();
+    expect(ciJob.if).toBeUndefined();
+    expect(ciJob["continue-on-error"]).toBeFalsy();
   });
 
   it("audits dev dependencies in the dependency audit", () => {

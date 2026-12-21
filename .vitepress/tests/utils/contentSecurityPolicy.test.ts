@@ -15,7 +15,7 @@ vi.mock("@neon-pixels/security/netlify", () => ({
 const writeHeadersFileMock = vi.mocked(writeHeadersFile);
 
 const DSN_URL = new URL(SENTRY_DSN);
-const PRODUCTION_ENDPOINT_BASE = `${DSN_URL.origin}/api/${DSN_URL.pathname.slice(1)}/security/?sentry_key=${DSN_URL.username}`;
+const EXPECTED_ENDPOINT_BASE = `${DSN_URL.origin}/api/${DSN_URL.pathname.slice(1)}/security/?sentry_key=${DSN_URL.username}`;
 
 describe("cspReportEndpoint", () => {
   it.each([
@@ -25,7 +25,7 @@ describe("cspReportEndpoint", () => {
     [undefined, "development"],
   ])("tags the %s context as %s", (context, environment) => {
     expect(cspReportEndpoint(context)).toBe(
-      `${PRODUCTION_ENDPOINT_BASE}&sentry_environment=${environment}`,
+      `${EXPECTED_ENDPOINT_BASE}&sentry_environment=${environment}`,
     );
   });
 
