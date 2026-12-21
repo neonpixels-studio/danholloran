@@ -26,7 +26,12 @@ export const NEON_HUES: GrimicornNeonHue[] = [
 
 /** The color a swatch's hex label (and its chip outline) is drawn in. */
 export function neonLabelHex(hue: GrimicornNeonHue): string {
-  return hue.labelHex ?? hue.hex;
+  return hue.labelHex || hue.hex;
+}
+
+/** True when the swatch label is drawn in a color other than the hue itself. */
+export function hasLabelOverride(hue: GrimicornNeonHue): boolean {
+  return neonLabelHex(hue) !== hue.hex;
 }
 
 /** Near-black background scale, deepest to raised. */

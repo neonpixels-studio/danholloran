@@ -176,14 +176,11 @@ describe("Grimicorn Neon swatch label contrast", () => {
     expect(contrastRatio(SWATCH_CARD_HEX, SWATCH_CARD_HEX)).toBeCloseTo(1);
   });
 
-  it.each(NEON_HUES.map((hue) => [hue.role, hue]))(
-    "%s label is at least 4.5:1 on the card",
-    (_role, hue) => {
-      expect(
-        contrastRatio(neonLabelHex(hue), SWATCH_CARD_HEX),
-      ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    },
-  );
+  it.each(NEON_HUES)("$role label is at least 4.5:1 on the card", (hue) => {
+    expect(
+      contrastRatio(neonLabelHex(hue), SWATCH_CARD_HEX),
+    ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
 
   it("does not draw the Black label in its own color", () => {
     const black = NEON_HUES.find((hue) => hue.role === "Black");
