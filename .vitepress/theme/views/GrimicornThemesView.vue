@@ -81,37 +81,37 @@ function bgLabelColor(index: number): string {
       >
         <div>
           <div
-            class="reveal text-fg-subtle mb-7 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.1em] uppercase"
+            class="reveal in text-fg-subtle mb-7 flex items-center gap-3 font-mono text-[0.68rem] tracking-[0.1em] uppercase"
           >
             <span class="bg-accent inline-block h-px w-6"></span>
             grim reaper × unicorn
           </div>
           <h1
-            class="reveal text-fluid-theme-title tracking-tightest mb-3 font-mono leading-[0.95] font-bold"
+            class="reveal in text-fluid-theme-title tracking-tightest mb-3 font-mono leading-[0.95] font-bold"
           >
             Grimi<span class="text-outline inline-block">corn</span>
           </h1>
           <p
-            class="reveal text-accent mb-6 font-mono text-[0.82rem] tracking-[0.02em]"
+            class="reveal in text-accent mb-6 font-mono text-[0.82rem] tracking-[0.02em]"
           >
             // a calm, low-fatigue color theme
           </p>
           <p
-            class="reveal text-fg-muted mb-5 max-w-[460px] text-[1.02rem] leading-[1.75]"
+            class="reveal in text-fg-muted mb-5 max-w-[460px] text-[1.02rem] leading-[1.75]"
           >
             Dead, dark, colorful and lively — all at once. A muted blue-gray
             base with soft pastel syntax, tuned over countless late nights so
             nothing on screen ever burns your eyes.
           </p>
           <p
-            class="reveal text-fg-muted mb-8 max-w-[460px] text-[0.92rem] leading-[1.7]"
+            class="reveal in text-fg-muted mb-8 max-w-[460px] text-[0.92rem] leading-[1.7]"
           >
             One palette, ported to everything I work in: VS Code, terminals,
             Obsidian, Claude Code &amp; more — each in matching
             <span class="text-fg">dark</span> and
             <span class="text-fg">light</span> variants.
           </p>
-          <div class="reveal flex flex-wrap items-center gap-3">
+          <div class="reveal in flex flex-wrap items-center gap-3">
             <a
               href="#tools"
               class="btn-base bg-accent-fill border-accent-fill hover:bg-accent-fill-hover hover:border-accent-fill-hover border-2 text-white hover:-translate-y-px"
