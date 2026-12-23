@@ -57,7 +57,7 @@ const COMMIT_ENVIRONMENT = {
 // Runs a step's script the way Actions does (`bash -e`), with stand-ins for the
 // named commands that record their arguments. `gitDiffStatus` is what the
 // stand-in `git diff` exits with: 0 means nothing is staged. `failingCommand`
-// is a command, or a command and subcommand, that exits 1.
+// is the start of a command line that exits 1.
 function runScript(
   script: string,
   environment: Record<string, string>,
@@ -74,8 +74,7 @@ function runScript(
       stub,
       `#!/bin/sh
 echo "${command} $*" >> "${callLog}"
-[ "${command}" = "${failingCommand}" ] && exit 1
-[ "${command} $1" = "${failingCommand}" ] && exit 1
+case "${command} $* " in "${failingCommand || "no failing command"} "*) exit 1 ;; esac
 [ "${command} $1" = "git log" ] && echo "${lastSubject}"
 [ "${command} $1" = "git diff" ] && exit ${gitDiffStatus}
 [ "${command} $1" = "git merge-base" ] && echo merge-base-sha
@@ -216,6 +215,19 @@ describe("image-variants required checks step", () => {
     expect(result.status).not.toBe(0);
     expect(result.calls).toEqual(dispatchCalls("topic", "main"));
   });
+
+  it.each(REQUIRED_CHECK_WORKFLOWS)(
+    "fails the job but tries the rest when only %s is rejected",
+    (file) => {
+      const result = runScript(
+        step.run ?? "",
+        { BRANCH: "topic", BASE_BRANCH: "main" },
+        { failingCommand: `gh workflow run ${file}` },
+      );
+      expect(result.status).not.toBe(0);
+      expect(result.calls).toEqual(dispatchCalls("topic", "main"));
+    },
+  );
 
   it.each(REQUIRED_CHECK_WORKFLOWS)("%s accepts workflow_dispatch", (file) => {
     expect(readWorkflow(file).on).toHaveProperty("workflow_dispatch");
