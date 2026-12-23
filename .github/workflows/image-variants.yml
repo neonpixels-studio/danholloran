@@ -70,8 +70,8 @@ jobs:
           fi
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
-      # workflow_dispatch is the one trigger GITHUB_TOKEN can start. Netlify's
-      # deploy preview is started by Netlify itself.
+      # Unlike push and pull_request, a workflow_dispatch run started with
+      # GITHUB_TOKEN needs no approval. Netlify starts its own deploy preview.
       - name: Start required checks
         if: steps.commit.outputs.committed == 'true'
         env:

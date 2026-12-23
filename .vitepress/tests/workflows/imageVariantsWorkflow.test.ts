@@ -54,20 +54,17 @@ const COMMIT_ENVIRONMENT = {
   RUN_ATTEMPT: "1",
 };
 
-// Runs a step's script the way Actions does (`bash -e`), with stand-ins for the
-// named commands that record their arguments. `gitDiffStatus` is what the
-// stand-in `git diff` exits with: 0 means nothing is staged. `failingCommand`
-// is the start of a command line that exits 1.
-function runScript(
-  script: string,
-  environment: Record<string, string>,
-  { gitDiffStatus = 0, failingCommand = "", lastSubject = "" } = {},
+type StubBehaviour = {
+  gitDiffStatus?: number;
+  failingCommand?: string;
+  lastSubject?: string;
+};
+
+function writeCommandStubs(
+  directory: string,
+  callLog: string,
+  { gitDiffStatus = 0, failingCommand = "", lastSubject = "" }: StubBehaviour,
 ) {
-  const directory = mkdtempSync(join(tmpdir(), "workflow-step-"));
-  const callLog = join(directory, "calls");
-  const outputFile = join(directory, "output");
-  writeFileSync(callLog, "");
-  writeFileSync(outputFile, "");
   ["git", "gh", "node", "npx"].forEach((command) => {
     const stub = join(directory, command);
     writeFileSync(
@@ -83,17 +80,37 @@ exit 0
     );
     chmodSync(stub, 0o755);
   });
-  const { status } = spawnSync("bash", ["-e", "-c", script], {
-    env: {
-      PATH: `${directory}:/usr/bin:/bin`,
-      GITHUB_OUTPUT: outputFile,
-      ...environment,
-    },
-  });
-  const calls = readFileSync(callLog, "utf8").split("\n").filter(Boolean);
-  const output = readFileSync(outputFile, "utf8").trim();
-  rmSync(directory, { recursive: true, force: true });
-  return { status, calls, output };
+}
+
+// Runs a step's script the way Actions does (`bash -e`), with stand-ins for the
+// named commands that record their arguments. `gitDiffStatus` is what the
+// stand-in `git diff` exits with: 0 means nothing is staged. `failingCommand`
+// is the start of a command line that exits 1.
+function runScript(
+  script: string,
+  environment: Record<string, string>,
+  behaviour: StubBehaviour = {},
+) {
+  const directory = mkdtempSync(join(tmpdir(), "workflow-step-"));
+  const callLog = join(directory, "calls");
+  const outputFile = join(directory, "output");
+  try {
+    writeFileSync(callLog, "");
+    writeFileSync(outputFile, "");
+    writeCommandStubs(directory, callLog, behaviour);
+    const { status } = spawnSync("bash", ["-e", "-c", script], {
+      env: {
+        PATH: `${directory}:/usr/bin:/bin`,
+        GITHUB_OUTPUT: outputFile,
+        ...environment,
+      },
+    });
+    const calls = readFileSync(callLog, "utf8").split("\n").filter(Boolean);
+    const output = readFileSync(outputFile, "utf8").trim();
+    return { status, calls, output };
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 describe("image-variants commit step", () => {
@@ -103,14 +120,11 @@ describe("image-variants commit step", () => {
     "Commit variants",
   );
 
-  function runCommitStep(
-    options: Parameters<typeof runScript>[2],
-    runAttempt = "1",
-  ) {
+  function runCommitStep(behaviour: StubBehaviour, runAttempt = "1") {
     return runScript(
       step.run ?? "",
       { ...COMMIT_ENVIRONMENT, RUN_ATTEMPT: runAttempt },
-      options,
+      behaviour,
     );
   }
 
