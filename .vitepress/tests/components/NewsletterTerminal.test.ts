@@ -7,6 +7,7 @@ const newsletterState = {
   email: ref(""),
   status: ref<NewsletterStatus>("idle"),
   errorMessage: ref(""),
+  verificationUrl: ref(""),
   isSubscribedAddress: ref(false),
   subscribe: vi.fn(),
 };
@@ -21,6 +22,7 @@ function resetNewsletterState() {
   newsletterState.email.value = "";
   newsletterState.status.value = "idle";
   newsletterState.errorMessage.value = "";
+  newsletterState.verificationUrl.value = "";
   newsletterState.isSubscribedAddress.value = false;
   newsletterState.subscribe.mockClear();
 }

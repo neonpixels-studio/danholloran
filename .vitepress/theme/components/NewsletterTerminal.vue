@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { useNewsletter } from "@composables/useNewsletter";
 
-const { email, status, errorMessage, isSubscribedAddress, subscribe } =
-  useNewsletter();
+const {
+  email,
+  status,
+  errorMessage,
+  verificationUrl,
+  isSubscribedAddress,
+  subscribe,
+} = useNewsletter();
 </script>
 
 <template>
@@ -48,6 +54,16 @@ const { email, status, errorMessage, isSubscribedAddress, subscribe } =
             </template>
             <template v-else-if="status === 'error'">
               <span class="err">⚠</span> {{ errorMessage }}
+            </template>
+            <template v-else-if="status === 'verification'">
+              <span class="err">⚠</span> {{ errorMessage }}
+              <a
+                :href="verificationUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="nl-term-verify"
+                >Verify your signup</a
+              >
             </template>
           </span>
         </div>
@@ -205,6 +221,11 @@ const { email, status, errorMessage, isSubscribedAddress, subscribe } =
   color: #27c93f;
   font-weight: 700;
   margin-right: 0.3rem;
+}
+
+.nl-term-status .nl-term-verify {
+  color: #c17dff;
+  text-decoration: underline;
 }
 
 .nl-term-status .err {
