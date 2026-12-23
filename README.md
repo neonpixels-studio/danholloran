@@ -85,10 +85,15 @@ changed get re-encoded, and variants for deleted images are pruned.
 
 - **Pull requests:** the Image Variants GitHub Action
   (`.github/workflows/image-variants.yml`) runs on any PR touching
-  `public/images/posts/`, commits the new variants back to the PR branch,
-  and re-dispatches the required `ci`/`lighthouse` checks (pushes made with
-  the Action's own token don't trigger workflows on their own). Nothing to do
-  by hand, including for posts opened by automation.
+  `public/images/posts/` and commits the new variants back to the PR branch.
+  GitHub does not start `push` or `pull_request` runs for a commit pushed with
+  the Action's own token without a person approving them, so the Action then
+  dispatches `ci.yml` (`ci` and `lighthouse`), `dependency-audit.yml`, and
+  `secret-scan.yml` on that branch. Netlify starts its deploy preview on its
+  own. Nothing to do by hand, including for posts opened by automation. A
+  dispatched run checks the branch head rather than its merge with `main`, and
+  the secret scan covers the full history. A branch cut before `ci.yml`
+  accepted `workflow_dispatch` needs `main` merged into it first.
 - **Locally:** `npm run dev` runs `npm run images` first. Run `npm run images`
   directly to regenerate without starting the dev server.
 - **Builds:** `npm run build` only verifies that every post image has current

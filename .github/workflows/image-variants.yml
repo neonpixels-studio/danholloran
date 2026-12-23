@@ -47,9 +47,11 @@ jobs:
       - name: Generate image variants
         run: npm run images
 
-      # The push goes out under a PAT, so it re-triggers the PR's ci/lighthouse
-      # checks on the new head commit on its own. No explicit re-run needed.
+      # The push uses this workflow's GITHUB_TOKEN, and GitHub does not start
+      # push or pull_request runs for it without a person approving them. The
+      # next step dispatches the required checks instead.
       - name: Commit variants
+        id: commit
         run: |
           git add public/image-variants .vitepress/data/imageVariantsManifest.json
           if git diff --cached --quiet; then
@@ -60,3 +62,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Generate responsive image variants"
           git push
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      # workflow_dispatch is the one trigger GITHUB_TOKEN can start. Netlify's
+      # deploy preview is started by Netlify itself.
+      - name: Start required checks
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          for workflow in ci.yml dependency-audit.yml secret-scan.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH"
+          done
