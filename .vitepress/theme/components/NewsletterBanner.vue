@@ -17,7 +17,7 @@ const message = computed(() => {
   if (isSubscribedAddress.value) {
     return "✓ Almost there — check your inbox to confirm your subscription.";
   }
-  if (status.value === "error" || status.value === "verification") {
+  if (status.value === "error" || verificationUrl.value) {
     return `⚠ ${errorMessage.value}`;
   }
   return "";
@@ -112,7 +112,7 @@ const message = computed(() => {
       >
         {{ message }}
         <a
-          v-if="status === 'verification' && !isSubscribedAddress"
+          v-if="verificationUrl"
           :href="verificationUrl"
           target="_blank"
           rel="noopener noreferrer"

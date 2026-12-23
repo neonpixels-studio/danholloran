@@ -711,5 +711,45 @@ describe("useNewsletter", () => {
 
       expect(errorMessage.value).toBe("network error — please try again.");
     });
+
+    async function subscribeQuarantined() {
+      const result = await subscribeAgainst(
+        JSON.stringify({ status: "quarantined", url: VERIFICATION_URL }),
+      );
+      expect(result.verificationUrl.value).toBe(VERIFICATION_URL);
+      return result;
+    }
+
+    it("offers the link only while the quarantined address is entered", async () => {
+      const result = await subscribeQuarantined();
+
+      result.email.value = "other@example.com";
+      expect(result.verificationUrl.value).toBe("");
+
+      result.email.value = ` ${VALID_EMAIL.toUpperCase()} `;
+      expect(result.verificationUrl.value).toBe(VERIFICATION_URL);
+    });
+
+    it("drops the link and subscribes when a retry succeeds", async () => {
+      const result = await subscribeQuarantined();
+      result.fetchSpy.mockResolvedValue(bodyResponse('{"status":"success"}'));
+
+      await result.subscribe();
+
+      expect(result.status.value).toBe("success");
+      expect(result.verificationUrl.value).toBe("");
+      expect(result.isSubscribedAddress.value).toBe(true);
+      expect(result.analytics.events()).toHaveLength(1);
+    });
+
+    it("drops the link when a retry is rejected", async () => {
+      const result = await subscribeQuarantined();
+      result.fetchSpy.mockResolvedValue(bodyResponse('{"status":"failed"}'));
+
+      await result.subscribe();
+
+      expect(result.status.value).toBe("error");
+      expect(result.verificationUrl.value).toBe("");
+    });
   });
 });

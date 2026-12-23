@@ -55,7 +55,7 @@ const {
             <template v-else-if="status === 'error'">
               <span class="err">⚠</span> {{ errorMessage }}
             </template>
-            <template v-else-if="status === 'verification'">
+            <template v-else-if="verificationUrl">
               <span class="err">⚠</span> {{ errorMessage }}
               <a
                 :href="verificationUrl"

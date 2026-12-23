@@ -1,38 +1,12 @@
 import { computed, ref } from "vue";
 import { useAnalytics } from "@composables/useAnalytics";
-import { readKitOutcome, type KitOutcome } from "@utils/kitResponse";
-import { withTimeoutSignal } from "@utils/timeoutSignal";
+import { postToKit, type KitOutcome } from "@utils/kitClient";
 
-const KIT_FORM_ACTION = "https://app.kit.com/forms/9565549/subscriptions";
 const SUBSCRIBE_EVENT = "newsletter_subscribe";
-// Bounds the Kit request so a hung connection aborts and re-enables the form
-// instead of pinning status at "loading" until a page reload.
-const REQUEST_TIMEOUT_MS = 10_000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FAILURE_MESSAGE = "something went wrong — please try again.";
 const NETWORK_ERROR_MESSAGE = "network error — please try again.";
 const VERIFICATION_MESSAGE = "one more step before you are subscribed.";
-
-// Throws on network failure or timeout.
-async function postToKit(emailAddress: string): Promise<KitOutcome> {
-  const timeout = withTimeoutSignal(REQUEST_TIMEOUT_MS);
-  try {
-    const fd = new FormData();
-    fd.append("email_address", emailAddress);
-    const res = await fetch(KIT_FORM_ACTION, {
-      method: "POST",
-      body: fd,
-      headers: { Accept: "application/json" },
-      signal: timeout.signal,
-    });
-    if (!res.ok) {
-      return { kind: "rejected" };
-    }
-    return await readKitOutcome(res);
-  } finally {
-    timeout.clear();
-  }
-}
 
 // Kit treats an address case-insensitively, so normalize before comparing to
 // the address that already succeeded — a case-only re-type is the same signup.
@@ -47,9 +21,8 @@ export function useNewsletter() {
   const email = ref("");
   const status = ref<NewsletterStatus>("idle");
   const errorMessage = ref("");
-  // Kit's page for a quarantined signup; only meaningful while status is
-  // "verification".
-  const verificationUrl = ref("");
+  // The last quarantined signup and Kit's page for verifying it.
+  const quarantined = ref({ address: "", url: "" });
   // Every address that has succeeded on this form instance, so re-typing any
   // earlier one (not just the most recent) still re-affirms without a second
   // POST. A Set in a ref stays deep-reactive in Vue 3, so `.add` retriggers the
@@ -77,7 +50,10 @@ export function useNewsletter() {
       return;
     }
     if (outcome.kind === "quarantined") {
-      verificationUrl.value = outcome.verificationUrl;
+      quarantined.value = {
+        address: normalizeEmail(emailAddress),
+        url: outcome.verificationUrl,
+      };
       errorMessage.value = VERIFICATION_MESSAGE;
       status.value = "verification";
       return;
@@ -86,6 +62,18 @@ export function useNewsletter() {
     subscribedEmails.value.add(normalizeEmail(emailAddress));
     trackEvent(SUBSCRIBE_EVENT);
   }
+
+  // Kit's verification page, offered only while the entered address is the
+  // quarantined one: following it does nothing for any other address.
+  const verificationUrl = computed(() => {
+    if (status.value !== "verification") {
+      return "";
+    }
+    if (quarantined.value.address !== normalizeEmail(email.value)) {
+      return "";
+    }
+    return quarantined.value.url;
+  });
 
   async function subscribe() {
     // One request at a time.
