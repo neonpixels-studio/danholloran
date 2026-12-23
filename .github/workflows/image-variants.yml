@@ -52,16 +52,22 @@ jobs:
       # next step dispatches the required checks instead.
       - name: Commit variants
         id: commit
+        env:
+          COMMIT_MESSAGE: Generate responsive image variants
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        # A re-run finds nothing to commit when an earlier attempt already
+        # pushed, so it reports that commit and its checks get dispatched.
         run: |
           git add public/image-variants .vitepress/data/imageVariantsManifest.json
-          if git diff --cached --quiet; then
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "$COMMIT_MESSAGE"
+            git push
+          elif [ "$RUN_ATTEMPT" -eq 1 ] || [ "$(git log -1 --format=%s)" != "$COMMIT_MESSAGE" ]; then
             echo "Variants already up to date."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Generate responsive image variants"
-          git push
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
       # workflow_dispatch is the one trigger GITHUB_TOKEN can start. Netlify's
@@ -71,7 +77,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
+        # Tries every workflow before failing, so one rejected dispatch does not
+        # leave the others unstarted.
         run: |
-          for workflow in ci.yml dependency-audit.yml secret-scan.yml; do
-            gh workflow run "$workflow" --ref "$BRANCH"
+          status=0
+          gh workflow run ci.yml --ref "$BRANCH" -f base_branch="$BASE_BRANCH" || status=1
+          for workflow in dependency-audit.yml secret-scan.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH" || status=1
           done
+          exit "$status"

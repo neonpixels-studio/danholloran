@@ -9,6 +9,11 @@ on:
     branches: [main, dev]
   # Image Variants dispatches this after committing to a PR branch.
   workflow_dispatch:
+    inputs:
+      base_branch:
+        description: Branch the dispatched branch will merge into
+        type: string
+        required: false
 
 jobs:
   ci:
@@ -44,14 +49,14 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BASE: ${{ github.event.before }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BASE_BRANCH: ${{ inputs.base_branch || github.event.repository.default_branch }}
         run: |
           node scripts/prettier-skip-drafts.mjs --check .
           npx eslint .
           if [ "$EVENT_NAME" = "pull_request" ]; then
             BASE="$PULL_REQUEST_BASE"
           elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            BASE="$(git merge-base "origin/$DEFAULT_BRANCH" HEAD)"
+            BASE="$(git merge-base "origin/$BASE_BRANCH" HEAD)"
           else
             BASE="$PUSH_BASE"
           fi

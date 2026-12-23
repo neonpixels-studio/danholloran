@@ -49,13 +49,19 @@ function findStep(file: string, job: string, name: string): WorkflowStep {
   return step;
 }
 
+const COMMIT_ENVIRONMENT = {
+  COMMIT_MESSAGE: "Generate responsive image variants",
+  RUN_ATTEMPT: "1",
+};
+
 // Runs a step's script the way Actions does (`bash -e`), with stand-ins for the
 // named commands that record their arguments. `gitDiffStatus` is what the
-// stand-in `git diff` exits with: 0 means nothing is staged.
+// stand-in `git diff` exits with: 0 means nothing is staged. `failingCommand`
+// is a command, or a command and subcommand, that exits 1.
 function runScript(
   script: string,
   environment: Record<string, string>,
-  { gitDiffStatus = 0, failingCommand = "" } = {},
+  { gitDiffStatus = 0, failingCommand = "", lastSubject = "" } = {},
 ) {
   const directory = mkdtempSync(join(tmpdir(), "workflow-step-"));
   const callLog = join(directory, "calls");
@@ -69,6 +75,8 @@ function runScript(
       `#!/bin/sh
 echo "${command} $*" >> "${callLog}"
 [ "${command}" = "${failingCommand}" ] && exit 1
+[ "${command} $1" = "${failingCommand}" ] && exit 1
+[ "${command} $1" = "git log" ] && echo "${lastSubject}"
 [ "${command} $1" = "git diff" ] && exit ${gitDiffStatus}
 [ "${command} $1" = "git merge-base" ] && echo merge-base-sha
 exit 0
@@ -96,16 +104,58 @@ describe("image-variants commit step", () => {
     "Commit variants",
   );
 
-  it("reports a commit only after pushing it", () => {
-    const result = runScript(step.run ?? "", {}, { gitDiffStatus: 1 });
+  function runCommitStep(
+    options: Parameters<typeof runScript>[2],
+    runAttempt = "1",
+  ) {
+    return runScript(
+      step.run ?? "",
+      { ...COMMIT_ENVIRONMENT, RUN_ATTEMPT: runAttempt },
+      options,
+    );
+  }
+
+  it("is given the commit message and run attempt", () => {
+    expect(step.env).toEqual({
+      COMMIT_MESSAGE: COMMIT_ENVIRONMENT.COMMIT_MESSAGE,
+      RUN_ATTEMPT: "${{ github.run_attempt }}",
+    });
+  });
+
+  it("reports the commit it pushed", () => {
+    const result = runCommitStep({ gitDiffStatus: 1 });
     expect(result.calls).toContain("git push");
     expect(result.output).toBe("committed=true");
   });
 
+  it("reports no commit when the push is rejected", () => {
+    const result = runCommitStep({
+      gitDiffStatus: 1,
+      failingCommand: "git push",
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.output).toBe("");
+  });
+
   it("reports no commit when the variants are up to date", () => {
-    const result = runScript(step.run ?? "", {}, { gitDiffStatus: 0 });
+    const result = runCommitStep({
+      lastSubject: COMMIT_ENVIRONMENT.COMMIT_MESSAGE,
+    });
     expect(result.status).toBe(0);
     expect(result.calls).not.toContain("git push");
+    expect(result.output).toBe("");
+  });
+
+  it("reports the commit an earlier attempt pushed when re-run", () => {
+    const result = runCommitStep(
+      { lastSubject: COMMIT_ENVIRONMENT.COMMIT_MESSAGE },
+      "2",
+    );
+    expect(result.output).toBe("committed=true");
+  });
+
+  it("reports no commit on a re-run of a branch it did not commit to", () => {
+    const result = runCommitStep({ lastSubject: "Add a post" }, "2");
     expect(result.output).toBe("");
   });
 });
@@ -131,29 +181,40 @@ describe("image-variants required checks step", () => {
     expect(step.env).toEqual({
       GH_TOKEN: "${{ github.token }}",
       BRANCH: "${{ github.head_ref || github.ref_name }}",
+      BASE_BRANCH:
+        "${{ github.base_ref || github.event.repository.default_branch }}",
     });
     expect(step.run).not.toContain("${{");
     const job = readWorkflow("image-variants.yml").jobs["image-variants"];
     expect(job.permissions?.actions).toBe("write");
   });
 
+  function dispatchCalls(branch: string, baseBranch: string): string[] {
+    const [ciWorkflow, ...others] = REQUIRED_CHECK_WORKFLOWS;
+    return [
+      `gh workflow run ${ciWorkflow} --ref ${branch} -f base_branch=${baseBranch}`,
+      ...others.map((file) => `gh workflow run ${file} --ref ${branch}`),
+    ];
+  }
+
   it("dispatches every required check on the branch, without expanding it", () => {
     const branch = "feature/$(exit 1);name";
-    const result = runScript(step.run ?? "", { BRANCH: branch });
-    expect(result.calls).toEqual(
-      REQUIRED_CHECK_WORKFLOWS.map(
-        (workflow) => `gh workflow run ${workflow} --ref ${branch}`,
-      ),
-    );
+    const result = runScript(step.run ?? "", {
+      BRANCH: branch,
+      BASE_BRANCH: "dev",
+    });
+    expect(result.status).toBe(0);
+    expect(result.calls).toEqual(dispatchCalls(branch, "dev"));
   });
 
-  it("fails the job when a dispatch is rejected", () => {
+  it("tries every dispatch, then fails the job, when GitHub rejects them", () => {
     const result = runScript(
       step.run ?? "",
-      { BRANCH: "topic" },
+      { BRANCH: "topic", BASE_BRANCH: "main" },
       { failingCommand: "gh" },
     );
     expect(result.status).not.toBe(0);
+    expect(result.calls).toEqual(dispatchCalls("topic", "main"));
   });
 
   it.each(REQUIRED_CHECK_WORKFLOWS)("%s accepts workflow_dispatch", (file) => {
@@ -166,7 +227,7 @@ describe("ci.yml audit base commit", () => {
   const events = {
     PULL_REQUEST_BASE: "pull-request-sha",
     PUSH_BASE: "push-sha",
-    DEFAULT_BRANCH: "main",
+    BASE_BRANCH: "main",
   };
 
   function auditCall(eventName: string): string | undefined {
@@ -185,7 +246,13 @@ describe("ci.yml audit base commit", () => {
     expect(auditCall(eventName)).toBe(`npx fallow audit --base ${base}`);
   });
 
-  it("measures a dispatched run from where the branch left the default branch", () => {
+  it("is given the dispatch input, falling back to the default branch", () => {
+    expect(step.env?.BASE_BRANCH).toBe(
+      "${{ inputs.base_branch || github.event.repository.default_branch }}",
+    );
+  });
+
+  it("measures a dispatched run from where the branch left its base branch", () => {
     const result = runScript(step.run ?? "", {
       ...events,
       EVENT_NAME: "workflow_dispatch",
