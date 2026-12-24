@@ -1,0 +1,102 @@
+import { xml2js, type ElementCompact } from "xml-js";
+import { SITE_URL } from "./constants";
+
+const SITE_HOST = new URL(SITE_URL).host;
+
+// XML 1.0 forbids these anywhere, CDATA included. Feed readers reject the whole
+// document, but xml-js lets them through.
+// eslint-disable-next-line no-control-regex
+const FORBIDDEN_XML_CHARACTER = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/;
+
+function toList(node: ElementCompact | ElementCompact[] | undefined) {
+  return node === undefined ? [] : [node].flat();
+}
+
+// The `feed` library wraps titles and descriptions in CDATA (split into several
+// sections when the text contains "]]>") and leaves links and guids as text.
+// A repeated element arrives as an array and reads as absent.
+function nodeText(node: ElementCompact | undefined): string {
+  const value = node?._cdata ?? node?._text ?? "";
+  return [value].flat().join("").trim();
+}
+
+// xml-js does not throw on a truncated document. It leaves a parent reference
+// on each unclosed element instead, which makes the result circular.
+function hasUnclosedElement(document: ElementCompact): boolean {
+  try {
+    JSON.stringify(document);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+// Throws a readable reason when the contents are not well-formed XML.
+function parseXml(contents: string): ElementCompact {
+  if (FORBIDDEN_XML_CHARACTER.test(contents)) {
+    throw new Error("forbidden control character");
+  }
+  const document = xml2js(contents, { compact: true }) as ElementCompact;
+  if (hasUnclosedElement(document)) {
+    throw new Error("unclosed element");
+  }
+  return document;
+}
+
+function describeLinkProblem(link: string): string | null {
+  if (!link) {
+    return "has no link";
+  }
+  const url = URL.parse(link);
+  if (url?.protocol === "https:" && url.host === SITE_HOST) {
+    return null;
+  }
+  return `has a link that is not an absolute https URL on ${SITE_HOST}: "${link}"`;
+}
+
+function itemProblems(item: ElementCompact, index: number): string[] {
+  const title = nodeText(item.title);
+  const link = nodeText(item.link);
+  const guid = nodeText(item.guid);
+  const name = `item ${index + 1} ("${title || link || guid || "unnamed"}")`;
+  const problems = [
+    describeLinkProblem(link),
+    guid ? null : "has no guid",
+    title || nodeText(item.description)
+      ? null
+      : "has neither a title nor a description",
+  ];
+  return problems
+    .filter((problem): problem is string => problem !== null)
+    .map((problem) => `${name} ${problem}`);
+}
+
+function channelProblems(
+  document: ElementCompact,
+  minimumItems: number,
+): string[] {
+  const roots = toList(document.rss);
+  const channel = roots[0]?.channel;
+  if (roots.length !== 1 || !channel) {
+    return ["is not a single <rss> document with a <channel>"];
+  }
+  const items = toList(channel.item);
+  if (items.length < minimumItems) {
+    return [`has ${items.length} items, expected at least ${minimumItems}`];
+  }
+  return items.flatMap(itemProblems);
+}
+
+// Returns a description of everything wrong with an RSS feed, or null.
+export function describeFeedProblem(
+  contents: string,
+  minimumItems: number,
+): string | null {
+  try {
+    const problems = channelProblems(parseXml(contents), minimumItems);
+    return problems.join("; ") || null;
+  } catch (error) {
+    const reason = (error as Error).message.replaceAll("\n", " ");
+    return `is not well-formed XML: ${reason}`;
+  }
+}

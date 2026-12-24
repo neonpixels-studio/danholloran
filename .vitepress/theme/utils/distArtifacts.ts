@@ -7,6 +7,7 @@ import {
   loadUnpublishedPostSlugs,
   type PublishedPost,
 } from "./loadPublishedPosts";
+import { describeFeedProblem } from "./feedProblems";
 import { buildNotFoundRecoveryHtml } from "./notFoundRecovery";
 
 const FEED_FILE = "feed.xml";
@@ -16,6 +17,9 @@ const NOT_FOUND_FILE = "404.html";
 const TOPIC_FEEDS_DIRECTORY = "topic";
 const TOPIC_FEED_FILE = "feed.xml";
 export const NOT_FOUND_RECOVERY_LABEL = "the no-JS recovery block";
+const MINIMUM_SITE_FEED_ITEMS = 1;
+// A topic whose posts are all undated still gets a valid, empty feed.
+const MINIMUM_TOPIC_FEED_ITEMS = 0;
 
 type ContentInspector = (_contents: string) => string | null;
 
@@ -34,6 +38,10 @@ export function requireNonEmpty(contents: string): string | null {
   return contents.trim() === "" ? "is empty" : null;
 }
 
+function requireFeed(minimumItems: number): ContentInspector {
+  return (contents) => describeFeedProblem(contents, minimumItems);
+}
+
 function postChecks(posts: PublishedPost[]): DistCheck[] {
   return posts.map((post) => ({
     file: `posts/${post.slug}.html`,
@@ -44,7 +52,7 @@ function postChecks(posts: PublishedPost[]): DistCheck[] {
 function topicFeedChecks(posts: PublishedPost[]): DistCheck[] {
   return topicBuckets(posts).map((bucket) => ({
     file: topicFeedHref(bucket.slug).replace(/^\//, ""),
-    inspect: requireText("<rss"),
+    inspect: requireFeed(MINIMUM_TOPIC_FEED_ITEMS),
   }));
 }
 
@@ -54,7 +62,7 @@ function topicFeedChecks(posts: PublishedPost[]): DistCheck[] {
 export function expectedDistChecks(): DistCheck[] {
   const posts = loadPublishedPosts();
   return [
-    { file: FEED_FILE, inspect: requireText("<item>") },
+    { file: FEED_FILE, inspect: requireFeed(MINIMUM_SITE_FEED_ITEMS) },
     ...topicFeedChecks(posts),
     { file: SITEMAP_FILE, inspect: requireText("<loc>") },
     { file: LLMS_FILE, inspect: requireNonEmpty },

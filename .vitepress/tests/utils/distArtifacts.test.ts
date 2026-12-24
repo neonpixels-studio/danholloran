@@ -103,6 +103,22 @@ describe("expectedDistChecks inspectors", () => {
     ).toBeNull();
   });
 
+  it("parses feed.xml and every topic feed, allowing only topic feeds to be empty", () => {
+    const emptyFeed = "<rss><channel></channel></rss>";
+    const topicFeeds = expectedDistChecks()
+      .map((check) => check.file)
+      .filter((file) => /^topic\/.+\/feed\.xml$/.test(file));
+
+    expect(topicFeeds.length).toBeGreaterThan(0);
+    expect(inspectorFor("feed.xml")(emptyFeed)).not.toBeNull();
+    for (const file of ["feed.xml", ...topicFeeds]) {
+      expect(inspectorFor(file)("<rss><channel>")).toContain("well-formed");
+    }
+    for (const file of topicFeeds) {
+      expect(inspectorFor(file)(emptyFeed)).toBeNull();
+    }
+  });
+
   it("rejects an empty post page", () => {
     const [post] = loadPublishedPosts();
     const inspect = inspectorFor(`posts/${post.slug}.html`);
