@@ -58,12 +58,12 @@ describe("cspReportEndpoint without a usable DSN", () => {
 describe("CSP_DIRECTIVES connect-src", () => {
   const connectSources = CSP_DIRECTIVES["connect-src"];
 
-  it("allows the GA4 regional collect host", () => {
-    expect(connectSources).toContain("https://region1.google-analytics.com");
-  });
-
-  it("allows the host GA4 sends /g/collect measurements to", () => {
-    expect(connectSources).toContain("https://www.google.com");
+  it("lists only same-origin, Kit, and Sentry, leaving analytics to the writer", () => {
+    expect(connectSources).toEqual([
+      "'self'",
+      "https://app.kit.com",
+      DSN_URL.origin,
+    ]);
   });
 
   it("introduces no wildcard or bare scheme source", () => {
@@ -105,6 +105,7 @@ describe("writeSecurityHeaders", () => {
 
     expect(writeHeadersFileMock).toHaveBeenCalledWith("dist", {
       directives: CSP_DIRECTIVES,
+      analytics: true,
       reportEndpoint: cspReportEndpoint("deploy-preview"),
       hstsPreload: true,
       extraDeniedFeatures: EXTRA_DENIED_FEATURES,

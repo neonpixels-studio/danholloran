@@ -33,11 +33,19 @@ const DISABLED_FEATURES = [
 ];
 const SELF_CONNECT_SRC = "'self'";
 const NEWSLETTER_CONNECT_SRC = "https://app.kit.com";
-const ANALYTICS_CONNECT_SOURCES = [
-  "https://www.google-analytics.com",
-  "https://region1.google-analytics.com",
-  "https://www.google.com",
+// The preset covers GA4 regional hosts (region1.google-analytics.com) by wildcard.
+const ANALYTICS_WILDCARD_SOURCES = [
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+];
+const ANALYTICS_IMAGE_SOURCES = [
   "https://www.googletagmanager.com",
+  "https://www.google-analytics.com",
+  ...ANALYTICS_WILDCARD_SOURCES,
+];
+const ANALYTICS_CONNECT_SOURCES = [
+  ...ANALYTICS_IMAGE_SOURCES,
+  "https://www.google.com",
 ];
 const SENTRY_CONNECT_SRC = new URL(SENTRY_DSN).origin;
 const EXPECTED_DIRECTIVES = [
@@ -148,10 +156,12 @@ describe("built _headers connect-src", () => {
     });
   });
 
-  it("uses no wildcard or bare scheme in connect-src", () => {
-    readConnectSrc().forEach((source) => {
-      expect(source).not.toMatch(/\*|^[a-z]+:$/);
-    });
+  it("uses no wildcard or bare scheme beyond the analytics preset's", () => {
+    readConnectSrc()
+      .filter((source) => !ANALYTICS_WILDCARD_SOURCES.includes(source))
+      .forEach((source) => {
+        expect(source).not.toMatch(/\*|^[a-z]+:$/);
+      });
   });
 
   it("allows the Sentry ingest origin so error reports are not CSP-blocked", () => {
@@ -190,11 +200,13 @@ describe("built _headers font and style sources", () => {
 
   it("allows scripts only from self, hashes, and the analytics hosts", () => {
     expect(withoutHashes(readDirective("script-src")).sort()).toEqual(
-      [
-        "'self'",
-        "https://www.google-analytics.com",
-        "https://www.googletagmanager.com",
-      ].sort(),
+      ["'self'", "https://www.googletagmanager.com"].sort(),
+    );
+  });
+
+  it("allows images from self, data URLs, https, and the analytics hosts", () => {
+    expect(readDirective("img-src").sort()).toEqual(
+      ["'self'", "data:", "https:", ...ANALYTICS_IMAGE_SOURCES].sort(),
     );
   });
 
