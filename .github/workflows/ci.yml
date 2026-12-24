@@ -7,13 +7,6 @@ on:
       - "**/*.md"
   pull_request:
     branches: [main, dev]
-  # Image Variants dispatches this after committing to a PR branch.
-  workflow_dispatch:
-    inputs:
-      base_branch:
-        description: Branch the dispatched branch will merge into
-        type: string
-        required: false
 
 jobs:
   ci:
@@ -45,20 +38,13 @@ jobs:
         run: npx --no-install np-sync-templates --stack vitepress --check
 
       - name: Lint
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
-          PUSH_BASE: ${{ github.event.before }}
-          BASE_BRANCH: ${{ inputs.base_branch || github.event.repository.default_branch }}
         run: |
           node scripts/prettier-skip-drafts.mjs --check .
           npx eslint .
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            BASE="$PULL_REQUEST_BASE"
-          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            BASE="$(git merge-base "origin/$BASE_BRANCH" HEAD)"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
           else
-            BASE="$PUSH_BASE"
+            BASE="${{ github.event.before }}"
           fi
           if [ -n "$BASE" ] && git cat-file -e "$BASE" 2>/dev/null; then
             npx fallow audit --base "$BASE"

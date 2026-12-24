@@ -86,14 +86,21 @@ changed get re-encoded, and variants for deleted images are pruned.
 - **Pull requests:** the Image Variants GitHub Action
   (`.github/workflows/image-variants.yml`) runs on any PR touching
   `public/images/posts/` and commits the new variants back to the PR branch.
-  GitHub does not start `push` or `pull_request` runs for a commit pushed with
-  the Action's own token without a person approving them, so the Action then
-  dispatches `ci.yml` (`ci` and `lighthouse`), `dependency-audit.yml`, and
-  `secret-scan.yml` on that branch. Netlify starts its deploy preview on its
-  own. Nothing to do by hand, including for posts opened by automation. A
-  dispatched run checks the branch head rather than its merge with `main`, and
-  the secret scan covers the full history. A branch cut before `ci.yml`
-  accepted `workflow_dispatch` needs `main` merged into it first.
+  It pushes with the `IMAGE_VARIANTS_TOKEN` secret, so the required checks and
+  the other pull request workflows start on that commit like on any other push.
+  The push starts Image Variants once more, which finds nothing to commit.
+  Nothing to do by hand, including for posts opened by automation. Pull
+  requests from forks are skipped, and Dependabot runs cannot read Actions
+  secrets.
+  - **The secret:** a repository Actions secret holding a fine-grained personal
+    access token limited to this repository, with **Contents: Read and write**.
+    Only the `commit-variants` job receives it. That job runs no code from
+    `npm ci` or `npm run images`; those run in a separate job that hands over
+    the variant changes as a patch.
+  - **When it expires:** the `commit-variants` job fails and names
+    `IMAGE_VARIANTS_TOKEN`. Generate a new token with the same access, run
+    `gh secret set IMAGE_VARIANTS_TOKEN` and paste it at the prompt, then
+    re-run the failed job.
 - **Locally:** `npm run dev` runs `npm run images` first. Run `npm run images`
   directly to regenerate without starting the dev server.
 - **Builds:** `npm run build` only verifies that every post image has current

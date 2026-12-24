@@ -18,20 +18,25 @@ concurrency:
   group: image-variants-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
+# Two jobs so the push token never shares a runner with code from the pull
+# request: `npm ci` and `npm run images` can change the environment and git
+# config of every later step in their job.
 jobs:
   image-variants:
-    # A fork's PR token can't push back to the fork's branch.
+    # A fork's pull request gets no secrets, so it can't push back.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
-      actions: write
+      contents: read
+    outputs:
+      changed: ${{ steps.export.outputs.changed }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -47,43 +52,72 @@ jobs:
       - name: Generate image variants
         run: npm run images
 
-      # The push uses this workflow's GITHUB_TOKEN, and GitHub does not start
-      # push or pull_request runs for it without a person approving them. The
-      # next step dispatches the required checks instead.
-      - name: Commit variants
-        id: commit
-        env:
-          COMMIT_MESSAGE: Generate responsive image variants
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        # A re-run finds nothing to commit when an earlier attempt already
-        # pushed, so it reports that commit and its checks get dispatched.
+      - name: Export variant changes
+        id: export
         run: |
           git add public/image-variants .vitepress/data/imageVariantsManifest.json
-          if ! git diff --cached --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "$COMMIT_MESSAGE"
-            git push
-          elif [ "$RUN_ATTEMPT" -eq 1 ] || [ "$(git log -1 --format=%s)" != "$COMMIT_MESSAGE" ]; then
+          if git diff --cached --quiet; then
             echo "Variants already up to date."
             exit 0
           fi
-          echo "committed=true" >> "$GITHUB_OUTPUT"
+          git diff --cached --binary --output="$RUNNER_TEMP/variants.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
 
-      # Unlike push and pull_request, a workflow_dispatch run started with
-      # GITHUB_TOKEN needs no approval. Netlify starts its own deploy preview.
-      - name: Start required checks
-        if: steps.commit.outputs.committed == 'true'
+      - name: Upload variant changes
+        if: steps.export.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: image-variants-patch
+          path: ${{ runner.temp }}/variants.patch
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  commit-variants:
+    needs: image-variants
+    if: needs.image-variants.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+
+      - name: Download variant changes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: image-variants-patch
+          path: ${{ runner.temp }}
+
+      # Pushed with IMAGE_VARIANTS_TOKEN because GitHub holds the pull_request
+      # runs for a GITHUB_TOKEN push until a person approves them. The push also
+      # starts this workflow again, which finds nothing to commit.
+      - name: Commit and push variants
         env:
-          GH_TOKEN: ${{ github.token }}
+          IMAGE_VARIANTS_TOKEN: ${{ secrets.IMAGE_VARIANTS_TOKEN }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
-          BASE_BRANCH: ${{ github.base_ref || github.event.repository.default_branch }}
-        # Tries every workflow before failing, so one rejected dispatch does not
-        # leave the others unstarted.
+          COMMIT_MESSAGE: Generate responsive image variants
         run: |
-          status=0
-          gh workflow run ci.yml --ref "$BRANCH" -f base_branch="$BASE_BRANCH" || status=1
-          for workflow in dependency-audit.yml secret-scan.yml; do
-            gh workflow run "$workflow" --ref "$BRANCH" || status=1
-          done
-          exit "$status"
+          if [ -z "$IMAGE_VARIANTS_TOKEN" ]; then
+            echo "::error::The IMAGE_VARIANTS_TOKEN secret is empty or not available to this run. See Responsive post images in README.md."
+            exit 1
+          fi
+          git apply --index \
+            --include='public/image-variants/*' \
+            --include=.vitepress/data/imageVariantsManifest.json \
+            "$RUNNER_TEMP/variants.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$COMMIT_MESSAGE"
+          # Single quotes keep the token out of the command line: git's helper
+          # shell reads it from the environment.
+          credential_helper='!f() { echo username=x-access-token; echo "password=$IMAGE_VARIANTS_TOKEN"; }; f'
+          if ! git -c credential.helper= -c "credential.helper=$credential_helper" \
+            push "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"; then
+            echo "::error::Push failed. IMAGE_VARIANTS_TOKEN may be expired or missing Contents read and write (or the branch moved). See Responsive post images in README.md."
+            exit 1
+          fi
