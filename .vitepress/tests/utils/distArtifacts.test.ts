@@ -7,6 +7,7 @@ import {
   findDistProblems,
   findUnpublishedPostLeaks,
   NOT_FOUND_RECOVERY_LABEL,
+  requireFeed,
   requireNonEmpty,
   requireText,
   type DistCheck,
@@ -17,8 +18,8 @@ import { buildNotFoundRecoveryHtml } from "../../theme/utils/notFoundRecovery";
 const FIXTURE_POST = "posts/example.html";
 const FIXTURE_TOPIC_FEED = "topic/example/feed.xml";
 const FIXTURE_CHECKS: DistCheck[] = [
-  { file: "feed.xml", inspect: requireText("<item>") },
-  { file: FIXTURE_TOPIC_FEED, inspect: requireText("<rss") },
+  { file: "feed.xml", inspect: requireFeed(1) },
+  { file: FIXTURE_TOPIC_FEED, inspect: requireFeed(0) },
   { file: "sitemap.xml", inspect: requireText("<loc>") },
   { file: "llms.txt", inspect: requireNonEmpty },
   {
@@ -27,6 +28,10 @@ const FIXTURE_CHECKS: DistCheck[] = [
   },
   { file: FIXTURE_POST, inspect: requireNonEmpty },
 ];
+
+const EMPTY_FEED = "<rss><channel></channel></rss>";
+const FIXTURE_URL = "https://danholloran.me/posts/example";
+const FIXTURE_FEED = `<rss><channel><item><title>Example</title><link>${FIXTURE_URL}</link><guid>${FIXTURE_URL}</guid></item></channel></rss>`;
 
 let outDir = "";
 
@@ -44,10 +49,10 @@ function validContents(file: string): string {
     return "<urlset><url><loc>https://example.com/</loc></url></urlset>";
   }
   if (file === "feed.xml") {
-    return "<rss><channel><item></item></channel></rss>";
+    return FIXTURE_FEED;
   }
   if (file.endsWith("/feed.xml")) {
-    return "<rss></rss>";
+    return EMPTY_FEED;
   }
   return "content";
 }
@@ -103,6 +108,34 @@ describe("expectedDistChecks inspectors", () => {
     ).toBeNull();
   });
 
+  it("parses feed.xml and every topic feed", () => {
+    const topicFeeds = expectedDistChecks()
+      .map((check) => check.file)
+      .filter((file) => /^topic\/.+\/feed\.xml$/.test(file));
+
+    expect(topicFeeds.length).toBeGreaterThan(0);
+    for (const file of ["feed.xml", ...topicFeeds]) {
+      expect(inspectorFor(file)("<rss><channel>")).toContain("well-formed");
+    }
+  });
+
+  it("requires items unless every post in the topic is undated", () => {
+    const checks = expectedDistChecks([
+      { slug: "dated", body: "", sortTime: 1, topic: "dated" },
+      {
+        slug: "undated",
+        body: "",
+        sortTime: Number.MIN_SAFE_INTEGER,
+        topic: "undated",
+      },
+    ]);
+    const problemFor = (file: string) =>
+      checks.find((check) => check.file === file)!.inspect(EMPTY_FEED);
+
+    expect(problemFor("topic/dated/feed.xml")).not.toBeNull();
+    expect(problemFor("topic/undated/feed.xml")).toBeNull();
+  });
+
   it("rejects an empty post page", () => {
     const [post] = loadPublishedPosts();
     const inspect = inspectorFor(`posts/${post.slug}.html`);
@@ -151,7 +184,7 @@ describe("findDistProblems", () => {
     writeCompleteDist();
     writeDistFile(FIXTURE_TOPIC_FEED, "");
     expect(findDistProblems(outDir, FIXTURE_CHECKS)).toEqual([
-      `${FIXTURE_TOPIC_FEED} does not contain <rss`,
+      `${FIXTURE_TOPIC_FEED} is not a single <rss> document with a single <channel>`,
     ]);
   });
 
@@ -190,9 +223,9 @@ describe("findDistProblems", () => {
 
   it("reports an empty feed", () => {
     writeCompleteDist();
-    writeDistFile("feed.xml", "<rss><channel></channel></rss>");
+    writeDistFile("feed.xml", EMPTY_FEED);
     expect(findDistProblems(outDir, FIXTURE_CHECKS)).toEqual([
-      "feed.xml does not contain <item>",
+      "feed.xml has 0 items, expected at least 1",
     ]);
   });
 

@@ -3,10 +3,12 @@ import { join } from "path";
 import { topicFeedHref } from "./archive";
 import { topicBuckets } from "./archivePaths";
 import {
+  hasUsableDate,
   loadPublishedPosts,
   loadUnpublishedPostSlugs,
   type PublishedPost,
 } from "./loadPublishedPosts";
+import { describeFeedProblem } from "./feedProblems";
 import { buildNotFoundRecoveryHtml } from "./notFoundRecovery";
 
 const FEED_FILE = "feed.xml";
@@ -16,6 +18,9 @@ const NOT_FOUND_FILE = "404.html";
 const TOPIC_FEEDS_DIRECTORY = "topic";
 const TOPIC_FEED_FILE = "feed.xml";
 export const NOT_FOUND_RECOVERY_LABEL = "the no-JS recovery block";
+const MINIMUM_DATED_FEED_ITEMS = 1;
+// A topic whose posts are all undated still gets a valid, empty feed.
+const MINIMUM_UNDATED_FEED_ITEMS = 0;
 
 type ContentInspector = (_contents: string) => string | null;
 
@@ -34,6 +39,10 @@ export function requireNonEmpty(contents: string): string | null {
   return contents.trim() === "" ? "is empty" : null;
 }
 
+export function requireFeed(minimumItems: number): ContentInspector {
+  return (contents) => describeFeedProblem(contents, minimumItems);
+}
+
 function postChecks(posts: PublishedPost[]): DistCheck[] {
   return posts.map((post) => ({
     file: `posts/${post.slug}.html`,
@@ -42,19 +51,27 @@ function postChecks(posts: PublishedPost[]): DistCheck[] {
 }
 
 function topicFeedChecks(posts: PublishedPost[]): DistCheck[] {
+  const datedSlugs = new Set(
+    topicBuckets(posts.filter(hasUsableDate)).map((bucket) => bucket.slug),
+  );
   return topicBuckets(posts).map((bucket) => ({
     file: topicFeedHref(bucket.slug).replace(/^\//, ""),
-    inspect: requireText("<rss"),
+    inspect: requireFeed(
+      datedSlugs.has(bucket.slug)
+        ? MINIMUM_DATED_FEED_ITEMS
+        : MINIMUM_UNDATED_FEED_ITEMS,
+    ),
   }));
 }
 
 // Everything `vitepress build` (including config.ts `buildEnd`) must leave in
 // the output directory, derived from the same loaders the generators use so a
 // newly published post or topic is expected automatically.
-export function expectedDistChecks(): DistCheck[] {
-  const posts = loadPublishedPosts();
+export function expectedDistChecks(
+  posts: PublishedPost[] = loadPublishedPosts(),
+): DistCheck[] {
   return [
-    { file: FEED_FILE, inspect: requireText("<item>") },
+    { file: FEED_FILE, inspect: requireFeed(MINIMUM_DATED_FEED_ITEMS) },
     ...topicFeedChecks(posts),
     { file: SITEMAP_FILE, inspect: requireText("<loc>") },
     { file: LLMS_FILE, inspect: requireNonEmpty },
