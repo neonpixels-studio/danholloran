@@ -103,6 +103,8 @@ SOCIAL_STATE_DIR=/tmp/social-state node scripts/social/run.mjs
 - **Announce something again:** remove its slug.
 - **Turning a platform on late:** it catches up on everything since December 10, 2026, oldest first, one per run. Newer posts wait on every platform until it has caught up.
 
+A post still unannounced on a turned-on platform more than 3 days after its publish time fails every run until it is announced or skipped (`UNANNOUNCED_LIMIT_DAYS` in `config.mjs`). The run summary names the post, the platform, and the reason: the page returns 404, the live check fails, the post has no usable title or description, the platform failed, or the post is still waiting behind older ones. That includes the catch-up after turning a platform on late. Dry runs and platforms with none of their secrets set never fail this way.
+
 A failed run opens or updates a `social-post-failure` issue assigned to `grimicorn`. The next successful run closes it.
 
 ## Seeding

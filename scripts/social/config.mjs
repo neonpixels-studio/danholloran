@@ -5,6 +5,11 @@ export const LEDGER_FILE = "posted.json";
 export const X_TOKEN_FILE = "x-token.json";
 export const STATE_BRANCH = "social-state";
 export const REQUEST_TIMEOUT_MS = 30_000;
+// A post still unannounced this long after publishing fails the run, which
+// files the social-post-failure issue.
+export const UNANNOUNCED_LIMIT_DAYS = 3;
+export const UNANNOUNCED_LIMIT_MS =
+  UNANNOUNCED_LIMIT_DAYS * 24 * 60 * 60 * 1000;
 
 export const PLATFORM = {
   BLUESKY: "bluesky",

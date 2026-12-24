@@ -1,6 +1,7 @@
 import { PLATFORMS, RESULT } from "./config.mjs";
 import { recordPosted } from "./ledger.mjs";
 import { PAGE_STATUS, checkLivePage } from "./livePage.mjs";
+import { SKIP_REASON, noteSkip, reportOverdue } from "./overdue.mjs";
 import { isUnposted, selectUnposted } from "./posts.mjs";
 import { StateSaveError } from "./stateBranch.mjs";
 import { buildText } from "./text.mjs";
@@ -30,10 +31,14 @@ function hasCredentials({ platform, names, environment, report }) {
 
 // Returns the page's Open Graph tags, or null when the post has to wait for a
 // later run.
-async function readLivePage({ post, checkPage, report }) {
+async function readLivePage({ post, platforms, checkPage, session }) {
   const page = await checkPage(post.url);
+  if (page.status === PAGE_STATUS.NOT_LIVE) {
+    noteSkip(session, platforms, post, SKIP_REASON.NOT_FOUND);
+  }
   if (page.status === PAGE_STATUS.ERROR) {
-    report.add({
+    noteSkip(session, platforms, post, SKIP_REASON.liveCheck(page.reason));
+    session.report.add({
       platform: ALL_PLATFORMS,
       slug: post.slug,
       result: RESULT.WARNING,
@@ -63,6 +68,7 @@ async function announceOnPlatform({ platform, post, openGraph, session }) {
   const { report } = session;
   const text = buildText(platform, post);
   if (!text) {
+    noteSkip(session, [platform], post, SKIP_REASON.NO_TEXT);
     report.add({
       platform,
       slug: post.slug,
@@ -113,14 +119,19 @@ async function announceOrReport({ platform, post, openGraph, session }) {
 
 // Returns whether any platform announced the post.
 async function announcePost({ post, checkPage, session }) {
-  const { ledger, report } = session;
+  const { ledger } = session;
   const platforms = session.platforms.filter((platform) =>
     isUnposted({ post, ledger, platform }),
   );
   if (platforms.length === 0) {
     return false;
   }
-  const openGraph = await readLivePage({ post, checkPage, report });
+  const openGraph = await readLivePage({
+    post,
+    platforms,
+    checkPage,
+    session,
+  });
   if (!openGraph) {
     return false;
   }
@@ -151,6 +162,14 @@ function selectPlatforms({ clients, environment, dryRun, report }) {
   );
 }
 
+async function announceNextPost({ posts, checkPage, session }) {
+  for (const post of posts) {
+    if (await announcePost({ post, checkPage, session })) {
+      return;
+    }
+  }
+}
+
 // Each run announces one post, on every platform that still needs it, so no feed
 // gets several in a row. A post that nothing could announce is passed over, so
 // one broken platform cannot hold up the others.
@@ -177,10 +196,12 @@ export async function runCrossPost({
     report,
     environment,
     dryRun,
+    skipReasons: new Map(),
   };
-  for (const post of selectUnposted({ posts, ledger, platforms, now })) {
-    if (await announcePost({ post, checkPage, session })) {
-      return;
-    }
+  const unposted = selectUnposted({ posts, ledger, platforms, now });
+  await announceNextPost({ posts: unposted, checkPage, session });
+  // A dry run cannot tell which platforms are turned on.
+  if (!dryRun) {
+    reportOverdue({ posts: unposted, platforms, session, now });
   }
 }
