@@ -8,6 +8,13 @@ const SITE_HOST = new URL(SITE_URL).host;
 // eslint-disable-next-line no-control-regex
 const FORBIDDEN_XML_CHARACTER = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/;
 
+// Text inside these is not markup, so it is removed before the checks below.
+const CDATA_AND_COMMENTS = /<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g;
+// xml-js silently accepts HTML entities such as &nbsp; that XML does not define.
+const UNDEFINED_ENTITY = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/;
+// An unterminated comment or CDATA section after the root also goes unreported.
+const CLOSING_ROOT_TAG = /<\/rss\s*>\s*$/;
+
 function toList(node: ElementCompact | ElementCompact[] | undefined) {
   return node === undefined ? [] : [node].flat();
 }
@@ -39,6 +46,13 @@ function parseXml(contents: string): ElementCompact {
   const document = xml2js(contents, { compact: true }) as ElementCompact;
   if (hasUnclosedElement(document)) {
     throw new Error("unclosed element");
+  }
+  const markup = contents.replace(CDATA_AND_COMMENTS, "");
+  if (UNDEFINED_ENTITY.test(markup)) {
+    throw new Error("undefined entity");
+  }
+  if (document.rss && !CLOSING_ROOT_TAG.test(markup)) {
+    throw new Error("content is cut off after the root element");
   }
   return document;
 }
@@ -76,11 +90,11 @@ function channelProblems(
   minimumItems: number,
 ): string[] {
   const roots = toList(document.rss);
-  const channel = roots[0]?.channel;
-  if (roots.length !== 1 || !channel) {
-    return ["is not a single <rss> document with a <channel>"];
+  const channels = toList(roots[0]?.channel);
+  if (roots.length !== 1 || channels.length !== 1) {
+    return ["is not a single <rss> document with a single <channel>"];
   }
-  const items = toList(channel.item);
+  const items = toList(channels[0].item);
   if (items.length < minimumItems) {
     return [`has ${items.length} items, expected at least ${minimumItems}`];
   }

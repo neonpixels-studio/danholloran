@@ -3,6 +3,7 @@ import { join } from "path";
 import { topicFeedHref } from "./archive";
 import { topicBuckets } from "./archivePaths";
 import {
+  hasUsableDate,
   loadPublishedPosts,
   loadUnpublishedPostSlugs,
   type PublishedPost,
@@ -17,9 +18,9 @@ const NOT_FOUND_FILE = "404.html";
 const TOPIC_FEEDS_DIRECTORY = "topic";
 const TOPIC_FEED_FILE = "feed.xml";
 export const NOT_FOUND_RECOVERY_LABEL = "the no-JS recovery block";
-const MINIMUM_SITE_FEED_ITEMS = 1;
+const MINIMUM_DATED_FEED_ITEMS = 1;
 // A topic whose posts are all undated still gets a valid, empty feed.
-const MINIMUM_TOPIC_FEED_ITEMS = 0;
+const MINIMUM_UNDATED_FEED_ITEMS = 0;
 
 type ContentInspector = (_contents: string) => string | null;
 
@@ -50,19 +51,27 @@ function postChecks(posts: PublishedPost[]): DistCheck[] {
 }
 
 function topicFeedChecks(posts: PublishedPost[]): DistCheck[] {
+  const datedSlugs = new Set(
+    topicBuckets(posts.filter(hasUsableDate)).map((bucket) => bucket.slug),
+  );
   return topicBuckets(posts).map((bucket) => ({
     file: topicFeedHref(bucket.slug).replace(/^\//, ""),
-    inspect: requireFeed(MINIMUM_TOPIC_FEED_ITEMS),
+    inspect: requireFeed(
+      datedSlugs.has(bucket.slug)
+        ? MINIMUM_DATED_FEED_ITEMS
+        : MINIMUM_UNDATED_FEED_ITEMS,
+    ),
   }));
 }
 
 // Everything `vitepress build` (including config.ts `buildEnd`) must leave in
 // the output directory, derived from the same loaders the generators use so a
 // newly published post or topic is expected automatically.
-export function expectedDistChecks(): DistCheck[] {
-  const posts = loadPublishedPosts();
+export function expectedDistChecks(
+  posts: PublishedPost[] = loadPublishedPosts(),
+): DistCheck[] {
   return [
-    { file: FEED_FILE, inspect: requireFeed(MINIMUM_SITE_FEED_ITEMS) },
+    { file: FEED_FILE, inspect: requireFeed(MINIMUM_DATED_FEED_ITEMS) },
     ...topicFeedChecks(posts),
     { file: SITEMAP_FILE, inspect: requireText("<loc>") },
     { file: LLMS_FILE, inspect: requireNonEmpty },

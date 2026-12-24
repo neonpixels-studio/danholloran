@@ -26,6 +26,11 @@ describe("describeFeedProblem", () => {
     );
   });
 
+  it("accepts entities inside CDATA and comments after the root", () => {
+    const item = `<title><![CDATA[A&nbsp;B]]></title>${LINK}${GUID}`;
+    expect(describeFeedProblem(`${feed(item)}<!-- end -->\n`, 1)).toBeNull();
+  });
+
   it.each([
     ["a bare ampersand", feed(`<title>A & B</title>${LINK}${GUID}`)],
     ["a mismatched tag", "<rss><channel></rss>"],
@@ -33,6 +38,9 @@ describe("describeFeedProblem", () => {
     ["a truncated closing tag", "<rss><channel></channel></rss"],
     ["a control character", feed(`<title><![CDATA[A\u0008]]></title>`)],
     ["text after the root", `${feed()}junk`],
+    ["an HTML entity", feed(`<title>A&nbsp;B</title>${LINK}${GUID}`)],
+    ["an unterminated comment after the root", `${feed()}<!-- cut`],
+    ["an unterminated CDATA section after the root", `${feed()}<![CDATA[cut`],
   ])("rejects %s as malformed", (_case, xml) => {
     expect(describeFeedProblem(xml, 0)).toMatch(/^is not well-formed XML: /);
   });
@@ -42,9 +50,10 @@ describe("describeFeedProblem", () => {
     ["an HTML page", "<html></html>"],
     ["a feed without a channel", "<rss></rss>"],
     ["two root elements", feed() + "<rss></rss>"],
+    ["two channels", "<rss><channel></channel><channel></channel></rss>"],
   ])("rejects %s", (_case, xml) => {
     expect(describeFeedProblem(xml, 0)).toBe(
-      "is not a single <rss> document with a <channel>",
+      "is not a single <rss> document with a single <channel>",
     );
   });
 

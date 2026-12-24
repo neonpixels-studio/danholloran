@@ -103,20 +103,33 @@ describe("expectedDistChecks inspectors", () => {
     ).toBeNull();
   });
 
-  it("parses feed.xml and every topic feed, allowing only topic feeds to be empty", () => {
-    const emptyFeed = "<rss><channel></channel></rss>";
+  it("parses feed.xml and every topic feed", () => {
     const topicFeeds = expectedDistChecks()
       .map((check) => check.file)
       .filter((file) => /^topic\/.+\/feed\.xml$/.test(file));
 
     expect(topicFeeds.length).toBeGreaterThan(0);
-    expect(inspectorFor("feed.xml")(emptyFeed)).not.toBeNull();
     for (const file of ["feed.xml", ...topicFeeds]) {
       expect(inspectorFor(file)("<rss><channel>")).toContain("well-formed");
     }
-    for (const file of topicFeeds) {
-      expect(inspectorFor(file)(emptyFeed)).toBeNull();
-    }
+  });
+
+  it("requires items unless every post in the topic is undated", () => {
+    const emptyFeed = "<rss><channel></channel></rss>";
+    const checks = expectedDistChecks([
+      { slug: "dated", body: "", sortTime: 1, topic: "dated" },
+      {
+        slug: "undated",
+        body: "",
+        sortTime: Number.MIN_SAFE_INTEGER,
+        topic: "undated",
+      },
+    ]);
+    const problemFor = (file: string) =>
+      checks.find((check) => check.file === file)!.inspect(emptyFeed);
+
+    expect(problemFor("topic/dated/feed.xml")).not.toBeNull();
+    expect(problemFor("topic/undated/feed.xml")).toBeNull();
   });
 
   it("rejects an empty post page", () => {
