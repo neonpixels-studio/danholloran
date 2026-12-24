@@ -10,10 +10,13 @@ import NewsletterTerminal from "@components/NewsletterTerminal.vue";
 const VALID_EMAIL = "reader@example.com";
 const SECOND_EMAIL = "second@example.com";
 
-function stubOkFetch() {
-  return vi
-    .spyOn(globalThis, "fetch")
-    .mockResolvedValue({ ok: true } as Response);
+const VERIFICATION_URL = "https://app.kit.com/forms/guard";
+
+function stubOkFetch(body: object = { status: "success" }) {
+  return vi.spyOn(globalThis, "fetch").mockResolvedValue({
+    ok: true,
+    json: async () => body,
+  } as Response);
 }
 
 describe("newsletter form editable after success", () => {
@@ -68,6 +71,28 @@ describe("newsletter form editable after success", () => {
       await wrapper.find("form").trigger("submit");
       await flushPromises();
       expect(fetchSpy).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([
+    ["NewsletterBanner", NewsletterBanner],
+    ["NewsletterTerminal", NewsletterTerminal],
+  ])(
+    "%s links to Kit's verification page when the signup is quarantined",
+    async (_name, component) => {
+      stubOkFetch({ status: "quarantined", url: VERIFICATION_URL });
+      const wrapper = mount(component);
+
+      await wrapper.find("input#email_address").setValue(VALID_EMAIL);
+      await wrapper.find("form").trigger("submit");
+      await flushPromises();
+
+      const link = wrapper.find(`a[href="${VERIFICATION_URL}"]`);
+      expect(link.attributes("rel")).toBe("noopener noreferrer");
+      expect(wrapper.text()).toContain(
+        "one more step before you are subscribed.",
+      );
+      expect(wrapper.find('button[type="submit"]').exists()).toBe(true);
     },
   );
 });

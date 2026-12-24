@@ -9,27 +9,13 @@ const SENTRY_DSN_URL = new URL(SENTRY_DSN);
 
 // Sources on top of the writer's built-in first-party policy, which already
 // covers default-src, object-src, base-uri, form-action, and frame-ancestors.
-const GOOGLE_ANALYTICS_ORIGIN = "https://www.google-analytics.com";
-// GA4 sends collect beacons to a regional host for EU visitors.
-const GOOGLE_ANALYTICS_REGION_ORIGIN = "https://region1.google-analytics.com";
-// GA4 can also send measurements to /g/collect on this host.
-const GOOGLE_ORIGIN = "https://www.google.com";
-const GOOGLE_TAG_MANAGER_ORIGIN = "https://www.googletagmanager.com";
+// The Google Analytics hosts come from the writer's `analytics` option.
 const NEWSLETTER_ORIGIN = "https://app.kit.com";
 const SENTRY_ORIGIN = SENTRY_DSN_URL.origin;
 
 export const CSP_DIRECTIVES = {
-  "script-src": [GOOGLE_TAG_MANAGER_ORIGIN, GOOGLE_ANALYTICS_ORIGIN],
   "img-src": ["'self'", "data:", "https:"],
-  "connect-src": [
-    "'self'",
-    NEWSLETTER_ORIGIN,
-    GOOGLE_ANALYTICS_ORIGIN,
-    GOOGLE_ANALYTICS_REGION_ORIGIN,
-    GOOGLE_ORIGIN,
-    GOOGLE_TAG_MANAGER_ORIGIN,
-    SENTRY_ORIGIN,
-  ],
+  "connect-src": ["'self'", NEWSLETTER_ORIGIN, SENTRY_ORIGIN],
 };
 
 export function cspReportEndpoint(netlifyContext: string | undefined): string {
@@ -64,6 +50,7 @@ export async function writeSecurityHeaders(
 ) {
   const result = await writeHeadersFile(outDir, {
     directives: CSP_DIRECTIVES,
+    analytics: true,
     reportEndpoint: cspReportEndpoint(netlifyContext),
     hstsPreload: true,
     extraDeniedFeatures: EXTRA_DENIED_FEATURES,

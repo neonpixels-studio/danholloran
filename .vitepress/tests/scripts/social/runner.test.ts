@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { UNANNOUNCED_LIMIT_MS } from "../../../../scripts/social/config.mjs";
 import { createReport } from "../../../../scripts/social/report.mjs";
 import { runCrossPost } from "../../../../scripts/social/runner.mjs";
 import { StateSaveError } from "../../../../scripts/social/stateBranch.mjs";
@@ -289,6 +290,136 @@ describe("runCrossPost", () => {
       { result: "failed", detail: "Missing secrets: X_SECRET" },
     ]);
     expect(resultsFor("linkedin")).toMatchObject([{ result: "posted" }]);
+  });
+});
+
+const postAged = (age: number, slug = "a", overrides = {}) =>
+  makePost(slug, { date: new Date(NOW - age).toISOString(), ...overrides });
+
+const overduePost = (slug?: string, overrides?: Record<string, string>) =>
+  postAged(UNANNOUNCED_LIMIT_MS + 1, slug, overrides);
+
+const failuresOf = (report: ReturnType<typeof createReport>) =>
+  report.rows
+    .filter(({ result }) => result === "failed")
+    .map(({ platform, slug, detail }) => [platform, slug, detail]);
+
+const failuresFor = (reason: string, slug = "a", platforms = PLATFORMS) =>
+  platforms.map((platform) => [
+    platform,
+    slug,
+    `Not announced more than 3 days after publishing: ${reason}.`,
+  ]);
+
+describe("overdue announcements", () => {
+  const brokenPages = [
+    [{ status: "not live" }, "the page returns 404"],
+    [
+      { status: "error", reason: "HTTP 503" },
+      "the live check failed (HTTP 503)",
+    ],
+  ] as const;
+
+  it.each(brokenPages)(
+    "fails each platform past the limit when the check says %j",
+    async (page, reason) => {
+      const { run, report } = setup({
+        posts: [overduePost()],
+        checkPage: vi.fn(async () => page),
+      });
+      await run();
+      expect(failuresOf(report)).toEqual(failuresFor(reason));
+    },
+  );
+
+  it.each(brokenPages)(
+    "does not fail up to the limit when the check says %j",
+    async (page) => {
+      const { run, report } = setup({
+        posts: [postAged(UNANNOUNCED_LIMIT_MS)],
+        checkPage: vi.fn(async () => page),
+      });
+      await run();
+      expect(report.hasFailures()).toBe(false);
+    },
+  );
+
+  const noCopy = { title: "My post", description: "" };
+
+  it("fails a post past the limit with no usable text", async () => {
+    const { run, report } = setup({ posts: [overduePost("a", noCopy)] });
+    await run();
+    expect(failuresOf(report)).toEqual(
+      failuresFor("title and description are missing or use a banned word"),
+    );
+  });
+
+  it("only warns about unusable text up to the limit", async () => {
+    const { run, report } = setup({
+      posts: [postAged(UNANNOUNCED_LIMIT_MS, "a", noCopy)],
+    });
+    await run();
+    expect(report.rows.map(({ result }) => result)).toEqual(
+      PLATFORMS.map(() => "warning"),
+    );
+  });
+
+  it("never fails a platform that has no secrets", async () => {
+    const { run, report, resultsFor } = setup({
+      posts: [overduePost()],
+      environment: { X_KEY: "1", LINKEDIN_KEY: "1" },
+      checkPage: vi.fn(async () => ({ status: "not live" })),
+    });
+    await run();
+    expect(resultsFor("bluesky")).toMatchObject([{ result: "warning" }]);
+    expect(failuresOf(report)).toEqual(
+      failuresFor("the page returns 404", "a", ["x", "linkedin"]),
+    );
+  });
+
+  it("fails overdue posts still waiting behind an older one", async () => {
+    const { run, report } = setup({
+      posts: [overduePost("a"), overduePost("b")],
+    });
+    await run();
+    expect(failuresOf(report)).toEqual(
+      failuresFor("it is still waiting behind older posts", "b"),
+    );
+  });
+
+  it("reports a failing platform's other overdue posts once each", async () => {
+    const { run, clients, report } = setup({
+      posts: [overduePost("a"), overduePost("b")],
+    });
+    clients.x.publish.mockRejectedValue(new Error("HTTP 500"));
+    await run();
+    expect(failuresOf(report).filter(([platform]) => platform === "x")).toEqual(
+      [
+        ["x", "a", "HTTP 500"],
+        ...failuresFor("the platform failed earlier in this run", "b", ["x"]),
+      ],
+    );
+  });
+
+  it("does not fail a platform that does not take the topic", async () => {
+    const { run, report } = setup({
+      posts: [overduePost("a", { topic: "finance" })],
+      checkPage: vi.fn(async () => ({ status: "not live" })),
+    });
+    await run();
+    expect(failuresOf(report)).toEqual(
+      failuresFor("the page returns 404", "a", ["bluesky", "x"]),
+    );
+  });
+
+  it("does not fail a dry run", async () => {
+    const { run, report } = setup({
+      posts: [overduePost()],
+      dryRun: true,
+      checkPage: vi.fn(async () => ({ status: "not live" })),
+    });
+    await run();
+    expect(report.rows).toEqual([]);
   });
 });
 
