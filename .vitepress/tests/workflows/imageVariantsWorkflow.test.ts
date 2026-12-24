@@ -285,7 +285,13 @@ describe("image-variants export and push steps", () => {
       },
     );
 
+    expect(result.stdout).toContain("username=x-access-token");
     expect(result.stdout).toContain(`password=${TOKEN}`);
+    // The local test remote never asks for credentials, so check that the push
+    // is actually given the helper.
+    expect(pushStep.run).toContain(
+      '-c credential.helper= -c "credential.helper=$credential_helper" \\\n  push ',
+    );
   });
 });
 

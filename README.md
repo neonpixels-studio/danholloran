@@ -100,7 +100,7 @@ changed get re-encoded, and variants for deleted images are pruned.
   - **When it expires:** the `commit-variants` job fails and names
     `IMAGE_VARIANTS_TOKEN`. Generate a new token with the same access, run
     `gh secret set IMAGE_VARIANTS_TOKEN` and paste it at the prompt, then
-    re-run the failed job.
+    choose **Re-run all jobs** on the failed run.
 - **Locally:** `npm run dev` runs `npm run images` first. Run `npm run images`
   directly to regenerate without starting the dev server.
 - **Builds:** `npm run build` only verifies that every post image has current
