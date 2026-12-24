@@ -8,7 +8,11 @@ const SUBSCRIBE_EVENT = "newsletter_subscribe";
 const TIMEOUT_MS = 10_000;
 
 function okResponse(ok: boolean): Response {
-  return { ok } as Response;
+  return { ok, json: async () => ({ status: "success" }) } as Response;
+}
+
+function bodyResponse(body: string): Response {
+  return new Response(body, { status: 200 });
 }
 
 function stubFetch(ok: boolean): MockInstance {
@@ -624,6 +628,128 @@ describe("useNewsletter", () => {
       expect(fetchSpy).toHaveBeenCalledTimes(2);
       expect(status.value).toBe("success");
       expect(analytics.events()).toHaveLength(1);
+    });
+  });
+
+  describe("the Kit response body", () => {
+    const VERIFICATION_URL = "https://app.kit.com/forms/guard?token=abc";
+
+    async function subscribeAgainst(body: string) {
+      const fetchSpy = vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementation(async () => bodyResponse(body));
+      const analytics = grantAnalytics();
+      const newsletter = useNewsletter();
+      newsletter.email.value = VALID_EMAIL;
+      await newsletter.subscribe();
+      return { ...newsletter, fetchSpy, analytics };
+    }
+
+    it("subscribes and fires the event on status success", async () => {
+      const result = await subscribeAgainst('{"status":"success"}');
+
+      expect(result.status.value).toBe("success");
+      expect(result.isSubscribedAddress.value).toBe(true);
+      expect(result.analytics.events()).toHaveLength(1);
+    });
+
+    it.each([
+      '{"status":"failed","errors":{"messages":["nope"]}}',
+      '{"status":"quarantined"}',
+      '{"status":"quarantined","url":"http://app.kit.com/guard"}',
+      '{"status":"quarantined","url":"https://evil.example/guard"}',
+      '{"status":"quarantined","url":"https://notkit.com/guard"}',
+      '{"status":"quarantined","url":"https://app.kit.com.evil.example/"}',
+      '{"status":"quarantined","url":"javascript:alert(1)"}',
+      '{"status":"quarantined","url":"/relative"}',
+      "{}",
+      "null",
+      "<html>not json</html>",
+      "",
+    ])("shows the error state and allows a retry for %j", async (body) => {
+      const result = await subscribeAgainst(body);
+
+      expect(result.status.value).toBe("error");
+      expect(result.errorMessage.value).toBe(
+        "something went wrong — please try again.",
+      );
+      expect(result.verificationUrl.value).toBe("");
+      expect(result.isSubscribedAddress.value).toBe(false);
+      expect(result.analytics.events()).toHaveLength(0);
+
+      await result.subscribe();
+      expect(result.fetchSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      VERIFICATION_URL,
+      "https://kit.com/guard",
+      "https://app.convertkit.com/guard",
+    ])("offers the verification link %s when quarantined", async (url) => {
+      const result = await subscribeAgainst(
+        JSON.stringify({ status: "quarantined", url }),
+      );
+
+      expect(result.status.value).toBe("verification");
+      expect(result.verificationUrl.value).toBe(url);
+      expect(result.isSubscribedAddress.value).toBe(false);
+      expect(result.analytics.events()).toHaveLength(0);
+
+      await result.subscribe();
+      expect(result.fetchSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it("reports a network error when the body read is aborted", async () => {
+      vi.spyOn(globalThis, "fetch").mockResolvedValue({
+        ok: true,
+        json: () => Promise.reject(new DOMException("aborted", "AbortError")),
+      } as Response);
+      const { email, errorMessage, subscribe } = useNewsletter();
+
+      email.value = VALID_EMAIL;
+      await subscribe();
+
+      expect(errorMessage.value).toBe("network error — please try again.");
+    });
+
+    async function subscribeQuarantined() {
+      const result = await subscribeAgainst(
+        JSON.stringify({ status: "quarantined", url: VERIFICATION_URL }),
+      );
+      expect(result.verificationUrl.value).toBe(VERIFICATION_URL);
+      return result;
+    }
+
+    it("offers the link only while the quarantined address is entered", async () => {
+      const result = await subscribeQuarantined();
+
+      result.email.value = "other@example.com";
+      expect(result.verificationUrl.value).toBe("");
+
+      result.email.value = ` ${VALID_EMAIL.toUpperCase()} `;
+      expect(result.verificationUrl.value).toBe(VERIFICATION_URL);
+    });
+
+    it("drops the link and subscribes when a retry succeeds", async () => {
+      const result = await subscribeQuarantined();
+      result.fetchSpy.mockResolvedValue(bodyResponse('{"status":"success"}'));
+
+      await result.subscribe();
+
+      expect(result.status.value).toBe("success");
+      expect(result.verificationUrl.value).toBe("");
+      expect(result.isSubscribedAddress.value).toBe(true);
+      expect(result.analytics.events()).toHaveLength(1);
+    });
+
+    it("drops the link when a retry is rejected", async () => {
+      const result = await subscribeQuarantined();
+      result.fetchSpy.mockResolvedValue(bodyResponse('{"status":"failed"}'));
+
+      await result.subscribe();
+
+      expect(result.status.value).toBe("error");
+      expect(result.verificationUrl.value).toBe("");
     });
   });
 });

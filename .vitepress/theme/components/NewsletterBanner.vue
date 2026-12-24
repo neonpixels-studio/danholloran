@@ -2,8 +2,14 @@
 import { computed } from "vue";
 import { useNewsletter } from "@composables/useNewsletter";
 
-const { email, status, errorMessage, isSubscribedAddress, subscribe } =
-  useNewsletter();
+const {
+  email,
+  status,
+  errorMessage,
+  verificationUrl,
+  isSubscribedAddress,
+  subscribe,
+} = useNewsletter();
 
 // One source for the live region's text, so its content and padding class can
 // never disagree about whether a message is showing.
@@ -11,7 +17,7 @@ const message = computed(() => {
   if (isSubscribedAddress.value) {
     return "✓ Almost there — check your inbox to confirm your subscription.";
   }
-  if (status.value === "error") {
+  if (status.value === "error" || verificationUrl.value) {
     return `⚠ ${errorMessage.value}`;
   }
   return "";
@@ -105,6 +111,14 @@ const message = computed(() => {
         aria-live="polite"
       >
         {{ message }}
+        <a
+          v-if="verificationUrl"
+          :href="verificationUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline"
+          >Verify your signup</a
+        >
       </div>
     </div>
   </section>
