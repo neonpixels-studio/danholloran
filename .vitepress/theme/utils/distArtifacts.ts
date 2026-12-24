@@ -39,7 +39,7 @@ export function requireNonEmpty(contents: string): string | null {
   return contents.trim() === "" ? "is empty" : null;
 }
 
-function requireFeed(minimumItems: number): ContentInspector {
+export function requireFeed(minimumItems: number): ContentInspector {
   return (contents) => describeFeedProblem(contents, minimumItems);
 }
 

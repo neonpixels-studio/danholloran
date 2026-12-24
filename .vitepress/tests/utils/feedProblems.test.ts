@@ -26,6 +26,11 @@ describe("describeFeedProblem", () => {
     );
   });
 
+  it("accepts astral characters and legal character references", () => {
+    const item = `<title>\u{1F600} &#x1F600; &#169; &amp;</title>${LINK}${GUID}`;
+    expect(describeFeedProblem(feed(item), 1)).toBeNull();
+  });
+
   it("accepts entities inside CDATA and comments after the root", () => {
     const item = `<title><![CDATA[A&nbsp;B]]></title>${LINK}${GUID}`;
     expect(describeFeedProblem(`${feed(item)}<!-- end -->\n`, 1)).toBeNull();
@@ -38,6 +43,9 @@ describe("describeFeedProblem", () => {
     ["a truncated closing tag", "<rss><channel></channel></rss"],
     ["a control character", feed(`<title><![CDATA[A\u0008]]></title>`)],
     ["text after the root", `${feed()}junk`],
+    ["a noncharacter", feed(`<title><![CDATA[A\uFFFF]]></title>`)],
+    ["a forbidden character reference", feed(`<title>A&#8;</title>`)],
+    ["an out-of-range character reference", feed(`<title>&#x110000;</title>`)],
     ["an HTML entity", feed(`<title>A&nbsp;B</title>${LINK}${GUID}`)],
     ["an unterminated comment after the root", `${feed()}<!-- cut`],
     ["an unterminated CDATA section after the root", `${feed()}<![CDATA[cut`],
