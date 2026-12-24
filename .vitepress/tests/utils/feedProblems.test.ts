@@ -58,6 +58,7 @@ describe("describeFeedProblem", () => {
     ["an HTML page", "<html></html>"],
     ["a feed without a channel", "<rss></rss>"],
     ["two root elements", feed() + "<rss></rss>"],
+    ["a foreign root before the feed", "<html></html><rss><channel/></rss>"],
     ["two channels", "<rss><channel></channel><channel></channel></rss>"],
   ])("rejects %s", (_case, xml) => {
     expect(describeFeedProblem(xml, 0)).toBe(
@@ -88,6 +89,19 @@ describe("describeFeedProblem", () => {
     ],
   ])("rejects an item missing %s", (_case, item, problem) => {
     expect(describeFeedProblem(feed(item), 1)).toBe(problem);
+  });
+
+  it("joins a title split across CDATA sections", () => {
+    const title = "<title><![CDATA[A]]><![CDATA[B]]></title>";
+    expect(describeFeedProblem(feed(title + LINK), 1)).toBe(
+      'item 1 ("AB") has no guid',
+    );
+  });
+
+  it("treats a repeated link as absent", () => {
+    expect(describeFeedProblem(feed(TITLE + LINK + LINK + GUID), 1)).toBe(
+      'item 1 ("Example") has no link',
+    );
   });
 
   it("names every bad item by its position", () => {

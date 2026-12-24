@@ -101,9 +101,12 @@ function channelProblems(
   document: ElementCompact,
   minimumItems: number,
 ): string[] {
-  const roots = toList(document.rss);
-  const channels = toList(roots[0]?.channel);
-  if (roots.length !== 1 || channels.length !== 1) {
+  // Keys starting with "_" are xml-js metadata, such as the XML declaration.
+  const roots = Object.keys(document)
+    .filter((key) => !key.startsWith("_"))
+    .flatMap((key) => toList(document[key]).map((node) => ({ key, node })));
+  const channels = toList(roots[0]?.node.channel);
+  if (roots.length !== 1 || roots[0].key !== "rss" || channels.length !== 1) {
     return ["is not a single <rss> document with a single <channel>"];
   }
   const items = toList(channels[0].item);
@@ -113,16 +116,18 @@ function channelProblems(
   return items.flatMap(itemProblems);
 }
 
-// Returns a description of everything wrong with an RSS feed, or null.
+// Returns a description of everything wrong with an RSS feed, or null. Only
+// parse failures are caught, so a bug in the item checks still surfaces.
 export function describeFeedProblem(
   contents: string,
   minimumItems: number,
 ): string | null {
+  let document: ElementCompact;
   try {
-    const problems = channelProblems(parseXml(contents), minimumItems);
-    return problems.join("; ") || null;
+    document = parseXml(contents);
   } catch (error) {
     const reason = (error as Error).message.replaceAll("\n", " ");
     return `is not well-formed XML: ${reason}`;
   }
+  return channelProblems(document, minimumItems).join("; ") || null;
 }
