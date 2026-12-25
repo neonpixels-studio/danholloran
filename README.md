@@ -85,10 +85,22 @@ changed get re-encoded, and variants for deleted images are pruned.
 
 - **Pull requests:** the Image Variants GitHub Action
   (`.github/workflows/image-variants.yml`) runs on any PR touching
-  `public/images/posts/`, commits the new variants back to the PR branch,
-  and re-dispatches the required `ci`/`lighthouse` checks (pushes made with
-  the Action's own token don't trigger workflows on their own). Nothing to do
-  by hand, including for posts opened by automation.
+  `public/images/posts/` and commits the new variants back to the PR branch.
+  It pushes with the `IMAGE_VARIANTS_TOKEN` secret, so the required checks and
+  the other pull request workflows start on that commit like on any other push.
+  The push starts Image Variants once more, which finds nothing to commit.
+  Nothing to do by hand, including for posts opened by automation. Pull
+  requests from forks are skipped, and Dependabot runs cannot read Actions
+  secrets.
+  - **The secret:** a repository Actions secret holding a fine-grained personal
+    access token limited to this repository, with **Contents: Read and write**.
+    Only the `commit-variants` job receives it. That job runs no code from
+    `npm ci` or `npm run images`; those run in a separate job that hands over
+    the variant changes as a patch.
+  - **When it expires:** the `commit-variants` job fails and names
+    `IMAGE_VARIANTS_TOKEN`. Generate a new token with the same access, run
+    `gh secret set IMAGE_VARIANTS_TOKEN` and paste it at the prompt, then
+    choose **Re-run all jobs** on the failed run.
 - **Locally:** `npm run dev` runs `npm run images` first. Run `npm run images`
   directly to regenerate without starting the dev server.
 - **Builds:** `npm run build` only verifies that every post image has current
