@@ -5,7 +5,7 @@ draft: false
 title: "Priced In: Why Markets Can Fall on a Rate Cut and Rally on a Hike"
 image: "/images/posts/priced-in-how-fed-funds-futures-turn-a-price-into-rate-hike-odds.jpg"
 topic: "finance"
-description: "What \"priced in\" means before a Fed meeting, why stocks can fall on a rate cut or rally on a hike, and how much weight a \"93% odds\" headline can bear."
+description: "What priced in means before a Fed meeting, why stocks can fall on a rate cut or rally on a hike, and how much weight a 93% odds headline can bear."
 ---
 
 Every few weeks a headline says something like "markets now see a 93% chance of a Fed hike in December." It reads like a poll, or like someone at the Fed leaked a plan. Neither is true. Nobody was surveyed. That number comes from running a bit of arithmetic on the price of one exchange-traded contract.
