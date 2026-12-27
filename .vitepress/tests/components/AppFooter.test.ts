@@ -49,10 +49,13 @@ describe("AppFooter", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     resetAnalyticsConsentState();
   });
 
   it("renders correctly", () => {
+    // Pins the copyright year the snapshot records.
+    vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
     frontmatterState.value = {};
     const wrapper = shallowMount(AppFooter);
     expect(wrapper.html()).toMatchSnapshot();

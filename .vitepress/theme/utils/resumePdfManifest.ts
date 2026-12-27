@@ -10,11 +10,12 @@ import { dirname, join } from "path";
 // file that feeds the rendered resume, plus the "years of experience" value
 // (computed from the current date, not stored in any file — see
 // EXPERIENCE_BASE_YEAR below), is recorded in a committed marker every time
-// the PDF is re-exported (see `npm run resume:pdf:sync`); this check fails
-// loud when any of it drifts, so an edit to the resume data without a
-// matching PDF export — or a PDF re-export that never actually changed the
-// PDF, or a plain year rollover — can't merge silently. Content hashes, not
-// mtimes: every fresh git clone (CI, Netlify) stamps every file with the
+// the PDF is re-exported (see `npm run resume:pdf:sync`). This check fails
+// when a content hash drifts, so an edit to the resume data without a
+// matching PDF export can't merge silently. A stale years-of-experience value
+// only warns: it changes on January 1st with no commit, and failing on it
+// would block every CI run and deploy until someone re-exported the PDF.
+// Content hashes, not mtimes: every fresh git clone (CI, Netlify) stamps every file with the
 // checkout time, so an mtime comparison would call everything stale.
 
 const PROJECT_ROOT = join(
@@ -64,7 +65,8 @@ export function isForceRequested(
 const EXPERIENCE_BASE_YEAR = 2012;
 
 export function currentExperienceYears(): number {
-  return new Date().getFullYear() - EXPERIENCE_BASE_YEAR;
+  // UTC, so CI, Netlify, and a laptop all agree on when the year rolls over.
+  return new Date().getUTCFullYear() - EXPERIENCE_BASE_YEAR;
 }
 
 export interface ResumePdfManifest {
@@ -141,6 +143,8 @@ export function writeResumePdfManifest(
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+// Content hashes only; the recorded years of experience is checked separately
+// (see warnIfExperienceYearsStale).
 export function isResumePdfUpToDate(
   paths: ResumePdfManifestPaths = DEFAULT_RESUME_PDF_MANIFEST_PATHS,
 ): boolean {
@@ -153,10 +157,21 @@ export function isResumePdfUpToDate(
   if (resumeHash === null || pdfHash === null) {
     return false;
   }
-  return (
-    manifest.resumeHash === resumeHash &&
-    manifest.pdfHash === pdfHash &&
-    manifest.exportedExperienceYears === currentExperienceYears()
+  return manifest.resumeHash === resumeHash && manifest.pdfHash === pdfHash;
+}
+
+function warnIfExperienceYearsStale(manifestPath: string): void {
+  const exportedYears =
+    readResumePdfManifest(manifestPath)?.exportedExperienceYears;
+  const currentYears = currentExperienceYears();
+  if (exportedYears === currentYears) {
+    return;
+  }
+  console.warn(
+    "WARNING: public/dan_holloran_resume.pdf was exported with " +
+      `${exportedYears} years of experience, but it is now ${currentYears}. ` +
+      "Re-run the Claude skill `resume-pdf-export` to regenerate the PDF, " +
+      "then run `npm run resume:pdf:sync` and commit both.",
   );
 }
 
@@ -166,14 +181,14 @@ export function assertResumePdfUpToDate(
   paths: ResumePdfManifestPaths = DEFAULT_RESUME_PDF_MANIFEST_PATHS,
 ): void {
   if (isResumePdfUpToDate(paths)) {
+    warnIfExperienceYearsStale(paths.manifestPath);
     return;
   }
   throw new Error(
     "public/dan_holloran_resume.pdf may be out of sync with the resume " +
-      "data: the content hashes (or the recorded years of experience) in " +
-      "resumePdfManifest.json don't match the current resume source " +
-      "files, the current date, or the PDF's current content — or one of " +
-      "those is missing. Re-run the Claude skill `resume-pdf-export` to " +
+      "data: the content hashes in resumePdfManifest.json don't match the " +
+      "current resume source files or the PDF's current content — or one " +
+      "of those is missing. Re-run the Claude skill `resume-pdf-export` to " +
       "regenerate the PDF, then run `npm run resume:pdf:sync` to record " +
       "the new state, and commit both.",
   );
