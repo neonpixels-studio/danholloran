@@ -121,10 +121,11 @@ everything it reads from (`skills.ts`, `past-locations.json`,
 re-running the Claude skill `resume-pdf-export`. It isn't regenerated
 automatically, since that skill isn't available in CI. To guard against the
 PDF silently going stale, a combined content fingerprint of those source
-files, the PDF's own fingerprint, and the "years of experience" value
-computed from the current UTC year (which no file stores, so a year rollover
-alone can make the PDF stale) are recorded in
-`.vitepress/data/resumePdfManifest.json`:
+files, the PDF's own fingerprint, and the "years of experience" value the
+exporting machine renders from its local year (which no file stores, so a year
+rollover alone can make the PDF stale) are recorded in
+`.vitepress/data/resumePdfManifest.json`. The check compares that value against
+the current UTC year:
 
 1. Edit `resume.ts` (or one of the files it reads from).
 2. Re-run the `resume-pdf-export` skill to regenerate the PDF.

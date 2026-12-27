@@ -176,9 +176,11 @@ function warnIfExperienceYearsStale(manifestPath: string): void {
   }
   console.warn(
     "WARNING: public/dan_holloran_resume.pdf was exported with " +
-      `${exportedYears} years of experience, but it is now ${currentYears}. ` +
-      "Re-run the Claude skill `resume-pdf-export` to regenerate the PDF, " +
-      "then run `npm run resume:pdf:sync` and commit both.",
+      `${exportedYears} years of experience, but the current UTC year gives ` +
+      `${currentYears}. If the PDF is behind, re-run the Claude skill ` +
+      "`resume-pdf-export` to regenerate it, then run " +
+      "`npm run resume:pdf:sync` and commit both. A PDF one year ahead was " +
+      "exported east of UTC just before the new year there and needs nothing.",
   );
 }
 

@@ -169,7 +169,7 @@ describe("resumePdfManifest", () => {
       expect(() => assertResumePdfUpToDate(paths)).not.toThrow();
       expect(warn).toHaveBeenCalledExactlyOnceWith(
         expect.stringMatching(
-          /13 years of experience, but it is now 14.*resume-pdf-export.*resume:pdf:sync/s,
+          /13 years of experience, but the current UTC year gives 14.*resume-pdf-export.*resume:pdf:sync/s,
         ),
       );
     });
@@ -318,7 +318,26 @@ describe("resumePdfManifest", () => {
       assertResumePdfUpToDate(paths);
 
       expect(warn).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining("14 years of experience, but it is now 15"),
+        expect.stringContaining(
+          "14 years of experience, but the current UTC year gives 15",
+        ),
+      );
+    });
+
+    it("explains a PDF that is ahead, as synced east of UTC on New Year's Day", () => {
+      setUp();
+      vi.stubEnv("TZ", "Pacific/Kiritimati");
+      // Already January 1st in Kiritimati, still 2026 in UTC.
+      vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      markResumePdfSynced(paths);
+      assertResumePdfUpToDate(paths);
+
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(
+          /15 years of experience, but the current UTC year gives 14.*ahead.*needs nothing/s,
+        ),
       );
     });
 
