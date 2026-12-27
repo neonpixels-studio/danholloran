@@ -10,7 +10,7 @@ description: "How fed funds futures prices turn into the rate-hike odds quoted b
 
 The Federal Reserve meets December 8-9. At its last meeting on October 28, it held the federal funds target range at 3.75% to 4.00%, and two voters dissented in favor of a quarter-point hike. Since then, financial headlines have been quoting odds: on December 3, reports of CME's FedWatch tool put the chance of a 25 basis point hike above 90%.
 
-Nobody surveyed anyone to get that number. It falls out of a futures price with a few lines of arithmetic, and once you see the arithmetic, you also see what the number can and can't tell you.
+Nobody surveyed anyone to get that number. It falls out of a futures price with a few lines of arithmetic, and once you see the arithmetic, you also see what the number can and can't tell you. For what that number means for markets once it is priced in, see [why markets can fall on a rate cut and rally on a hike](/posts/priced-in-how-fed-funds-futures-turn-a-price-into-rate-hike-odds).
 
 ## What a fed funds futures contract actually prices
 
