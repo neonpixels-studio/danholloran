@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { extractInternalLinks } from "../../theme/utils/internalLinks";
+import {
+  extractInternalLinks,
+  normalizeRoutePath,
+} from "../../theme/utils/internalLinks";
 import { loadPublishedPosts } from "../../theme/utils/loadPublishedPosts";
 
 const EXPLAINER_SLUG =
@@ -15,7 +18,7 @@ describe("fed funds futures posts", () => {
   function linkedPaths(slug: string): string[] {
     const post = posts.find((candidate) => candidate.slug === slug);
     const links = extractInternalLinks(post?.body ?? "");
-    return links.map((link) => link.href.split("#")[0]);
+    return links.map((link) => normalizeRoutePath(link.href));
   }
 
   it.each([

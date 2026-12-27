@@ -26,7 +26,7 @@ Turning that average into odds for a specific meeting takes a few assumptions. C
 
 Using numbers close to where things stood in mid-November 2026, the target range was 3.75–4.00%, the EFFR was around 3.88%, and the FOMC (the Fed committee that sets rates) decides on December 9. The 4.043% monthly average blends the days before that decision with the days after it. Back out the rate after the meeting, compare it with 3.88%, and divide by 25 bp, and you get about a **92% chance of a 25 bp hike and an 8% chance of no change**.
 
-The [step-by-step version of that math](/posts/fed-funds-futures-how-a-futures-price-becomes-a-rate-hike-probability#unblending-a-meeting-month-by-hand) shows each line with its own illustrative prices. What matters here is what the percentage means once you have it.
+The [step-by-step version of that math](/posts/fed-funds-futures-how-a-futures-price-becomes-a-rate-hike-probability) shows each line with its own illustrative prices. What matters here is what the percentage means once you have it.
 
 ## What the priced-in number is not
 
@@ -40,6 +40,6 @@ The [step-by-step version of that math](/posts/fed-funds-futures-how-a-futures-p
 
 ## Why only the surprise moves markets
 
-All of this is why "priced in" matters. If the hike is already at 93%, delivering it barely moves the market. The 7% no-change scenario is the real surprise. It also explains why the Fed's statement and the [dot plot](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) of projected rates often move prices more than the decision itself: they update the odds for every meeting after this one.
+All of this is why "priced in" matters. If the hike is already at 93%, delivering it barely moves the market. The 7% no-change scenario is the real surprise. It also explains why the Fed's statement and the [dot plot](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) of projected rates often move prices more than the decision itself: they update the odds for every meeting after this one. If that update points somewhere the market hadn't priced, stocks can fall on an expected cut or rally on an expected hike.
 
 To see this for yourself, open CME's [FedWatch tool](https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html) before the next FOMC meeting and compare its odds with the ZQ contract prices. Then come back the morning after the decision. The gap between what was priced and what happened will explain the market's reaction much better than the headline did.
