@@ -15,8 +15,9 @@ import { dirname, join } from "path";
 // matching PDF export can't merge silently. A stale years-of-experience value
 // only warns: it changes on January 1st with no commit, and failing on it
 // would block every CI run and deploy until someone re-exported the PDF.
-// Content hashes, not mtimes: every fresh git clone (CI, Netlify) stamps every file with the
-// checkout time, so an mtime comparison would call everything stale.
+// Content hashes, not mtimes: every fresh git clone (CI, Netlify) stamps
+// every file with the checkout time, so an mtime comparison would call
+// everything stale.
 
 const PROJECT_ROOT = join(
   dirname(fileURLToPath(import.meta.url)),

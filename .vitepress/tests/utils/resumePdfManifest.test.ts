@@ -86,6 +86,10 @@ describe("resumePdfManifest", () => {
     });
   }
 
+  function spyOnWarn() {
+    return vi.spyOn(console, "warn").mockImplementation(() => {});
+  }
+
   describe("isResumePdfUpToDate / assertResumePdfUpToDate", () => {
     it("reports out of date and throws a fix-it message when no marker has ever been recorded", () => {
       setUp();
@@ -143,10 +147,6 @@ describe("resumePdfManifest", () => {
       expect(isResumePdfUpToDate(paths)).toBe(false);
       expect(() => assertResumePdfUpToDate(paths)).toThrow(/out of sync/);
     });
-
-    function spyOnWarn() {
-      return vi.spyOn(console, "warn").mockImplementation(() => {});
-    }
 
     it("does not warn when the recorded years of experience match", () => {
       setUp();
@@ -312,7 +312,7 @@ describe("resumePdfManifest", () => {
       vi.stubEnv("TZ", "America/Los_Angeles");
       // 7pm on December 31st in Los Angeles, already 2027 in UTC.
       vi.setSystemTime(new Date("2027-01-01T03:00:00Z"));
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const warn = spyOnWarn();
 
       markResumePdfSynced(paths);
       assertResumePdfUpToDate(paths);
@@ -329,7 +329,7 @@ describe("resumePdfManifest", () => {
       vi.stubEnv("TZ", "Pacific/Kiritimati");
       // Already January 1st in Kiritimati, still 2026 in UTC.
       vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const warn = spyOnWarn();
 
       markResumePdfSynced(paths);
       assertResumePdfUpToDate(paths);
