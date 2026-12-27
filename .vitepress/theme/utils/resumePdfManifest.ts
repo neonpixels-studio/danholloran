@@ -64,8 +64,15 @@ export function isForceRequested(
 // copies can't silently drift apart.
 const EXPERIENCE_BASE_YEAR = 2012;
 
+// The value a PDF exported on this machine right now shows. Local time, like
+// getExperienceLength(), so this is what a sync records.
+export function renderedExperienceYears(): number {
+  return new Date().getFullYear() - EXPERIENCE_BASE_YEAR;
+}
+
+// What the guard compares a recorded export against. UTC, so CI, Netlify, and
+// a laptop all agree on when the year rolls over.
 export function currentExperienceYears(): number {
-  // UTC, so CI, Netlify, and a laptop all agree on when the year rolls over.
   return new Date().getUTCFullYear() - EXPERIENCE_BASE_YEAR;
 }
 
@@ -219,7 +226,7 @@ export function checkResumeSyncConsistency(
   const resumeChanged =
     !previousManifest ||
     previousManifest.resumeHash !== currentResumeHash ||
-    previousManifest.exportedExperienceYears !== currentExperienceYears();
+    previousManifest.exportedExperienceYears !== renderedExperienceYears();
   const pdfUnchanged =
     previousManifest !== null && previousManifest.pdfHash === currentPdfHash;
   return { resumeChanged, pdfUnchanged };
@@ -287,6 +294,6 @@ export function markResumePdfSynced(
       "resume sources",
     ),
     pdfHash: requireFingerprint(fingerprintFile(paths.pdfPath), paths.pdfPath),
-    exportedExperienceYears: currentExperienceYears(),
+    exportedExperienceYears: renderedExperienceYears(),
   });
 }

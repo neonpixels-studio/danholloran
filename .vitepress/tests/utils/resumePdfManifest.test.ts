@@ -12,6 +12,7 @@ import {
   isForceRequested,
   isResumePdfUpToDate,
   markResumePdfSynced,
+  renderedExperienceYears,
   writeResumePdfManifest,
   DEFAULT_RESUME_PDF_MANIFEST_PATHS,
   type ResumePdfManifestPaths,
@@ -39,6 +40,7 @@ describe("resumePdfManifest", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     if (!tempDir) {
       return;
     }
@@ -305,6 +307,21 @@ describe("resumePdfManifest", () => {
       expect(isResumePdfUpToDate(paths)).toBe(true);
     });
 
+    it("records the year the exporting machine renders, so a New Year's Eve export still warns", () => {
+      setUp();
+      vi.stubEnv("TZ", "America/Los_Angeles");
+      // 7pm on December 31st in Los Angeles, already 2027 in UTC.
+      vi.setSystemTime(new Date("2027-01-01T03:00:00Z"));
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      markResumePdfSynced(paths);
+      assertResumePdfUpToDate(paths);
+
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining("14 years of experience, but it is now 15"),
+      );
+    });
+
     it("throws naming the missing file when a resume source doesn't exist", () => {
       setUp();
       rmSync(paths.resumeSourcePaths[0]);
@@ -326,22 +343,14 @@ describe("resumePdfManifest", () => {
 });
 
 describe("currentExperienceYears", () => {
-  // resume.ts's own getExperienceLength() is the source of truth; this
-  // module can't import it directly (see the comment on
-  // EXPERIENCE_BASE_YEAR in resumePdfManifest.ts), so this test is the only
-  // thing standing between the two constants silently drifting apart.
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
   });
 
-  it("matches resume.ts's getExperienceLength()", () => {
-    vi.setSystemTime(FIXED_NOW);
+  const TIMEZONES = ["UTC", "America/Los_Angeles", "Pacific/Kiritimati"];
 
-    expect(currentExperienceYears()).toBe(getExperienceLength());
-  });
-
-  it.each(["UTC", "America/Los_Angeles", "Pacific/Kiritimati"])(
+  it.each(TIMEZONES)(
     "rolls over at midnight UTC when the machine is on %s",
     (timezone) => {
       vi.stubEnv("TZ", timezone);
@@ -351,6 +360,22 @@ describe("currentExperienceYears", () => {
 
       vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
       expect(currentExperienceYears()).toBe(15);
+    },
+  );
+
+  // resume.ts's own getExperienceLength() is the source of truth; this module
+  // can't import it directly (see the comment on EXPERIENCE_BASE_YEAR in
+  // resumePdfManifest.ts), so this test is the only thing standing between the
+  // two copies silently drifting apart.
+  it.each(TIMEZONES)(
+    "records the same value as resume.ts's getExperienceLength() on %s",
+    (timezone) => {
+      vi.stubEnv("TZ", timezone);
+
+      for (const now of ["2026-12-31T23:59:59Z", "2027-01-01T00:00:00Z"]) {
+        vi.setSystemTime(new Date(now));
+        expect(renderedExperienceYears()).toBe(getExperienceLength());
+      }
     },
   );
 });
