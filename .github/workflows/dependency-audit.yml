@@ -18,7 +18,7 @@ jobs:
   # Audits every dependency, dev included: VitePress and the build tooling are
   # dev dependencies. Accepted advisories live in audit-allowlist.json.
   dependency-audit:
-    uses: neonpixels-studio/packages/.github/workflows/dependency-audit.yml@dfb58f4a19ffd356f6cdcc8addfafb32bedb81ca # 2026-11-28 main
+    uses: neonpixels-studio/packages/.github/workflows/dependency-audit.yml@bf2dcb7fa28ea1f7f092fe4a06d5dd690750ef77 # 2026-11-28 main
     permissions:
       contents: read
     with:
