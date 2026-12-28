@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -12,6 +12,7 @@ import {
   isForceRequested,
   isResumePdfUpToDate,
   markResumePdfSynced,
+  renderedExperienceYears,
   writeResumePdfManifest,
   DEFAULT_RESUME_PDF_MANIFEST_PATHS,
   type ResumePdfManifestPaths,
@@ -25,11 +26,21 @@ function requireHash(path: string): string {
   return hash;
 }
 
+// Mid-year, so local time and UTC agree on the year in every timezone.
+const FIXED_NOW = new Date("2026-06-15T12:00:00Z");
+
 describe("resumePdfManifest", () => {
   let paths: ResumePdfManifestPaths;
   let tempDir = "";
 
+  beforeEach(() => {
+    vi.setSystemTime(FIXED_NOW);
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     if (!tempDir) {
       return;
     }
@@ -73,6 +84,10 @@ describe("resumePdfManifest", () => {
       pdfHash: requireHash(paths.pdfPath),
       exportedExperienceYears,
     });
+  }
+
+  function spyOnWarn() {
+    return vi.spyOn(console, "warn").mockImplementation(() => {});
   }
 
   describe("isResumePdfUpToDate / assertResumePdfUpToDate", () => {
@@ -133,13 +148,48 @@ describe("resumePdfManifest", () => {
       expect(() => assertResumePdfUpToDate(paths)).toThrow(/out of sync/);
     });
 
-    it("fails loud when the recorded years of experience no longer match the current year", () => {
+    it("does not warn when the recorded years of experience match", () => {
       setUp();
-      // Simulate a marker recorded before a New Year's Day rollover: every
-      // file is untouched, only the computed years-of-experience changed.
+      recordCurrentStateAsSynced();
+      const warn = spyOnWarn();
+
+      assertResumePdfUpToDate(paths);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it("passes with a warning when only the years of experience are stale", () => {
+      setUp();
+      // A marker recorded before a New Year's Day rollover: every file is
+      // untouched, only the computed years-of-experience changed.
       recordCurrentStateAsSynced(currentExperienceYears() - 1);
+      const warn = spyOnWarn();
+
+      expect(isResumePdfUpToDate(paths)).toBe(true);
+      expect(() => assertResumePdfUpToDate(paths)).not.toThrow();
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(
+          /13 years of experience, but the current UTC year gives 14.*resume-pdf-export.*resume:pdf:sync/s,
+        ),
+      );
+    });
+
+    it("still fails on a resume source change after the rollover", () => {
+      setUp();
+      recordCurrentStateAsSynced();
+      writeFileSync(paths.resumeSourcePaths[1], "skills-v2");
+      vi.setSystemTime(new Date("2027-06-15T12:00:00Z"));
+
+      expect(() => assertResumePdfUpToDate(paths)).toThrow(/out of sync/);
+    });
+
+    it("fails when a content hash and the years of experience are both stale", () => {
+      setUp();
+      recordCurrentStateAsSynced(currentExperienceYears() - 1);
+      writeFileSync(paths.pdfPath, "different-pdf-bytes");
 
       expect(isResumePdfUpToDate(paths)).toBe(false);
+      expect(() => assertResumePdfUpToDate(paths)).toThrow(/out of sync/);
     });
 
     it("stays up to date when resume sources and the PDF are rewritten with identical content", () => {
@@ -257,6 +307,40 @@ describe("resumePdfManifest", () => {
       expect(isResumePdfUpToDate(paths)).toBe(true);
     });
 
+    it("records the year the exporting machine renders, so a New Year's Eve export still warns", () => {
+      setUp();
+      vi.stubEnv("TZ", "America/Los_Angeles");
+      // 7pm on December 31st in Los Angeles, already 2027 in UTC.
+      vi.setSystemTime(new Date("2027-01-01T03:00:00Z"));
+      const warn = spyOnWarn();
+
+      markResumePdfSynced(paths);
+      assertResumePdfUpToDate(paths);
+
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(
+          "14 years of experience, but the current UTC year gives 15",
+        ),
+      );
+    });
+
+    it("explains a PDF that is ahead, as synced east of UTC on New Year's Day", () => {
+      setUp();
+      vi.stubEnv("TZ", "Pacific/Kiritimati");
+      // Already January 1st in Kiritimati, still 2026 in UTC.
+      vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+      const warn = spyOnWarn();
+
+      markResumePdfSynced(paths);
+      assertResumePdfUpToDate(paths);
+
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(
+          /15 years of experience, but the current UTC year gives 14.*ahead.*needs nothing/s,
+        ),
+      );
+    });
+
     it("throws naming the missing file when a resume source doesn't exist", () => {
       setUp();
       rmSync(paths.resumeSourcePaths[0]);
@@ -278,13 +362,41 @@ describe("resumePdfManifest", () => {
 });
 
 describe("currentExperienceYears", () => {
-  // resume.ts's own getExperienceLength() is the source of truth; this
-  // module can't import it directly (see the comment on
-  // EXPERIENCE_BASE_YEAR in resumePdfManifest.ts), so this test is the only
-  // thing standing between the two constants silently drifting apart.
-  it("matches resume.ts's getExperienceLength()", () => {
-    expect(currentExperienceYears()).toBe(getExperienceLength());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
   });
+
+  const TIMEZONES = ["UTC", "America/Los_Angeles", "Pacific/Kiritimati"];
+
+  it.each(TIMEZONES)(
+    "rolls over at midnight UTC when the machine is on %s",
+    (timezone) => {
+      vi.stubEnv("TZ", timezone);
+
+      vi.setSystemTime(new Date("2026-12-31T23:59:59Z"));
+      expect(currentExperienceYears()).toBe(14);
+
+      vi.setSystemTime(new Date("2027-01-01T00:00:00Z"));
+      expect(currentExperienceYears()).toBe(15);
+    },
+  );
+
+  // resume.ts's own getExperienceLength() is the source of truth; this module
+  // can't import it directly (see the comment on EXPERIENCE_BASE_YEAR in
+  // resumePdfManifest.ts), so this test is the only thing standing between the
+  // two copies silently drifting apart.
+  it.each(TIMEZONES)(
+    "records the same value as resume.ts's getExperienceLength() on %s",
+    (timezone) => {
+      vi.stubEnv("TZ", timezone);
+
+      for (const now of ["2026-12-31T23:59:59Z", "2027-01-01T00:00:00Z"]) {
+        vi.setSystemTime(new Date(now));
+        expect(renderedExperienceYears()).toBe(getExperienceLength());
+      }
+    },
+  );
 });
 
 describe("isForceRequested", () => {

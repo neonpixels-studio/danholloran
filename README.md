@@ -121,9 +121,11 @@ everything it reads from (`skills.ts`, `past-locations.json`,
 re-running the Claude skill `resume-pdf-export`. It isn't regenerated
 automatically, since that skill isn't available in CI. To guard against the
 PDF silently going stale, a combined content fingerprint of those source
-files, the PDF's own fingerprint, and the "years of experience" value
-computed from the current date (which no file stores, so a year rollover
-alone can go stale) are recorded in `.vitepress/data/resumePdfManifest.json`:
+files, the PDF's own fingerprint, and the "years of experience" value the
+exporting machine renders from its local year (which no file stores, so a year
+rollover alone can make the PDF stale) are recorded in
+`.vitepress/data/resumePdfManifest.json`. The check compares that value against
+the current UTC year:
 
 1. Edit `resume.ts` (or one of the files it reads from).
 2. Re-run the `resume-pdf-export` skill to regenerate the PDF.
@@ -138,8 +140,11 @@ both work, since the script also reads the `npm_config_force` variable npm
 sets when it claims a bare `--force` for itself).
 
 `npm run build` runs `npm run resume:pdf:check` first and fails with a fix-it
-message if anything is stale or missing; the same check also runs against
-the real committed files in `resumePdfManifest.test.ts`, so `npm run
+message if a content fingerprint doesn't match or a file is missing. A stale
+years-of-experience value on its own only prints a warning, so January 1st
+doesn't block CI or deploys. After January 1st, re-export the PDF and run
+`npm run resume:pdf:sync` to bring it up to date. The content check also runs
+against the real committed files in `resumePdfManifest.test.ts`, so `npm run
 test:ci` (part of the `ci` GitHub Action) catches drift on every PR, not
 just at deploy time. It intentionally does **not** run at `vitepress
 dev`/`preview` config-load time — nothing regenerates the PDF the way `npm
