@@ -204,7 +204,10 @@ describe("dependabot.yml groups", () => {
   it("groups github-actions minor and patch updates under the actions group", () => {
     const groups = readUpdate("github-actions").groups ?? {};
 
-    expect(Object.keys(groups)).toEqual(["actions"]);
+    expect(Object.keys(groups)).toEqual(["shared-workflows", "actions"]);
+    expect(groups["shared-workflows"]).toEqual({
+      patterns: ["neonpixels-studio/packages/*"],
+    });
     expect(groups.actions["update-types"]).toEqual(["minor", "patch"]);
     expect(groups.actions.patterns ?? ["*"]).toEqual(["*"]);
   });
