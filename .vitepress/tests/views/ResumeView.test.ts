@@ -22,11 +22,13 @@ describe("ResumeView", () => {
     const [job] = mockResume.experience;
     const { url } = job;
     delete job.url;
-    const wrapper = shallowMount(ResumeView);
-    job.url = url;
-
-    expect(wrapper.text()).toMatch(/@Acme Corp\s+·\s+Remote/);
-    expect(wrapper.find(`a[href="${url}"]`).exists()).toBe(false);
+    try {
+      const wrapper = shallowMount(ResumeView);
+      expect(wrapper.text()).toMatch(/@Acme Corp\s+·\s+Remote/);
+      expect(wrapper.find(`a[href="${url}"]`).exists()).toBe(false);
+    } finally {
+      job.url = url;
+    }
   });
 
   // useRevealAnimations is mocked, so anything still at opacity 0 here would

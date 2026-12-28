@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
 import {
@@ -100,17 +101,31 @@ describe("data files", () => {
     expect(extractUrls(source)).toEqual(["https://c.com"]);
   });
 
-  it("reads the projects, resume and skills files, labelled by name", () => {
-    const sources = readDataFiles();
-    expect(sources.map(({ label }) => label)).toEqual([
-      "projects.ts",
-      "resume.ts",
-      "skills.ts",
-    ]);
-    const [projects, resume, skills] = sources;
-    expect(projects.urls).toContain("https://dash.tradier.com");
-    expect(resume.urls).toContain("https://ample.co");
-    expect(skills.urls).toContain("https://vuejs.org/");
+  it("reads each data file as text, labelled by name", () => {
+    const directory = mkdtempSync(join(tmpdir(), "link-rot-"));
+    const fileNames = ["projects.ts", "resume.ts", "skills.ts"];
+    for (const fileName of fileNames) {
+      writeFileSync(
+        join(directory, fileName),
+        `url: \`https://${fileName}.dev\`,`,
+      );
+    }
+    try {
+      expect(readDataFiles(directory)).toEqual(
+        fileNames.map((fileName) => ({
+          label: fileName,
+          urls: [`https://${fileName}.dev`],
+        })),
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("finds urls in every real data file", () => {
+    for (const { urls } of readDataFiles()) {
+      expect(urls.length).toBeGreaterThan(0);
+    }
   });
 });
 
