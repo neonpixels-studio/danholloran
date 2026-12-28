@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const POSTS_DIRECTORY = ".vitepress/content/posts";
+const DATA_DIRECTORY = ".vitepress/data";
+const DATA_FILE_NAMES = ["projects.ts", "resume.ts", "skills.ts"];
 const REPORT_PATH = "link-rot-report.md";
 const CONCURRENCY = 5;
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -84,23 +86,29 @@ export function isCheckableUrl(url) {
   );
 }
 
-export function extractUrls(markdown) {
-  const matches = stripCode(markdown).match(URL_PATTERN) ?? [];
+// Takes the text as is. Data files need this: their URLs sit in backtick
+// template strings, which markdown code stripping would remove.
+export function findUrls(text) {
+  const matches = text.match(URL_PATTERN) ?? [];
   const urls = matches
     .map((match) => trimUrlTail(match.replaceAll("&amp;", "&")))
     .filter(isCheckableUrl);
   return [...new Set(urls)];
 }
 
-export function groupUrlsByPost(posts) {
-  const pairs = posts.flatMap(({ slug, markdown }) =>
-    extractUrls(markdown).map((url) => [url, slug]),
+export function extractUrls(markdown) {
+  return findUrls(stripCode(markdown));
+}
+
+export function groupUrlsBySource(sources) {
+  const pairs = sources.flatMap(({ label, urls }) =>
+    urls.map((url) => [url, label]),
   );
-  const urlToPosts = new Map();
-  for (const [url, slug] of pairs) {
-    urlToPosts.set(url, [...(urlToPosts.get(url) ?? []), slug]);
+  const urlToSources = new Map();
+  for (const [url, label] of pairs) {
+    urlToSources.set(url, [...(urlToSources.get(url) ?? []), label]);
   }
-  return urlToPosts;
+  return urlToSources;
 }
 
 function errorCode(error) {
@@ -195,21 +203,21 @@ export async function checkAll(
   return results;
 }
 
-export function findDeadLinksByPost(urlToPosts, results) {
-  const pairs = [...urlToPosts]
+export function findDeadLinksBySource(urlToSources, results) {
+  const pairs = [...urlToSources]
     .filter(([url]) => results.get(url) === STATUS.DEAD)
-    .flatMap(([url, slugs]) => slugs.map((slug) => [slug, url]));
-  const deadByPost = new Map();
-  for (const [slug, url] of pairs) {
-    deadByPost.set(slug, [...(deadByPost.get(slug) ?? []), url]);
+    .flatMap(([url, labels]) => labels.map((label) => [label, url]));
+  const deadBySource = new Map();
+  for (const [label, url] of pairs) {
+    deadBySource.set(label, [...(deadBySource.get(label) ?? []), url]);
   }
-  return deadByPost;
+  return deadBySource;
 }
 
-export function buildReport(deadByPost, { checkedCount, unknownCount }) {
-  const sections = [...deadByPost.keys()].sort().map((slug) => {
-    const lines = deadByPost.get(slug).map((url) => `- ${url}`);
-    return `### ${slug}\n\n${lines.join("\n")}`;
+export function buildReport(deadBySource, { checkedCount, unknownCount }) {
+  const sections = [...deadBySource.keys()].sort().map((label) => {
+    const lines = deadBySource.get(label).map((url) => `- ${url}`);
+    return `### ${label}\n\n${lines.join("\n")}`;
   });
   const summary = `Checked ${checkedCount} unique outbound URLs. ${unknownCount} could not be verified (bot-blocked or flaky) and are not listed.`;
   return `${summary}\n\n${sections.join("\n\n")}\n`;
@@ -219,9 +227,17 @@ function readPosts(directory = POSTS_DIRECTORY) {
   return readdirSync(directory)
     .filter((fileName) => fileName.endsWith(".md"))
     .map((fileName) => ({
-      slug: fileName.replace(/\.md$/, ""),
-      markdown: readFileSync(join(directory, fileName), "utf8"),
+      label: fileName.replace(/\.md$/, ""),
+      urls: extractUrls(readFileSync(join(directory, fileName), "utf8")),
     }));
+}
+
+// Read as text, not imported: the workflow runs this without `npm ci`.
+export function readDataFiles(directory = DATA_DIRECTORY) {
+  return DATA_FILE_NAMES.map((fileName) => ({
+    label: fileName,
+    urls: findUrls(readFileSync(join(directory, fileName), "utf8")),
+  }));
 }
 
 function countByStatus(results, status) {
@@ -234,16 +250,16 @@ export function isMostlyUnverifiable(results) {
 }
 
 export async function main() {
-  const urlToPosts = groupUrlsByPost(readPosts());
-  const results = await checkAll([...urlToPosts.keys()]);
-  const deadByPost = findDeadLinksByPost(urlToPosts, results);
-  const report = buildReport(deadByPost, {
+  const urlToSources = groupUrlsBySource([...readPosts(), ...readDataFiles()]);
+  const results = await checkAll([...urlToSources.keys()]);
+  const deadBySource = findDeadLinksBySource(urlToSources, results);
+  const report = buildReport(deadBySource, {
     checkedCount: results.size,
     unknownCount: countByStatus(results, STATUS.UNKNOWN),
   });
   writeFileSync(REPORT_PATH, report);
   console.log(report);
-  // Most links unverifiable means the runner (not the posts) is the problem;
+  // Most links unverifiable means the runner (not the links) is the problem;
   // fail so the workflow leaves the tracking issue untouched.
   if (isMostlyUnverifiable(results)) {
     console.error(

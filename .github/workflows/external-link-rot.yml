@@ -50,9 +50,9 @@ jobs:
           if [ "$has_dead_links" = false ]; then
             exit 0
           fi
-          body="$(printf 'Dead external links (404, 410 or DNS failure) found in posts. Run: %s\n\n%s' "$RUN_URL" "$(cat link-rot-report.md)")"
+          body="$(printf 'Dead external links (404, 410 or DNS failure) found in posts or in the resume, projects or skills data. Run: %s\n\n%s' "$RUN_URL" "$(cat link-rot-report.md)")"
           if [ -n "$existing_issue" ]; then
             gh issue edit "$existing_issue" --body "$body"
             exit 0
           fi
-          gh issue create --label link-rot --title "Dead external links in posts" --body "$body"
+          gh issue create --label link-rot --title "Dead external links on the site" --body "$body"

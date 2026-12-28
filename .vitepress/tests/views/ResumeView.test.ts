@@ -18,6 +18,17 @@ describe("ResumeView", () => {
     expect(wrapper.html()).toMatchSnapshot();
   });
 
+  it("renders a job without a url as plain text, with one separator", () => {
+    const [job] = mockResume.experience;
+    const { url } = job;
+    delete job.url;
+    const wrapper = shallowMount(ResumeView);
+    job.url = url;
+
+    expect(wrapper.text()).toMatch(/@Acme Corp\s+·\s+Remote/);
+    expect(wrapper.find(`a[href="${url}"]`).exists()).toBe(false);
+  });
+
   // useRevealAnimations is mocked, so anything still at opacity 0 here would
   // stay invisible until hydration, delaying LCP on the header and summary.
   it("renders above-the-fold reveals already visible, without waiting on JS", () => {
