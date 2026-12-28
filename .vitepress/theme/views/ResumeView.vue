@@ -164,16 +164,18 @@ useRevealAnimations();
               </div>
               <div class="text-fg-muted mb-3 font-mono text-[0.75rem]">
                 @{{ job.company }} ·
-                <a
-                  v-if="job.url"
-                  :href="job.url"
-                  class="text-accent no-underline hover:underline"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  {{ job.url.replace("https://", "") }}
-                </a>
-                · {{ job.location }}
+                <template v-if="job.url">
+                  <a
+                    :href="job.url"
+                    class="text-accent no-underline hover:underline"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {{ job.url.replace("https://", "") }}
+                  </a>
+                  ·
+                </template>
+                {{ job.location }}
               </div>
               <ul
                 class="text-fg-muted mb-4 flex list-none flex-col gap-1.5 pl-0 text-[0.9rem] leading-[1.7]"

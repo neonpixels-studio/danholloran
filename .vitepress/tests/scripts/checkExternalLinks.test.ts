@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
 import {
@@ -10,9 +11,11 @@ import {
   checkUrl,
   classifyOutcome,
   extractUrls,
-  findDeadLinksByPost,
-  groupUrlsByPost,
+  findDeadLinksBySource,
+  findUrls,
+  groupUrlsBySource,
   isMostlyUnverifiable,
+  readDataFiles,
 } from "../../../scripts/check-external-links.mjs";
 
 const WORKFLOW_PATH = ".github/workflows/external-link-rot.yml";
@@ -80,6 +83,49 @@ describe("extractUrls", () => {
     const markdown =
       "http://localhost:3000 http://127.0.0.1 https://www.example.com https://foo.test/x https://real.com";
     expect(extractUrls(markdown)).toEqual(["https://real.com"]);
+  });
+});
+
+describe("data files", () => {
+  it("finds urls inside backtick template strings", () => {
+    const source = [
+      "url: `https://a.com/x`,",
+      "content: `Built with [Vue](https://b.com).`,",
+      'link: "https://c.com",',
+    ].join("\n");
+    expect(findUrls(source)).toEqual([
+      "https://a.com/x",
+      "https://b.com",
+      "https://c.com",
+    ]);
+    expect(extractUrls(source)).toEqual(["https://c.com"]);
+  });
+
+  it("reads each data file as text, labelled by name", () => {
+    const directory = mkdtempSync(join(tmpdir(), "link-rot-"));
+    const fileNames = ["projects.ts", "resume.ts", "skills.ts"];
+    for (const fileName of fileNames) {
+      writeFileSync(
+        join(directory, fileName),
+        `url: \`https://${fileName}.dev\`,`,
+      );
+    }
+    try {
+      expect(readDataFiles(directory)).toEqual(
+        fileNames.map((fileName) => ({
+          label: fileName,
+          urls: [`https://${fileName}.dev`],
+        })),
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("finds urls in every real data file", () => {
+    for (const { urls } of readDataFiles()) {
+      expect(urls.length).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -253,11 +299,11 @@ describe("checkAll deadline and run health", () => {
 });
 
 describe("reporting", () => {
-  const posts = [
-    { slug: "post-a", markdown: "https://dead.com https://alive.com" },
-    { slug: "post-b", markdown: "https://dead.com https://blocked.com" },
+  const sources = [
+    { label: "post-a", urls: ["https://dead.com", "https://alive.com"] },
+    { label: "post-b", urls: ["https://dead.com", "https://blocked.com"] },
   ];
-  const urlToPosts = groupUrlsByPost(posts);
+  const urlToSources = groupUrlsBySource(sources);
   const results = new Map([
     ["https://dead.com", STATUS.DEAD],
     ["https://alive.com", STATUS.OK],
@@ -265,7 +311,7 @@ describe("reporting", () => {
   ]);
 
   it("lists only dead links, under every post that uses them", () => {
-    const dead = findDeadLinksByPost(urlToPosts, results);
+    const dead = findDeadLinksBySource(urlToSources, results);
     expect([...dead.entries()]).toEqual([
       ["post-a", ["https://dead.com"]],
       ["post-b", ["https://dead.com"]],
@@ -273,7 +319,7 @@ describe("reporting", () => {
   });
 
   it("renders a report grouped by post", () => {
-    const dead = findDeadLinksByPost(urlToPosts, results);
+    const dead = findDeadLinksBySource(urlToSources, results);
     const report = buildReport(dead, { checkedCount: 3, unknownCount: 1 });
     expect(report).toContain("### post-a\n\n- https://dead.com");
     expect(report).toContain("### post-b");
@@ -284,7 +330,18 @@ describe("reporting", () => {
     expect(report).not.toContain("blocked.com");
   });
 
-  it("renders no post headings when nothing is dead", () => {
+  it("labels a dead data file link with its file name", () => {
+    const urls = findUrls("url: `https://dead.com`,");
+    const dead = findDeadLinksBySource(
+      groupUrlsBySource([{ label: "resume.ts", urls }]),
+      results,
+    );
+    expect(buildReport(dead, { checkedCount: 1, unknownCount: 0 })).toContain(
+      "### resume.ts\n\n- https://dead.com",
+    );
+  });
+
+  it("renders no headings when nothing is dead", () => {
     const report = buildReport(new Map(), { checkedCount: 3, unknownCount: 0 });
     expect(report).not.toMatch(/^### /m);
   });

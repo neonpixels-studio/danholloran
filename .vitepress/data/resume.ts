@@ -193,7 +193,6 @@ export default {
       company: "Freeman Marketing",
       start: new Date("05/01/2012"),
       end: new Date("10/31/2012"),
-      url: "https://freemanmarketinginc.com",
       location: "St. Charles, MO",
       remote: false,
       details: [
