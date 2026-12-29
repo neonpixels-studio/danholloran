@@ -1,7 +1,7 @@
 ---
 date: "2023-06-06T17:50:57.000+00:00"
 tags: ["las-vegas-strip", "travel", "city", "photography"]
-draft: false
+draft: true
 title: "Las Vegas Strip"
 image: "/images/posts/travel-las-vegas-strip.jpg"
 topic: "travel"
