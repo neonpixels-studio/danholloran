@@ -157,6 +157,11 @@ const showNoResults = computed(
     filteredResults.value.length === 0,
 );
 
+const hasPanelMessage = computed(
+  () =>
+    hasSearchLoadFailed.value || isSearchPending.value || showNoResults.value,
+);
+
 watch(filteredResults, () => {
   activeIndex.value = -1;
   resultRefs.value = [];
@@ -488,40 +493,34 @@ onUnmounted(() => {
             {{ searchStatusLabel }}
           </div>
           <div
-            v-if="hasSearchLoadFailed"
+            v-if="hasPanelMessage"
             class="text-fg-subtle py-8 text-center font-mono text-[0.78rem]"
           >
-            <p>{{ SEARCH_UNAVAILABLE_MESSAGE }}</p>
-            <div class="mt-3 flex justify-center gap-3">
-              <button
-                type="button"
-                data-testid="search-retry"
-                class="border-line text-fg hover:text-accent cursor-pointer rounded-[2px] border bg-transparent px-3 py-1.5 transition-colors"
-                @click="retrySearchLoad"
-              >
-                try again
-              </button>
-              <button
-                type="button"
-                data-testid="search-reload"
-                class="border-line text-fg hover:text-accent cursor-pointer rounded-[2px] border bg-transparent px-3 py-1.5 transition-colors"
-                @click="reloadPage"
-              >
-                reload page
-              </button>
-            </div>
-          </div>
-          <div
-            v-if="isSearchPending"
-            class="text-fg-subtle py-8 text-center font-mono text-[0.78rem]"
-          >
-            {{ SEARCH_LOADING_MESSAGE }}
-          </div>
-          <div
-            v-if="showNoResults"
-            class="text-fg-subtle py-8 text-center font-mono text-[0.78rem]"
-          >
-            no results for "{{ query }}"
+            <template v-if="hasSearchLoadFailed">
+              <p>{{ SEARCH_UNAVAILABLE_MESSAGE }}</p>
+              <div class="mt-3 flex justify-center gap-3">
+                <button
+                  type="button"
+                  data-testid="search-retry"
+                  class="border-line text-fg hover:text-accent cursor-pointer rounded-[2px] border bg-transparent px-3 py-1.5 transition-colors"
+                  @click="retrySearchLoad"
+                >
+                  try again
+                </button>
+                <button
+                  type="button"
+                  data-testid="search-reload"
+                  class="border-line text-fg hover:text-accent cursor-pointer rounded-[2px] border bg-transparent px-3 py-1.5 transition-colors"
+                  @click="reloadPage"
+                >
+                  reload page
+                </button>
+              </div>
+            </template>
+            <template v-else-if="isSearchPending">
+              {{ SEARCH_LOADING_MESSAGE }}
+            </template>
+            <template v-else>no results for "{{ query }}"</template>
           </div>
           <div
             :id="LISTBOX_ID"

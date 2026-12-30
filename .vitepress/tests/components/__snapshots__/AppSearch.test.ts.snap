@@ -11,8 +11,6 @@ exports[`AppSearch > renders correctly 1`] = `
       <div class="mt-1 max-h-[60vh] overflow-y-auto">
         <div class="sr-only" role="status" aria-live="polite"></div>
         <!--v-if-->
-        <!--v-if-->
-        <!--v-if-->
         <div id="app-search-listbox-v-0" class="" role="listbox" aria-label="Search results"><a id="app-search-option-v-0-0" role="option" tabindex="-1" aria-selected="false" href="/resume" class="search-result group -mx-3 flex cursor-pointer items-center gap-4 rounded border px-3 py-3 no-underline transition-colors hover:border-line hover:bg-accent-dim/30 border-transparent"><span class="text-on-accent-dim bg-accent-dim w-[60px] shrink-0 rounded-[2px] px-1.5 py-0.5 text-center font-mono text-[0.6rem] tracking-[0.08em] uppercase">page</span>
             <div class="min-w-0 flex-1">
               <div class="text-fg truncate font-mono text-[0.85rem] font-semibold">Resume</div>
