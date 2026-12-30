@@ -81,6 +81,7 @@ describe("AppSearch", () => {
   afterEach(() => {
     wrapper?.unmount();
     wrapper = null;
+    vi.restoreAllMocks();
     mocks.routerGo.mockClear();
     vi.unstubAllGlobals();
     vi.useRealTimers();
@@ -89,6 +90,24 @@ describe("AppSearch", () => {
       mocks.isSearchOpen.value = true;
     }
   });
+
+  function failNextLoad(): void {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.importSearchEngine.mockRejectedValueOnce(new Error("offline"));
+  }
+
+  // Returns the function that lets the held import finish.
+  function holdNextLoad(): () => void {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    mocks.importSearchEngine.mockImplementationOnce(async () => {
+      await gate;
+      return mocks.actualImportSearchEngine!();
+    });
+    return release;
+  }
 
   it("renders correctly", async () => {
     wrapper = shallowMount(AppSearch, {
@@ -255,31 +274,9 @@ describe("AppSearch", () => {
   });
 
   describe("search index loading", () => {
-    function failNextLoad(): void {
-      vi.spyOn(console, "error").mockImplementation(() => {});
-      mocks.importSearchEngine.mockRejectedValueOnce(new Error("offline"));
-    }
-
-    // Returns the function that lets the held import finish.
-    function holdNextLoad(): () => void {
-      let release = () => {};
-      const gate = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      mocks.importSearchEngine.mockImplementationOnce(async () => {
-        await gate;
-        return mocks.actualImportSearchEngine!();
-      });
-      return release;
-    }
-
     function statusText(search: VueWrapper): string {
       return search.find('[role="status"]').text();
     }
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
 
     it("says search is unavailable and offers a retry when the load fails", async () => {
       failNextLoad();
@@ -328,6 +325,40 @@ describe("AppSearch", () => {
 
       expect(statusText(search)).toBe("search is unavailable.");
       expect(search.find('[data-testid="search-retry"]').exists()).toBe(true);
+    });
+
+    it("shows the loading message during a retry with nothing typed", async () => {
+      failNextLoad();
+      const search = await mountSearch();
+      await flushPromises();
+
+      const release = holdNextLoad();
+      await search.find('[data-testid="search-retry"]').trigger("click");
+      expect(statusText(search)).toBe("loading search...");
+
+      release();
+      await flushPromises();
+      await settleSearchIndex();
+
+      expect(search.text()).not.toContain("loading search...");
+    });
+
+    it("reports a query typed during a failed load only once the index answers it", async () => {
+      vi.useFakeTimers();
+      const analytics = grantAnalytics();
+      failNextLoad();
+      const search = await mountSearch();
+      await search.find("input").setValue("resume");
+      await vi.advanceTimersByTimeAsync(500);
+      expect(analytics.events()).toHaveLength(0);
+
+      await search.find('[data-testid="search-retry"]').trigger("click");
+      await settleSearchIndex();
+      await vi.advanceTimersByTimeAsync(500);
+
+      expect(analytics.events()).toEqual([
+        ["event", "search_query", { query: "resume", results_shown: 1 }],
+      ]);
     });
 
     it("reloads the page from the reload control", async () => {
@@ -537,6 +568,19 @@ describe("AppSearch", () => {
       trigger.focus();
       const tab = pressTab();
       expect(tab.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(inputElement());
+    });
+
+    it("keeps focus in the panel when a retry removes the retry button", async () => {
+      failNextLoad();
+      await mountAttached();
+      await flushPromises();
+
+      const retry = getElement('[data-testid="search-retry"]');
+      retry.focus();
+      retry.click();
+      await flushPromises();
+
       expect(document.activeElement).toBe(inputElement());
     });
 

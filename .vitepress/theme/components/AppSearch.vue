@@ -67,6 +67,7 @@ useFocusTrap(panel, isSearchOpen);
 const searchEngine = shallowRef<SearchEngine | null>(null);
 let searchEngineLoad: Promise<void> | null = null;
 const hasSearchLoadFailed = ref(false);
+const isSearchRetrying = ref(false);
 
 function loadSearchEngine(): Promise<void> {
   if (searchEngineLoad) {
@@ -125,11 +126,13 @@ const isListboxExpanded = computed(
   () => isSearchOpen.value && filteredResults.value.length > 0,
 );
 
+// A retry shows the loading message even with nothing typed, so the click has a
+// visible effect.
 const isSearchPending = computed(
   () =>
     searchEngine.value === null &&
     !hasSearchLoadFailed.value &&
-    query.value.length > 0,
+    (query.value.length > 0 || isSearchRetrying.value),
 );
 
 const searchStatusLabel = computed(() => {
@@ -173,6 +176,10 @@ let lastTrackedQuery = "";
 // zero-result query, so search quality can be measured. Skips a repeat of
 // the last tracked query.
 function trackQuerySettled(normalizedQuery: string) {
+  // Without the index nothing was searched, so there is no result to report.
+  if (searchEngine.value === null) {
+    return;
+  }
   if (normalizedQuery === lastTrackedQuery) {
     return;
   }
@@ -205,8 +212,9 @@ function flushQueryTracking() {
 }
 
 // Fires exactly one event per settled query, debounced so a query typed
-// character-by-character doesn't fire one event per keystroke.
-watch(query, (value) => {
+// character-by-character doesn't fire one event per keystroke. Watches the
+// engine too, so a query typed before the index arrived is still reported.
+watch([query, searchEngine], ([value]) => {
   clearTimeout(queryTrackTimer);
   const normalizedQuery = normalizeQuery(value);
   if (!normalizedQuery) {
@@ -269,7 +277,10 @@ function close() {
 // first rather than falling out of the dialog.
 function retrySearchLoad() {
   inputRef.value?.focus();
-  void loadSearchEngine();
+  isSearchRetrying.value = true;
+  void loadSearchEngine().finally(() => {
+    isSearchRetrying.value = false;
+  });
 }
 
 // A deploy can remove the chunk an open page asks for, which retrying in place
