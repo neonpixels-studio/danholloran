@@ -17,7 +17,17 @@ import type { Ref } from "vue";
 const mocks = vi.hoisted(() => ({
   routerGo: vi.fn(),
   isSearchOpen: null as Ref<boolean> | null,
+  importSearchEngine: vi.fn(),
+  actualImportSearchEngine: null as (() => Promise<unknown>) | null,
 }));
+
+vi.mock("@utils/importSearchEngine.ts", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("@utils/importSearchEngine.ts")>();
+  mocks.actualImportSearchEngine = original.importSearchEngine;
+  mocks.importSearchEngine.mockImplementation(original.importSearchEngine);
+  return { importSearchEngine: mocks.importSearchEngine };
+});
 
 vi.mock("vitepress", () => ({
   useRouter: () => ({ go: mocks.routerGo }),
@@ -242,6 +252,112 @@ describe("AppSearch", () => {
     mocks.isSearchOpen!.value = true;
     await settleSearchIndex();
     expect(search.findAll('[role="option"]').length).toBeGreaterThan(0);
+  });
+
+  describe("search index loading", () => {
+    function failNextLoad(): void {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      mocks.importSearchEngine.mockRejectedValueOnce(new Error("offline"));
+    }
+
+    // Returns the function that lets the held import finish.
+    function holdNextLoad(): () => void {
+      let release = () => {};
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      mocks.importSearchEngine.mockImplementationOnce(async () => {
+        await gate;
+        return mocks.actualImportSearchEngine!();
+      });
+      return release;
+    }
+
+    function statusText(search: VueWrapper): string {
+      return search.find('[role="status"]').text();
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("says search is unavailable and offers a retry when the load fails", async () => {
+      failNextLoad();
+      const search = await mountSearch();
+      await flushPromises();
+
+      expect(statusText(search)).toBe("search is unavailable.");
+      expect(search.find("p").text()).toBe("search is unavailable.");
+      expect(search.find('[data-testid="search-retry"]').text()).toBe(
+        "try again",
+      );
+    });
+
+    it("keeps the unavailable message, not a loading or empty one, once a query is typed", async () => {
+      failNextLoad();
+      const search = await mountSearch();
+      await search.find("input").setValue("resume");
+
+      expect(statusText(search)).toBe("search is unavailable.");
+      expect(search.text()).not.toContain("loading search...");
+      expect(search.text()).not.toContain("no results");
+    });
+
+    it("shows the results for the typed query after a successful retry", async () => {
+      failNextLoad();
+      const search = await mountSearch();
+      await search.find("input").setValue("resume");
+
+      await search.find('[data-testid="search-retry"]').trigger("click");
+      await settleSearchIndex();
+      await flushPromises();
+
+      expect(search.find('[data-testid="search-retry"]').exists()).toBe(false);
+      expect(search.find('[role="option"]').text()).toContain("Resume");
+      expect(statusText(search)).toBe("1 result");
+    });
+
+    it("shows the message again when the retry also fails", async () => {
+      failNextLoad();
+      const search = await mountSearch();
+      await flushPromises();
+
+      failNextLoad();
+      await search.find('[data-testid="search-retry"]').trigger("click");
+      await flushPromises();
+
+      expect(statusText(search)).toBe("search is unavailable.");
+      expect(search.find('[data-testid="search-retry"]').exists()).toBe(true);
+    });
+
+    it("reloads the page from the reload control", async () => {
+      const reload = vi.fn();
+      vi.stubGlobal("location", { reload });
+      failNextLoad();
+      const search = await mountSearch();
+      await flushPromises();
+
+      await search.find('[data-testid="search-reload"]').trigger("click");
+
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows a loading message only while pending with a typed query", async () => {
+      const release = holdNextLoad();
+      const search = await mountSearch();
+      expect(statusText(search)).toBe("");
+
+      await search.find("input").setValue("resume");
+      expect(statusText(search)).toBe("loading search...");
+      expect(search.text()).not.toContain("no results");
+
+      release();
+      await flushPromises();
+      await settleSearchIndex();
+
+      expect(search.text()).not.toContain("loading search...");
+      expect(statusText(search)).toBe("1 result");
+    });
   });
 
   it("collapses aria-expanded when the search panel is closed", async () => {
