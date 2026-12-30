@@ -1,22 +1,26 @@
 import { readFileSync } from "node:fs";
 import { join } from "path";
 import { Window } from "happy-dom";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterAll } from "vitest";
 import { findDistProblems } from "../../theme/utils/distArtifacts";
 import { coerceFrontmatterString } from "../../theme/utils/frontmatter";
-import { loadDatedPosts } from "../../theme/utils/loadPublishedPosts";
+import { loadPublishedPosts } from "../../theme/utils/loadPublishedPosts";
 
 const DIST_DIRECTORY = join(process.cwd(), ".vitepress/dist");
 
 // Characters that have to be escaped, or survive unescaped, in an attribute.
 const MARKUP_CHARACTERS = /["'&<]/;
+// Hundreds of pages get parsed, well past the default timeout on a slow runner.
+const PARSE_ALL_POSTS_TIMEOUT_MS = 60_000;
+const browserWindow = new Window();
+afterAll(() => browserWindow.happyDOM.close());
 
 function readBuiltPage(slug: string): Document {
   const html = readFileSync(
     join(DIST_DIRECTORY, "posts", `${slug}.html`),
     "utf8",
   );
-  const parser = new new Window().DOMParser();
+  const parser = new browserWindow.DOMParser();
   return parser.parseFromString(html, "text/html") as unknown as Document;
 }
 
@@ -29,6 +33,8 @@ function builtDescriptions(slug: string): Record<string, unknown> {
   const jsonLd = page.querySelector('script[type="application/ld+json"]');
   return {
     slug,
+    descriptionTagCount: page.querySelectorAll('meta[name="description"]')
+      .length,
     description: metaContent(page, 'meta[name="description"]'),
     openGraph: metaContent(page, 'meta[property="og:description"]'),
     twitter: metaContent(page, 'meta[name="twitter:description"]'),
@@ -42,6 +48,7 @@ function sourceDescriptions(
 ): Record<string, unknown> {
   return {
     slug,
+    descriptionTagCount: 1,
     description,
     openGraph: description,
     twitter: description,
@@ -56,19 +63,23 @@ describe("built site output", () => {
     expect(findDistProblems(DIST_DIRECTORY)).toEqual([]);
   });
 
-  it("keeps every post description whole and escaped only once", () => {
-    const posts = loadDatedPosts()
-      .map((post) => ({
-        slug: post.slug,
-        description: coerceFrontmatterString(post.description),
-      }))
-      .filter((post) => MARKUP_CHARACTERS.test(post.description));
+  it(
+    "keeps every post description whole and escaped only once",
+    () => {
+      const posts = loadPublishedPosts()
+        .map((post) => ({
+          slug: post.slug,
+          description: coerceFrontmatterString(post.description),
+        }))
+        .filter((post) => MARKUP_CHARACTERS.test(post.description));
 
-    expect(posts.some((post) => post.description.includes('"'))).toBe(true);
-    expect(posts.map((post) => builtDescriptions(post.slug))).toEqual(
-      posts.map((post) => sourceDescriptions(post.slug, post.description)),
-    );
-  });
+      expect(posts.some((post) => post.description.includes('"'))).toBe(true);
+      expect(posts.map((post) => builtDescriptions(post.slug))).toEqual(
+        posts.map((post) => sourceDescriptions(post.slug, post.description)),
+      );
+    },
+    PARSE_ALL_POSTS_TIMEOUT_MS,
+  );
 
   it("serves one enforced policy and no header twice", () => {
     const lines = readFileSync(join(DIST_DIRECTORY, "_headers"), "utf8")
