@@ -20,6 +20,7 @@ import { themeStylesheetPlugin } from "./theme/utils/themeStylesheet";
 import type { ShikiThemeSource } from "./theme/utils/shikiStyleClasses";
 import { configureMarkdown } from "./theme/utils/configureMarkdown";
 import { transformPageData } from "./theme/utils/pageTransform";
+import { descriptionMeta } from "./theme/utils/seo";
 import {
   attachPostPageData,
   refreshPostPagesInDev,
@@ -164,7 +165,11 @@ export default defineConfig({
     await attachPostPageData(pageData);
   },
   // Fonts are content-hashed by Vite, so preload URLs are only known at build.
-  transformHead: ({ assets }) => buildFontPreloadHeadEntries(assets),
+  // The description tag is added here to get it escaped (see descriptionMeta).
+  transformHead: ({ assets, description }) => [
+    descriptionMeta(description),
+    ...buildFontPreloadHeadEntries(assets),
+  ],
   transformHtml: (html) => removeIconsStylesheetLink(html),
   async buildEnd(siteConfig) {
     // After the bundle, which is when the source map upload (if any) ran.

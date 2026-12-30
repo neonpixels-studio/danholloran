@@ -68,6 +68,15 @@ function imageMeta(
   ];
 }
 
+// VitePress writes its own description tag without escaping it, so a double
+// quote cuts the content short. Head entries are escaped, and VitePress skips
+// its own tag when one is present. This must go through transformHead: it drops
+// description entries from frontmatter head, and pageData.description has to
+// stay raw for the client-side router.
+export function descriptionMeta(description: string): HeadConfig {
+  return ["meta", { name: "description", content: description }];
+}
+
 export function pageMeta(opts: {
   title: string;
   description: string;
