@@ -28,7 +28,6 @@ const SEARCH_QUERY_EVENT = "search_query";
 const SEARCH_NO_RESULTS_EVENT = "search_no_results";
 const SEARCH_RESULT_CLICK_EVENT = "search_result_click";
 const REDACTED_QUERY = "[redacted]";
-const PRIMARY_MOUSE_BUTTON = 0;
 
 // Strip common phone-number separators before testing for a long digit run,
 // so "555-123-4567" and "(555) 123-4567" still count as PII-shaped rather
@@ -289,17 +288,14 @@ function navigate(item: SearchItem) {
   router.go(item.href);
 }
 
-function isPlainPrimaryClick(event: MouseEvent): boolean {
-  if (event.button !== PRIMARY_MOUSE_BUTTON) {
-    return false;
-  }
-  return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+function hasModifierKey(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 }
 
 // A modified click asks the browser for a new tab, window or download, so it
 // is not cancelled and the panel stays open.
 function onResultClick(event: MouseEvent, item: SearchItem) {
-  if (!isPlainPrimaryClick(event)) {
+  if (hasModifierKey(event)) {
     trackResultClick(item);
     return;
   }

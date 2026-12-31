@@ -614,7 +614,6 @@ describe("AppSearch", () => {
       ["Ctrl", { ctrlKey: true }],
       ["Shift", { shiftKey: true }],
       ["Alt", { altKey: true }],
-      ["non-primary button", { button: 1 }],
     ])("leaves a %s click to the browser", async (_label, init) => {
       const analytics = grantAnalytics();
       const search = await mountSearch();
