@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, onUnmounted } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import { useFocusTrap } from "@composables/useFocusTrap";
+import { useScrollLock } from "@composables/useScrollLock";
 
 const { src, alt = "" } = defineProps<{
   src: string | null;
@@ -13,6 +14,7 @@ const isOpen = computed(() => Boolean(src));
 const dialog = ref<HTMLElement | null>(null);
 
 useFocusTrap(dialog, isOpen);
+useScrollLock(isOpen);
 
 function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape" && isOpen.value) {
@@ -20,15 +22,8 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-watch(isOpen, (open) => {
-  document.body.style.overflow = open ? "hidden" : "";
-});
-
 onMounted(() => document.addEventListener("keydown", onKeydown));
-onUnmounted(() => {
-  document.removeEventListener("keydown", onKeydown);
-  document.body.style.overflow = "";
-});
+onUnmounted(() => document.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>

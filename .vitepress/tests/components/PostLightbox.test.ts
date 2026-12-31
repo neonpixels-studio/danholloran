@@ -1,8 +1,11 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { mount, flushPromises } from "@vue/test-utils";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { mount, flushPromises, enableAutoUnmount } from "@vue/test-utils";
 import PostLightbox from "@components/PostLightbox.vue";
 
 const mountOpts = { global: { stubs: { Teleport: true, Transition: false } } };
+
+// An open lightbox holds the shared scroll lock until it unmounts.
+enableAutoUnmount(afterEach);
 
 describe("PostLightbox", () => {
   beforeEach(() => {
