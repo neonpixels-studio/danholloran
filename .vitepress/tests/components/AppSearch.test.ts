@@ -361,6 +361,21 @@ describe("AppSearch", () => {
       ]);
     });
 
+    it("retries the load and clears the message when the panel is reopened", async () => {
+      failNextLoad();
+      const search = await mountSearch();
+      await flushPromises();
+
+      mocks.isSearchOpen!.value = false;
+      await nextTick();
+      mocks.isSearchOpen!.value = true;
+      await settleSearchIndex();
+      await flushPromises();
+
+      expect(search.find('[data-testid="search-retry"]').exists()).toBe(false);
+      expect(search.findAll('[role="option"]').length).toBeGreaterThan(0);
+    });
+
     it("reloads the page from the reload control", async () => {
       const reload = vi.fn();
       vi.stubGlobal("location", { reload });
