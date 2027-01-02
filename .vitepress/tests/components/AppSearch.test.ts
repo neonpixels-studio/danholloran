@@ -747,6 +747,74 @@ describe("AppSearch", () => {
       ]);
     });
 
+    // Dispatches a real click on the first result and reports whether the
+    // component cancelled it. The later listener then cancels it regardless, so
+    // happy-dom never follows the link itself.
+    function clickFirstResult(search: VueWrapper, init: MouseEventInit) {
+      const option = search.find('[role="option"]').element;
+      let wasCancelled = false;
+      option.addEventListener(
+        "click",
+        (event) => {
+          wasCancelled = event.defaultPrevented;
+          event.preventDefault();
+        },
+        { once: true },
+      );
+      option.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true, ...init }),
+      );
+      return wasCancelled;
+    }
+
+    // The empty-query panel leads with the Resume page.
+    const resumeClickEvent = [
+      "event",
+      "search_result_click",
+      { query: "", href: "/resume", type: "page" },
+    ];
+
+    it("cancels a plain click, closes the panel and navigates", async () => {
+      const analytics = grantAnalytics();
+      const search = await mountSearch();
+
+      expect(clickFirstResult(search, {})).toBe(true);
+      expect(mocks.isSearchOpen!.value).toBe(false);
+      expect(mocks.routerGo).toHaveBeenCalledExactlyOnceWith("/resume");
+      expect(analytics.events()).toEqual([resumeClickEvent]);
+    });
+
+    it.each<[string, MouseEventInit]>([
+      ["Cmd", { metaKey: true }],
+      ["Ctrl", { ctrlKey: true }],
+      ["Shift", { shiftKey: true }],
+      ["Alt", { altKey: true }],
+    ])("leaves a %s click to the browser", async (_label, init) => {
+      const analytics = grantAnalytics();
+      const search = await mountSearch();
+
+      expect(clickFirstResult(search, init)).toBe(false);
+      expect(mocks.isSearchOpen!.value).toBe(true);
+      expect(mocks.routerGo).not.toHaveBeenCalled();
+      expect(analytics.events()).toEqual([resumeClickEvent]);
+    });
+
+    it("sends the pending search_query once, ahead of a modified click", async () => {
+      vi.useFakeTimers();
+      const analytics = grantAnalytics();
+      const search = await mountSearch();
+
+      await search.find("input").setValue("resume");
+      clickFirstResult(search, { metaKey: true });
+      await vi.advanceTimersByTimeAsync(QUERY_DEBOUNCE_MS);
+      await search.find('[aria-label="Close search"]').trigger("click");
+
+      expect(analytics.events().map((command) => command[1])).toEqual([
+        "search_query",
+        "search_result_click",
+      ]);
+    });
+
     it("flushes the pending search_query event on a fast click, instead of dropping it", async () => {
       // Regression test: close() (called from navigate()) used to reset
       // `query` to "" before the debounce timer fired, so a click landing

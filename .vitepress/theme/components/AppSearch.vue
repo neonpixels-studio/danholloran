@@ -204,7 +204,7 @@ function trackQuerySettled(normalizedQuery: string) {
 }
 
 // Cancels any pending debounce and, if a query is still in flight, tracks it
-// immediately. Called directly from navigate() (so a fast click/Enter still
+// immediately. Called from trackResultClick() (so a fast click/Enter still
 // reports the query it acted on) and from the isSearchOpen watcher below
 // (so any other dismissal doesn't leave the debounce to fire, or drop, on
 // its own) — either way it runs before `query` gets cleared out from under
@@ -318,6 +318,9 @@ function isExternal(href: string): boolean {
 }
 
 function trackResultClick(item: SearchItem) {
+  // Flush first so search_query/search_no_results reaches analytics ahead of
+  // the search_result_click it led to — funnels segment on that order.
+  flushQueryTracking();
   trackEvent(SEARCH_RESULT_CLICK_EVENT, {
     query: redactQuery(normalizeQuery(query.value)),
     href: item.href,
@@ -326,9 +329,6 @@ function trackResultClick(item: SearchItem) {
 }
 
 function navigate(item: SearchItem) {
-  // Flush first so search_query/search_no_results reaches analytics ahead of
-  // the search_result_click it led to — funnels segment on that order.
-  flushQueryTracking();
   trackResultClick(item);
   close();
   if (isExternal(item.href)) {
@@ -336,6 +336,21 @@ function navigate(item: SearchItem) {
     return;
   }
   router.go(item.href);
+}
+
+function hasModifierKey(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+// A modified click asks the browser for a new tab, window or download, so it
+// is not cancelled and the panel stays open.
+function onResultClick(event: MouseEvent, item: SearchItem) {
+  if (hasModifierKey(event)) {
+    trackResultClick(item);
+    return;
+  }
+  event.preventDefault();
+  navigate(item);
 }
 
 function moveActiveDown() {
@@ -549,7 +564,7 @@ onUnmounted(() => {
                   ? 'border-line bg-accent-dim/30'
                   : 'hover:border-line hover:bg-accent-dim/30 border-transparent'
               "
-              @click.prevent="navigate(item)"
+              @click="onResultClick($event, item)"
               @mousemove="activeIndex = index"
             >
               <span
