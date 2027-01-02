@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vitepress";
 import { useMainNav } from "@composables/useMainNav.ts";
 import { useNavPanels } from "@composables/useNavPanels.ts";
 import { useFocusTrap } from "@composables/useFocusTrap.ts";
+import { useScrollLock } from "@composables/useScrollLock.ts";
 import AppSocialLinks from "@components/AppSocialLinks.vue";
 
 const router = useRouter();
@@ -18,6 +19,7 @@ const menu = ref<HTMLElement | null>(null);
 let desktopQuery: MediaQueryList | null = null;
 
 useFocusTrap(menu, isMobileMenuOpen);
+useScrollLock(isMobileMenuOpen);
 
 function close() {
   closeAll();
@@ -41,11 +43,6 @@ function closeOnDesktop(event: MediaQueryListEvent) {
   close();
 }
 
-// Match PostLightbox: a modal dialog locks the page behind it from scrolling.
-watch(isMobileMenuOpen, (open) => {
-  document.body.style.overflow = open ? "hidden" : "";
-});
-
 onMounted(() => {
   document.addEventListener("keydown", onKeydown);
   desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
@@ -55,7 +52,6 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener("keydown", onKeydown);
   desktopQuery?.removeEventListener("change", closeOnDesktop);
-  document.body.style.overflow = "";
 });
 </script>
 

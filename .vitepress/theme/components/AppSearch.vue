@@ -15,6 +15,7 @@ import type { SearchEngine } from "../../data/searchEngine.ts";
 import { useRouter } from "vitepress";
 import { useNavPanels } from "@composables/useNavPanels.ts";
 import { useFocusTrap } from "@composables/useFocusTrap.ts";
+import { useScrollLock } from "@composables/useScrollLock.ts";
 import { useAnalytics } from "@composables/useAnalytics.ts";
 import { highlightMatch } from "@utils/highlightMatch.ts";
 import { importSearchEngine } from "@utils/importSearchEngine.ts";
@@ -61,6 +62,7 @@ const { trackEvent } = useAnalytics();
 
 const panel = ref<HTMLElement | null>(null);
 useFocusTrap(panel, isSearchOpen);
+useScrollLock(isSearchOpen);
 
 // Loaded the first time the panel opens rather than during hydration; see
 // searchEngine.ts for why.
