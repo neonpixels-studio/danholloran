@@ -17,6 +17,7 @@ import { useNavPanels } from "@composables/useNavPanels.ts";
 import { useFocusTrap } from "@composables/useFocusTrap.ts";
 import { useAnalytics } from "@composables/useAnalytics.ts";
 import { highlightMatch } from "@utils/highlightMatch.ts";
+import { importSearchEngine } from "@utils/importSearchEngine.ts";
 
 // Debounces the query-result analytics ping until typing pauses, so a query
 // typed character-by-character fires one event instead of one per keystroke.
@@ -28,6 +29,8 @@ const SEARCH_QUERY_EVENT = "search_query";
 const SEARCH_NO_RESULTS_EVENT = "search_no_results";
 const SEARCH_RESULT_CLICK_EVENT = "search_result_click";
 const REDACTED_QUERY = "[redacted]";
+const SEARCH_LOADING_MESSAGE = "loading search...";
+const SEARCH_UNAVAILABLE_MESSAGE = "search is unavailable.";
 
 // Strip common phone-number separators before testing for a long digit run,
 // so "555-123-4567" and "(555) 123-4567" still count as PII-shaped rather
@@ -63,18 +66,22 @@ useFocusTrap(panel, isSearchOpen);
 // searchEngine.ts for why.
 const searchEngine = shallowRef<SearchEngine | null>(null);
 let searchEngineLoad: Promise<void> | null = null;
+const hasSearchLoadFailed = ref(false);
+const isSearchRetrying = ref(false);
 
 function loadSearchEngine(): Promise<void> {
   if (searchEngineLoad) {
     return searchEngineLoad;
   }
-  searchEngineLoad = import("../../data/searchEngine.ts")
+  hasSearchLoadFailed.value = false;
+  searchEngineLoad = importSearchEngine()
     .then(({ createSearchEngine }) => {
       searchEngine.value = createSearchEngine();
     })
     .catch((error: unknown) => {
-      // Clear the cached attempt so reopening the panel retries the load.
+      // Clear the cached attempt so "try again" or reopening the panel retries.
       searchEngineLoad = null;
+      hasSearchLoadFailed.value = true;
       console.error("AppSearch: failed to load the search index", error);
     });
   return searchEngineLoad;
@@ -119,7 +126,22 @@ const isListboxExpanded = computed(
   () => isSearchOpen.value && filteredResults.value.length > 0,
 );
 
-const resultCountLabel = computed(() => {
+// A retry shows the loading message even with nothing typed, so the click has a
+// visible effect.
+const isSearchPending = computed(
+  () =>
+    searchEngine.value === null &&
+    !hasSearchLoadFailed.value &&
+    (query.value.length > 0 || isSearchRetrying.value),
+);
+
+const searchStatusLabel = computed(() => {
+  if (hasSearchLoadFailed.value) {
+    return SEARCH_UNAVAILABLE_MESSAGE;
+  }
+  if (isSearchPending.value) {
+    return SEARCH_LOADING_MESSAGE;
+  }
   if (!query.value) {
     return "";
   }
@@ -133,6 +155,11 @@ const showNoResults = computed(
     searchEngine.value !== null &&
     query.value.length > 0 &&
     filteredResults.value.length === 0,
+);
+
+const hasPanelMessage = computed(
+  () =>
+    hasSearchLoadFailed.value || isSearchPending.value || showNoResults.value,
 );
 
 watch(filteredResults, () => {
@@ -154,6 +181,10 @@ let lastTrackedQuery = "";
 // zero-result query, so search quality can be measured. Skips a repeat of
 // the last tracked query.
 function trackQuerySettled(normalizedQuery: string) {
+  // Without the index nothing was searched, so there is no result to report.
+  if (searchEngine.value === null) {
+    return;
+  }
   if (normalizedQuery === lastTrackedQuery) {
     return;
   }
@@ -186,8 +217,9 @@ function flushQueryTracking() {
 }
 
 // Fires exactly one event per settled query, debounced so a query typed
-// character-by-character doesn't fire one event per keystroke.
-watch(query, (value) => {
+// character-by-character doesn't fire one event per keystroke. Watches the
+// engine too, so a query typed before the index arrived is still reported.
+watch([query, searchEngine], ([value]) => {
   clearTimeout(queryTrackTimer);
   const normalizedQuery = normalizeQuery(value);
   if (!normalizedQuery) {
@@ -244,6 +276,22 @@ async function open() {
 // which fires for every way the panel can close, this one included.
 function close() {
   closeAll();
+}
+
+// The retry button unmounts as the load restarts, so focus moves to the input
+// first rather than falling out of the dialog.
+function retrySearchLoad() {
+  inputRef.value?.focus();
+  isSearchRetrying.value = true;
+  void loadSearchEngine().finally(() => {
+    isSearchRetrying.value = false;
+  });
+}
+
+// A deploy can remove the chunk an open page asks for, which retrying in place
+// never fixes.
+function reloadPage() {
+  window.location.reload();
 }
 
 function toggle() {
@@ -442,13 +490,37 @@ onUnmounted(() => {
 
         <div class="mt-1 max-h-[60vh] overflow-y-auto">
           <div class="sr-only" role="status" aria-live="polite">
-            {{ resultCountLabel }}
+            {{ searchStatusLabel }}
           </div>
           <div
-            v-if="showNoResults"
+            v-if="hasPanelMessage"
             class="text-fg-subtle py-8 text-center font-mono text-[0.78rem]"
           >
-            no results for "{{ query }}"
+            <template v-if="hasSearchLoadFailed">
+              <p>{{ SEARCH_UNAVAILABLE_MESSAGE }}</p>
+              <div class="mt-3 flex justify-center gap-3">
+                <button
+                  type="button"
+                  data-testid="search-retry"
+                  class="border-line text-fg hover:text-accent cursor-pointer rounded-[2px] border bg-transparent px-3 py-1.5 transition-colors"
+                  @click="retrySearchLoad"
+                >
+                  try again
+                </button>
+                <button
+                  type="button"
+                  data-testid="search-reload"
+                  class="border-line text-fg hover:text-accent cursor-pointer rounded-[2px] border bg-transparent px-3 py-1.5 transition-colors"
+                  @click="reloadPage"
+                >
+                  reload page
+                </button>
+              </div>
+            </template>
+            <template v-else-if="isSearchPending">
+              {{ SEARCH_LOADING_MESSAGE }}
+            </template>
+            <template v-else>no results for "{{ query }}"</template>
           </div>
           <div
             :id="LISTBOX_ID"
