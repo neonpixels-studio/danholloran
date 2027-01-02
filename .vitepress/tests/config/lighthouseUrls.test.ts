@@ -139,8 +139,9 @@ const IMAGE_BUDGET_ASSERTIONS = [
   "unsized-images",
   "image-size-responsive",
 ];
+const PERFORMANCE_CATEGORY = "categories:performance";
 const CATEGORY_MIN_SCORES: Record<string, number> = {
-  "categories:performance": 0.85,
+  [PERFORMANCE_CATEGORY]: 0.85,
   "categories:accessibility": 1,
   "categories:best-practices": 0.95,
   "categories:seo": 1,
@@ -297,7 +298,9 @@ describe(".lighthouserc.json category thresholds", () => {
       const assertion = catchAll?.assertions[categoryId];
       expect(assertion?.[0], categoryId).toBe("error");
       expect(assertion?.[1].minScore, categoryId).toBe(minScore);
-      expect(assertion?.[1].aggregationMethod, categoryId).toBe("median-run");
+      expect(assertion?.[1].aggregationMethod, categoryId).toBe(
+        categoryId === PERFORMANCE_CATEGORY ? "median" : "median-run",
+      );
     });
   });
 });
